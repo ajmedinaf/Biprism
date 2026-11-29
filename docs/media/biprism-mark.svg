@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-labelledby="title desc">
+  <title id="title">Biprism</title>
+  <desc id="desc">Two light paths cross after passing through an outlined optical biprism.</desc>
+  <rect width="112" height="112" rx="20" fill="#101820"/>
+  <path d="M16 43H44L85 68M16 69H44L85 44" fill="none" stroke="#8DDFD2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 23L61 56L47 89L36 56Z" fill="none" stroke="#F2F6F7" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M94 44V68" fill="none" stroke="#93A4AE" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

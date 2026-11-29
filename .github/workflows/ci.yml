@@ -27,6 +27,7 @@ jobs:
         with:
           version: "0.13.10"
           python-version: "3.12"
+          enable-cache: "false"
       - run: uv sync --locked
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .

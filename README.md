@@ -40,4 +40,4 @@ The GitHub Actions workflow is configured to run these checks on Windows, Linux,
 | `docs/` | Reproducibility guidance, licensing proposal, and product mark. |
 | `.github/workflows/` | Cross-platform continuous integration. |
 
-See [Contributing](CONTRIBUTING.md) for development and evidence standards. The [license proposal](docs/licensing.md) is pending approval.
+[Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License proposal](docs/licensing.md)

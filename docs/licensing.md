@@ -1,7 +1,12 @@
 # License proposal
 
-**Status** · Pending maintainer approval.
+**Status** · MIT and Apache 2.0 are under consideration. Neither has been adopted.
 
-The proposed license for Biprism's original software is the MIT License. It is a short permissive option that allows reuse and modification while retaining the copyright and permission notice. [MIT License text](https://opensource.org/license/mit)
+| Candidate | Redistribution requirements | Patent terms |
+| --- | --- | --- |
+| [MIT](https://opensource.org/license/mit) | Retain the copyright and permission notice in copies or substantial portions of the software. | Contains no explicit patent grant. |
+| [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Include the license, retain applicable notices, mark modified files, and reproduce applicable `NOTICE` attributions when a `NOTICE` file is supplied. | Includes an express contributor patent grant and terminates the grant for the work if the recipient brings certain patent litigation. |
 
-Before adopting it, confirm the rights holder and any applicable thesis or institutional terms. Third-party models, data, and publications retain their own terms. After approval, add the approved text at `LICENSE` and set the Python package's license metadata. Until then, Biprism has no open-source license. [GitHub guidance on repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+Both are permissive options. MIT has simpler notice requirements. Apache 2.0 provides explicit patent terms and more detailed redistribution conditions.
+
+Before adoption, confirm the rights holder and any applicable thesis or institutional terms. Third-party models, datasets, and publications retain their own terms. After maintainer approval, add the selected text at `LICENSE` and update the package metadata. [GitHub guidance on repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)

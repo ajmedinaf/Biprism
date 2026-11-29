@@ -6,16 +6,16 @@ Biprism uses Python 3.12 for the current development baseline. `uv.lock` resolve
 
 ## Research runtime
 
-Provision the research runtime separately when a protocol is ready to run. Record exact package builds and use the vendor source for the chosen accelerator. In the thesis workspace, the existing environment launchers and locks under `TFM/environments/` are the source of truth for those local installations. In particular, preserve the validated Windows AMD PyTorch build and use the TFM constraints for optional packages.
+Provision the research runtime separately when a protocol is ready to run. Record exact package builds and use the vendor source for the chosen accelerator. Use a separate lock or constraints file for the selected research runtime. Preserve the chosen accelerator build when installing additional packages.
 
 | Runtime | Intended use |
 | --- | --- |
 | CPU | Development checks on Windows, Linux, and macOS. Check resource requirements before attempting inference. |
 | CUDA | NVIDIA systems on Windows or Linux with compatible drivers and framework builds. |
-| ROCm | AMD systems with a compatible GPU, driver, and platform-specific framework build. The thesis desktop was checked separately on Windows. |
+| ROCm | AMD systems with a GPU, driver, and framework build supported on the host OS. |
 | MPS | Apple Silicon macOS when the required operations are supported. |
 
-CUDA, ROCm, and MPS are possible research targets. The Biprism workflow uses CPU runners, and their results do not validate accelerator support or model capacity.
+The pre-publication checks ran locally on Windows with Python 3.12. The CI matrix is configured for Windows, Linux, and Apple Silicon macOS, with hosted runs pending publication. Accelerator support and model capacity require separate validation.
 
 ## What to record for a run
 

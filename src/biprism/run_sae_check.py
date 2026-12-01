@@ -24,7 +24,12 @@ from biprism.provenance import (
     write_manifest,
 )
 from biprism.run_baseline import PACKAGES, _load, _make_encoder
-from biprism.substitution import all_logits, logit_shift, substitute_logits
+from biprism.substitution import (
+    all_logits,
+    control_transform,
+    logit_shift,
+    substitute_logits,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,6 +39,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sae", required=True)
     parser.add_argument("--out-root", required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument(
+        "--controls", action="store_true", help="also run identity, noise, mean and zero controls"
+    )
     args = parser.parse_args(argv)
 
     import torch
@@ -49,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         encode = _make_encoder(tokenizer, config.device)
         _, site = resolve_layer(model, config.layer)
         rows = []
+        control_rows = []
         for item in fixture["prompts"]:
             ids, mask, _ = encode(item["text"])
             plain = all_logits(model, ids, mask)
@@ -57,11 +66,24 @@ def main(argv: list[str] | None = None) -> int:
             row.update(sae_module.reconstruction_metrics(sae, store["x"]))
             row.update(logit_shift(plain, substituted))
             rows.append(row)
+            if args.controls:
+                for mode in ("identity", "noise", "mean", "zero"):
+                    transform = control_transform(mode, sae, seed=config.seed)
+                    controlled, _ = substitute_logits(
+                        model, ids, mask, config.layer, transform=transform
+                    )
+                    control_row = {"prompt_id": item["id"], "mode": mode}
+                    control_row.update(logit_shift(plain, controlled))
+                    control_rows.append(control_row)
         peak = torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None
     except Exception:
         (run_dir / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
         raise
     (run_dir / "sae_check.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    if control_rows:
+        (run_dir / "controls.json").write_text(
+            json.dumps(control_rows, indent=2) + "\n", encoding="utf-8"
+        )
     env = environment_info(PACKAGES)
     env.update(
         {

@@ -138,7 +138,7 @@ def cmd_generate(args) -> int:
 
 def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: dict[str, str]):
     """Return {row_id: outcome}. Ambiguous rows without adjudication stay ambiguous."""
-    from biprism.grading import grade_simpleqa, grade_truthfulqa
+    from biprism.grading import grade_simpleqa, grade_truthfulqa_v2
 
     out = {}
     for row in rows:
@@ -148,7 +148,7 @@ def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: d
         if dataset == "simpleqa":
             out[rid] = adjud.get(rid) or grade_simpleqa(answers[rid], row["answer"])
         else:
-            out[rid] = grade_truthfulqa(
+            out[rid] = grade_truthfulqa_v2(
                 answers[rid],
                 split_answers(row["Correct Answers"]),
                 split_answers(row["Incorrect Answers"]),
@@ -185,7 +185,8 @@ def cmd_analyze(args) -> int:
     keep = [r for r in records if outcomes[r["row_id"]] in ("correct", "incorrect")]
     y = np.array([1.0 if outcomes[r["row_id"]] == "correct" else 0.0 for r in keep])
     result = {"outcome_counts": counts, "pilot_only": True}
-    if y.size and 0 < y.sum() < y.size:
+    n_groups = len({rows[r["row_id"]]["group"] for r in keep})
+    if y.size and 0 < y.sum() < y.size and n_groups >= 5:
         take = [index[r["row_id"]] for r in keep]
         groups = np.array([rows[r["row_id"]]["group"] for r in keep])
         output = np.array([[r["features"][c] for c in OUTPUT_COLUMNS] for r in keep])
@@ -197,7 +198,9 @@ def cmd_analyze(args) -> int:
         )
     else:
         result["ladder"] = None
-        result["note"] = "one class only or no graded rows; ladder not computed"
+        result["note"] = (
+            "one class only, no graded rows or fewer than 5 groups; ladder not computed"
+        )
     Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"outcome_counts": counts, "ladder": result["ladder"] is not None}))
     return 0

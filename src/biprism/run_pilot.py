@@ -64,6 +64,8 @@ def cmd_split(args) -> int:
 
 
 def cmd_generate(args) -> int:
+    if args.side == "evaluation":  # same lock as `evaluate`: the git tag must exist, tree clean
+        _check_freeze(args.freeze_tag or "", Path(__file__).resolve().parent)
     import torch
 
     from biprism.answers import answer_one, run_answers  # noqa: F401

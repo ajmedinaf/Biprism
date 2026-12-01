@@ -159,3 +159,15 @@ def test_build_arrays_excludes_only_ambiguous(tmp_path):
     )
     assert len(arrays3["y"]) == 10 and arrays3["excluded_ambiguous"] == 0
     assert arrays3["y"].sum() == arrays["y"].sum()
+
+
+def test_generate_on_the_evaluation_side_needs_a_real_freeze_tag():
+    from types import SimpleNamespace
+
+    import pytest
+
+    from biprism.run_pilot import cmd_generate
+
+    for tag in ("no-such-tag-xyz", None):
+        with pytest.raises(SystemExit):
+            cmd_generate(SimpleNamespace(side="evaluation", freeze_tag=tag))

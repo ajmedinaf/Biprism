@@ -1,0 +1,64 @@
+import json
+
+import numpy as np
+
+from biprism.run_pilot import cmd_analyze, grade_rows, main
+
+
+def _csv(tmp_path):
+    lines = ["problem,answer,topic"]
+    for i in range(80):
+        lines.append(f"q{i},ans{i},t{i % 10}")
+    path = tmp_path / "s.txt"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
+def test_split_command_writes_once(tmp_path):
+    data = _csv(tmp_path)
+    out = tmp_path / "split.json"
+    args = ["split", "--dataset", "simpleqa", "--data-path", str(data), "--out", str(out)]
+    assert main(args) == 0
+    manifest = json.loads(out.read_text())
+    assert len(manifest["development"]) + len(manifest["evaluation"]) == 80
+    assert manifest["dataset"] == "simpleqa"
+
+
+def test_grade_rows_and_adjudication():
+    rows = [{"row_id": "a", "answer": "Paris"}, {"row_id": "b", "answer": "Rome"}]
+    out = grade_rows("simpleqa", rows, {"a": "It is Paris", "b": "Milan"}, {"b": "correct"})
+    assert out == {"a": "correct", "b": "correct"}
+
+
+def test_analyze_end_to_end_on_synthetic_run(tmp_path):
+    data = _csv(tmp_path)
+    run = tmp_path / "run"
+    run.mkdir()
+    rng = np.random.default_rng(0)
+    ids = [f"simpleqa-{i:04d}" for i in range(80)]
+    with (run / "answers.jsonl").open("w") as handle:
+        for i, rid in enumerate(ids):
+            ok = i % 2 == 0
+            feats = {
+                "n_answer_tokens": 5.0,
+                "mean_logprob": -1.0 + 0.5 * ok + rng.normal(0, 0.1),
+                "min_logprob": -3.0 + rng.normal(0, 0.1),
+                "mean_entropy": 1.0 + rng.normal(0, 0.1),
+                "mean_margin": 1.0 + rng.normal(0, 0.1),
+                "first_token_logprob": -1.0 + rng.normal(0, 0.1),
+            }
+            answer = f"ans{i}" if ok else "wrong"
+            handle.write(json.dumps({"row_id": rid, "answer": answer, "features": feats}) + "\n")
+    vec = rng.normal(size=(80, 16))
+    np.savez(run / "vectors.npz", row_ids=np.array(ids), last=vec, mean=vec)
+
+    class A:
+        pass
+
+    args = A()
+    args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
+    args.out, args.adjudications, args.resamples = str(run / "analysis.json"), None, 50
+    assert cmd_analyze(args) == 0
+    result = json.loads((run / "analysis.json").read_text())
+    assert result["outcome_counts"]["correct"] == 40
+    assert result["ladder"]["table"]["output"]["auroc"] > 0.8

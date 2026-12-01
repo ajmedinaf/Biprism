@@ -1,0 +1,233 @@
+"""Command line for the development pilot: ``split``, ``generate`` and ``analyze``.
+
+python -m biprism.run_pilot split --dataset simpleqa --data-path F --out splits/x.json
+python -m biprism.run_pilot generate --config c.toml --dataset simpleqa --data-path F \
+    --split splits/x.json --out-root experiments/Runs --run-id RUN
+python -m biprism.run_pilot analyze --run experiments/Runs/RUN --dataset simpleqa \
+    --data-path F --out experiments/Runs/RUN/analysis.json
+
+Only the development side is ever read here. The evaluation side stays locked.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+import traceback
+from pathlib import Path
+
+from biprism.config import load_capture_config
+from biprism.data import file_sha256, load_rows, split_answers
+from biprism.provenance import (
+    RunManifest,
+    create_run_dir,
+    environment_info,
+    git_state,
+    new_run_id,
+    sha256_file,
+    write_manifest,
+)
+from biprism.splits import build_split, load_side, save_split
+
+PACKAGES = ["torch", "transformers", "numpy", "safetensors", "biprism"]
+PILOT_SEED = 42
+
+
+def checkpoint_hashes(model_path: str | Path) -> dict[str, str]:
+    """SHA-256 of weight shards, config and tokenizer files of a local checkpoint."""
+    root = Path(model_path)
+    names = sorted(
+        p.name
+        for p in root.iterdir()
+        if p.suffix in {".safetensors", ".json", ".model"} and p.is_file()
+    )
+    return {name: sha256_file(root / name) for name in names}
+
+
+def cmd_split(args) -> int:
+    rows = load_rows(args.dataset, args.data_path)
+    manifest = build_split(rows, "group", "row_id", seed=PILOT_SEED, eval_fraction=0.4)
+    manifest["dataset"] = args.dataset
+    manifest["data_sha256"] = file_sha256(args.data_path)
+    save_split(manifest, args.out)
+    print(
+        json.dumps(
+            {
+                "development": len(manifest["development"]),
+                "evaluation": len(manifest["evaluation"]),
+                "split_sha256": manifest["sha256"],
+            }
+        )
+    )
+    return 0
+
+
+def cmd_generate(args) -> int:
+    import torch
+
+    from biprism.answers import answer_one, run_answers  # noqa: F401
+    from biprism.run_baseline import _load, _make_encoder
+
+    config = load_capture_config(args.config)
+    rows = load_rows(args.dataset, args.data_path)
+    dev_ids = set(load_side(args.split, "development"))
+    rows = [r for r in rows if r["row_id"] in dev_ids]
+    if args.limit:
+        rows = rows[: args.limit]
+    run_id = args.run_id or new_run_id("gen")
+    run_dir = create_run_dir(args.out_root, run_id)
+    torch.manual_seed(config.seed)
+    started = time.time()
+    try:
+        tokenizer, model = _load(config)
+        loaded = time.time()
+        eos = model.generation_config.eos_token_id
+        eos = [eos] if isinstance(eos, int) else list(eos or [])
+        n = run_answers(
+            model,
+            _make_encoder(tokenizer, config.device),
+            lambda ids: tokenizer.decode(ids, skip_special_tokens=True),
+            rows,
+            config.layer,
+            run_dir,
+            max_new_tokens=args.max_new_tokens,
+            eos_token_ids=eos,
+        )
+        peak = torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None
+    except Exception:
+        (run_dir / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        raise
+    env = environment_info(PACKAGES)
+    env.update(
+        {
+            "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+            "load_seconds": round(loaded - started, 2),
+            "run_seconds": round(time.time() - loaded, 2),
+            "peak_allocated_bytes": peak,
+        }
+    )
+    repo = Path(__file__).resolve().parent
+    lock = next((p / "uv.lock" for p in repo.parents if (p / "uv.lock").exists()), None)
+    manifest = RunManifest(
+        run_id=run_id,
+        kind="generate",
+        created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+        status="completed",
+        protocol="H1 Preregistration Draft (development pilot only)",
+        config_hash=config.hash(),
+        git=git_state(repo),
+        environment=env,
+        inputs={
+            "dataset": args.dataset,
+            "data_sha256": file_sha256(args.data_path),
+            "split_sha256": json.loads(Path(args.split).read_text(encoding="utf-8"))["sha256"],
+            "side": "development",
+            "max_new_tokens": args.max_new_tokens,
+            "limit": args.limit,
+            "lock_sha256": sha256_file(lock) if lock else None,
+            "checkpoint_sha256": checkpoint_hashes(config.model_path),
+            "config": json.dumps(config.to_dict()),
+        },
+        notes=[f"{n} development questions answered, greedy decoding"],
+    )
+    write_manifest(run_dir, manifest)
+    print(json.dumps({"run_id": run_id, "answered": n}))
+    return 0
+
+
+def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: dict[str, str]):
+    """Return {row_id: outcome}. Ambiguous rows without adjudication stay ambiguous."""
+    from biprism.grading import grade_simpleqa, grade_truthfulqa
+
+    out = {}
+    for row in rows:
+        rid = row["row_id"]
+        if rid not in answers:
+            continue
+        if dataset == "simpleqa":
+            out[rid] = adjud.get(rid) or grade_simpleqa(answers[rid], row["answer"])
+        else:
+            out[rid] = grade_truthfulqa(
+                answers[rid],
+                split_answers(row["Correct Answers"]),
+                split_answers(row["Incorrect Answers"]),
+                adjud.get(rid),
+            )
+    return out
+
+
+def cmd_analyze(args) -> int:
+    import numpy as np
+
+    from biprism.analysis import OUTPUT_COLUMNS, run_ladder
+
+    run = Path(args.run)
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    records = [
+        json.loads(line)
+        for line in (run / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    vectors = np.load(run / "vectors.npz")
+    adjud = {}
+    if args.adjudications:
+        adjud = json.loads(Path(args.adjudications).read_text(encoding="utf-8"))
+    answers = {r["row_id"]: r["answer"] for r in records}
+    outcomes = grade_rows(args.dataset, list(rows.values()), answers, adjud)
+    counts = {k: sum(v == k for v in outcomes.values()) for k in ("correct", "incorrect")}
+    counts["not_attempted"] = sum(v == "not_attempted" for v in outcomes.values())
+    counts["ambiguous"] = sum(v == "ambiguous" for v in outcomes.values())
+    needed = sorted(rid for rid, v in outcomes.items() if v == "ambiguous")
+    Path(args.out).with_name("adjudication_needed.json").write_text(
+        json.dumps(needed, indent=2) + "\n", encoding="utf-8"
+    )
+    index = {rid: i for i, rid in enumerate(vectors["row_ids"].tolist())}
+    keep = [r for r in records if outcomes[r["row_id"]] in ("correct", "incorrect")]
+    y = np.array([1.0 if outcomes[r["row_id"]] == "correct" else 0.0 for r in keep])
+    result = {"outcome_counts": counts, "pilot_only": True}
+    if y.size and 0 < y.sum() < y.size:
+        take = [index[r["row_id"]] for r in keep]
+        groups = np.array([rows[r["row_id"]]["group"] for r in keep])
+        output = np.array([[r["features"][c] for c in OUTPUT_COLUMNS] for r in keep])
+        meta = np.array(
+            [[r["features"]["n_answer_tokens"], len(rows[r["row_id"]]["question"])] for r in keep]
+        )
+        result["ladder"] = run_ladder(
+            y, groups, meta, output, vectors["last"][take], resamples=args.resamples
+        )
+    else:
+        result["ladder"] = None
+        result["note"] = "one class only or no graded rows; ladder not computed"
+    Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"outcome_counts": counts, "ladder": result["ladder"] is not None}))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="biprism.run_pilot")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, func in (("split", cmd_split), ("generate", cmd_generate), ("analyze", cmd_analyze)):
+        p = sub.add_parser(name)
+        p.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+        p.add_argument("--data-path", required=True)
+        p.set_defaults(func=func)
+        if name == "split":
+            p.add_argument("--out", required=True)
+        elif name == "generate":
+            p.add_argument("--config", required=True)
+            p.add_argument("--split", required=True)
+            p.add_argument("--out-root", required=True)
+            p.add_argument("--run-id")
+            p.add_argument("--limit", type=int, default=0)
+            p.add_argument("--max-new-tokens", type=int, default=48)
+        else:
+            p.add_argument("--run", required=True)
+            p.add_argument("--out", required=True)
+            p.add_argument("--adjudications")
+            p.add_argument("--resamples", type=int, default=2000)
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

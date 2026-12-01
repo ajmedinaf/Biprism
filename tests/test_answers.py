@@ -35,6 +35,7 @@ def test_run_answers_writes_and_refuses_overwrite(tmp_path):
     assert [r["row_id"] for r in lines] == ["r0", "r1"]
     data = np.load(tmp_path / "vectors.npz")
     assert data["last"].shape == (2, 32) and data["mean"].shape == (2, 32)
+    assert data["prompt_last"].shape == (2, 32)
     assert np.isfinite(data["last"]).all()
     with pytest.raises(CaptureError):
         run_answers(model, _enc, str, rows, 2, tmp_path)

@@ -96,6 +96,7 @@ def answer_one(
     vectors = {
         "last": residual[-1],
         "mean": residual[n_prompt:].mean(axis=0),
+        "prompt_last": residual[n_prompt - 1],  # question-time state, before any answer token
     }
     return record, vectors
 
@@ -117,7 +118,7 @@ def run_answers(
     if jsonl.exists() or npz.exists():
         raise CaptureError(f"answers already exist in {out}")
     out.mkdir(parents=True, exist_ok=True)
-    last, mean, ids = [], [], []
+    last, mean, prompt_last, ids = [], [], [], []
     with jsonl.open("w", encoding="utf-8") as handle:
         for row in rows:
             record, vec = answer_one(
@@ -128,6 +129,13 @@ def run_answers(
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             last.append(vec["last"])
             mean.append(vec["mean"])
+            prompt_last.append(vec["prompt_last"])
             ids.append(row["row_id"])
-    np.savez(npz, row_ids=np.array(ids), last=np.stack(last), mean=np.stack(mean))
+    np.savez(
+        npz,
+        row_ids=np.array(ids),
+        last=np.stack(last),
+        mean=np.stack(mean),
+        prompt_last=np.stack(prompt_last),
+    )
     return len(ids)

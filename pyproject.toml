@@ -17,6 +17,7 @@ Repository = "https://github.com/medinafdzz/Biprism"
 
 [dependency-groups]
 dev = [
+    "numpy>=2,<3",
     "pytest>=9,<10",
     "ruff>=0.15,<1",
 ]

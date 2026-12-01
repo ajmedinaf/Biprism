@@ -1,6 +1,6 @@
 # Contributing to Biprism
 
-The project is in early thesis development. Discuss changes that affect research scope, experimental design, or runtime dependencies with the maintainer before implementing them. External code contributions are on hold while the project license is pending.
+The project is in early thesis development. Discuss changes that affect research scope, experimental design, or runtime dependencies with the maintainer before implementing them. External code contributions are on hold for now. Under Section 5 of the Apache License 2.0, a contribution intentionally submitted for inclusion is licensed under the same terms.
 
 ## Development
 

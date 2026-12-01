@@ -1,12 +1,22 @@
-# License proposal
+# License
 
-**Status** · MIT and Apache 2.0 are under consideration. Neither has been adopted.
+**Status** · Apache License 2.0 adopted on 2026-12-01 for the original Biprism software, by decision of the maintainer. The full text is in [`LICENSE`](../LICENSE) and the SPDX identifier `Apache-2.0` is declared in `pyproject.toml` and `CITATION.cff`.
+
+## Rationale
+
+MIT and Apache 2.0 were both considered. Both are permissive.
 
 | Candidate | Redistribution requirements | Patent terms |
 | --- | --- | --- |
 | [MIT](https://opensource.org/license/mit) | Retain the copyright and permission notice in copies or substantial portions of the software. | Contains no explicit patent grant. |
 | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) | Include the license, retain applicable notices, mark modified files, and reproduce applicable `NOTICE` attributions when a `NOTICE` file is supplied. | Includes an express contributor patent grant and terminates the grant for the work if the recipient brings certain patent litigation. |
 
-Both are permissive options. MIT has simpler notice requirements. Apache 2.0 provides explicit patent terms and more detailed redistribution conditions.
+Apache 2.0 was chosen for its express patent grant, which is common for research software that others may reuse.
 
-Before adoption, confirm the rights holder and any applicable thesis or institutional terms. Third-party models, datasets, and publications retain their own terms. After maintainer approval, add the selected text at `LICENSE` and update the package metadata. [GitHub guidance on repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+## Scope and open points
+
+- The license covers the original code, tests and documentation in this repository. Third-party models, datasets and publications keep their own terms. Model weights and datasets are not distributed here.
+- Not yet verified: whether any thesis or institutional (UAX) terms affect the rights holder or the choice of license. Confirm this with the tutor before relying on the license for redistribution.
+- The `LICENSE` text is the unmodified official Apache 2.0 text, including its generic appendix. No `NOTICE` file exists.
+
+[GitHub guidance on repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)

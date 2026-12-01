@@ -37,7 +37,7 @@ The GitHub Actions workflow is configured to run these checks on Windows, Linux,
 | --- | --- |
 | `src/biprism/` | Python package for research code as it is implemented. |
 | `tests/` | Development checks that run without research assets. |
-| `docs/` | Reproducibility guidance, licensing proposal, and product mark. |
+| `docs/` | Reproducibility guidance, licensing decision, and product mark. |
 | `.github/workflows/` | Cross-platform continuous integration. |
 
-[Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License proposal](docs/licensing.md)
+[Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License: Apache 2.0](LICENSE) · [License decision](docs/licensing.md)

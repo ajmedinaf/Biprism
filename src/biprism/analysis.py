@@ -52,18 +52,25 @@ def pick_l2(X, y, groups, k, seed, grid=L2_GRID):
     return min(scores, key=scores.get), scores
 
 
-def oof_fused(X_out, X_int, y, groups, l2_int, l2_out, k, seed):
-    """Fusion with nested folds: the internal score fed to the fuser is never in-sample."""
+def oof_fused_multi(X_out, blocks, y, groups, l2s, l2_out, k, seed):
+    """Fusion with nested folds. Each block (with its penalty) becomes one out-of-fold
+    logit that is appended to the output features, so no block score is in-sample."""
     out = np.empty(len(y))
     for fold in group_folds(groups, k, seed):
         train = np.setdiff1d(np.arange(len(y)), fold)
-        inner = oof_model(X_int[train], y[train], groups[train], l2_int, k - 1, seed)
-        probe = LogisticRidge(l2_int).fit(X_int[train], y[train])
-        z_train = _logit(inner)[:, None]
-        z_test = _logit(probe.predict_proba(X_int[fold]))[:, None]
-        fuser = LogisticRidge(l2_out).fit(np.hstack([X_out[train], z_train]), y[train])
-        out[fold] = fuser.predict_proba(np.hstack([X_out[fold], z_test]))
+        z_train, z_test = [], []
+        for X, l2 in zip(blocks, l2s, strict=True):
+            inner = oof_model(X[train], y[train], groups[train], l2, k - 1, seed)
+            probe = LogisticRidge(l2).fit(X[train], y[train])
+            z_train.append(_logit(inner)[:, None])
+            z_test.append(_logit(probe.predict_proba(X[fold]))[:, None])
+        fuser = LogisticRidge(l2_out).fit(np.hstack([X_out[train], *z_train]), y[train])
+        out[fold] = fuser.predict_proba(np.hstack([X_out[fold], *z_test]))
     return _clip(out)
+
+
+def oof_fused(X_out, X_int, y, groups, l2_int, l2_out, k, seed):
+    return oof_fused_multi(X_out, [X_int], y, groups, [l2_int], l2_out, k, seed)
 
 
 def summarize(y, p) -> dict[str, float | None]:
@@ -77,26 +84,44 @@ def summarize(y, p) -> dict[str, float | None]:
     }
 
 
-def run_ladder(y, groups, meta, output, internal, k=5, seed=42, resamples=2000, l2_out=1.0) -> dict:
+def run_ladder(
+    y, groups, meta, output, internal, k=5, seed=42, resamples=2000, l2_out=1.0, text=None
+) -> dict:
     """Return the ladder, the controls and the paired contrast (output vs output+internal)."""
     y = np.asarray(y, dtype=float)
     groups = np.asarray(groups)
     rng = np.random.default_rng(seed)
     l2_int, grid_scores = pick_l2(internal, y, groups, k, seed)
+    text_blocks, text_l2 = ([], [])
+    if text is not None:
+        text = np.asarray(text, dtype=np.float64)
+        l2_text, _ = pick_l2(text, y, groups, k, seed)
+        text_blocks, text_l2 = [text], [l2_text]
     preds = {
         "prior": oof_prior(y, groups, k, seed),
         "metadata": oof_model(meta, y, groups, l2_out, k, seed),
-        "output": oof_model(output, y, groups, l2_out, k, seed),
+        "output": oof_fused_multi(output, text_blocks, y, groups, text_l2, l2_out, k, seed),
         "internal": oof_model(internal, y, groups, l2_int, k, seed),
-        "fused": oof_fused(output, internal, y, groups, l2_int, l2_out, k, seed),
+        "fused": oof_fused_multi(
+            output, [*text_blocks, internal], y, groups, [*text_l2, l2_int], l2_out, k, seed
+        ),
     }
+    if text is not None:
+        preds["text_only"] = oof_model(text, y, groups, text_l2[0], k, seed)
     shuffled = rng.permutation(y)
     preds["control_shuffled_labels"] = oof_model(internal, shuffled, groups, l2_int, k, seed)
     preds["control_random_features"] = oof_model(
         rng.normal(size=internal.shape), y, groups, l2_int, k, seed
     )
-    preds["control_fused_random"] = oof_fused(
-        output, rng.normal(size=internal.shape), y, groups, l2_int, l2_out, k, seed
+    preds["control_fused_random"] = oof_fused_multi(
+        output,
+        [*text_blocks, rng.normal(size=internal.shape)],
+        y,
+        groups,
+        [*text_l2, l2_int],
+        l2_out,
+        k,
+        seed,
     )
     table = {name: summarize(y, p) for name, p in preds.items()}
     # shuffled-label rows are scored against the shuffled labels they were fitted to
@@ -111,6 +136,7 @@ def run_ladder(y, groups, meta, output, internal, k=5, seed=42, resamples=2000, 
         "n": int(len(y)),
         "n_positive": int(y.sum()),
         "n_groups": int(len(np.unique(groups))),
+        "output_includes_text_logit": text is not None,
         "l2_internal": l2_int,
         "l2_grid_brier": {str(k_): v for k_, v in grid_scores.items()},
         "table": table,

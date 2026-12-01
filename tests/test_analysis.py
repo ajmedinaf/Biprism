@@ -42,3 +42,14 @@ def test_prior_auroc_is_not_reported_and_repeated_runs_agree_in_sign():
     res = run_ladder_repeated(y, g, m, o, i, seeds=(1, 2), resamples=100)
     assert res["runs"][0]["table"]["prior"]["auroc"] is None
     assert len(res["contrast_estimates"]) == 2 and res["median_contrast_estimate"] > 0
+
+
+def test_text_block_is_used_and_reported():
+    y, g, m, o, i = _data(effect=0.0, n=300)
+    rng = np.random.default_rng(5)
+    text = rng.normal(size=(300, 20)) + 0.8 * y[:, None] * (np.arange(20) < 3)
+    res = run_ladder(y, g, m, o, i, text=text, resamples=100)
+    assert res["output_includes_text_logit"] is True
+    assert "text_only" in res["table"]
+    assert res["table"]["text_only"]["auroc"] > 0.6
+    assert res["table"]["output"]["brier"] < res["table"]["prior"]["brier"]

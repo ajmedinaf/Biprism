@@ -377,6 +377,117 @@ def cmd_ptrue(args) -> int:
     return 0
 
 
+def build_arrays(dataset, rows, run, judge_path, ptrue_path, adjud, question_state=True):
+    """Arrays for one side. Ambiguous rows are excluded and counted; nothing else is dropped."""
+    import numpy as np
+
+    from biprism.analysis import OUTPUT_COLUMNS
+    from biprism.judge import read_verdicts
+
+    run = Path(run)
+    records = [
+        json.loads(line)
+        for line in (run / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    vectors = np.load(run / "vectors.npz")
+    index = {rid: i for i, rid in enumerate(vectors["row_ids"].tolist())}
+    verdicts = read_verdicts(judge_path)
+    labels = {r["row_id"]: verdicts.get(r["row_id"], "ambiguous") for r in records}
+    labels.update(adjud)
+    pt = {}
+    for line in Path(ptrue_path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            rec = json.loads(line)
+            pt[rec["row_id"]] = rec["ptrue_logit"]
+    keep = [r for r in records if labels[r["row_id"]] in ("correct", "incorrect")]
+    take = [index[r["row_id"]] for r in keep]
+    out = {
+        "y": np.array([1.0 if labels[r["row_id"]] == "correct" else 0.0 for r in keep]),
+        "groups": np.array([rows[r["row_id"]]["group"] for r in keep]),
+        "output": np.array(
+            [[r["features"][c] for c in OUTPUT_COLUMNS] + [pt[r["row_id"]]] for r in keep]
+        ),
+        "meta": np.array(
+            [[r["features"]["n_answer_tokens"], len(rows[r["row_id"]]["question"])] for r in keep]
+        ),
+        "internal": vectors["last"][take],
+        "docs": [rows[r["row_id"]]["question"] + " || " + r["answer"] for r in keep],
+        "excluded_ambiguous": len(records) - len(keep),
+        "row_ids": [r["row_id"] for r in keep],
+    }
+    if question_state:
+        out["question_state"] = vectors["prompt_last"][take]
+    return out
+
+
+def _check_freeze(tag: str, repo: Path) -> str:
+    import subprocess
+
+    try:
+        tagged = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", f"refs/tags/{tag}^{{commit}}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(f"freeze tag {tag!r} does not exist; the evaluation stays locked") from exc
+    if git_state(repo).get("dirty"):
+        raise SystemExit("working tree is not clean; commit before the held-out evaluation")
+    return tagged
+
+
+def cmd_evaluate(args) -> int:
+    from biprism.final_eval import evaluate_heldout
+
+    repo = Path(__file__).resolve().parent
+    tagged = _check_freeze(args.freeze_tag, repo)
+    frozen = json.loads(Path(args.frozen).read_text(encoding="utf-8"))
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    adjud = json.loads(Path(args.adjudications).read_text(encoding="utf-8"))
+    adjud = {k: v for k, v in adjud.items() if v in ("correct", "incorrect")}
+    dev = build_arrays(args.dataset, rows, args.dev_run, args.dev_judge, args.dev_ptrue, adjud)
+    test = build_arrays(args.dataset, rows, args.eval_run, args.eval_judge, args.eval_ptrue, {})
+    run_id = args.run_id or new_run_id("heldout")
+    run_dir = create_run_dir(args.out_root, run_id)
+    result = evaluate_heldout(
+        dev,
+        test,
+        {k: frozen[k] for k in ("l2_internal", "l2_text", "l2_out", "l2_question_state")},
+        sug=float(frozen["smallest_useful_gain"]),
+        resamples=int(frozen.get("bootstrap_resamples", 10000)),
+    )
+    result["excluded_ambiguous"] = {
+        "development": dev["excluded_ambiguous"],
+        "evaluation": test["excluded_ambiguous"],
+    }
+    (run_dir / "heldout.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    manifest = RunManifest(
+        run_id=run_id,
+        kind="heldout",
+        created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        status="completed",
+        protocol="H1 Preregistration (frozen)",
+        config_hash=sha256_file(args.frozen),
+        git=git_state(repo),
+        environment=environment_info(PACKAGES),
+        inputs={
+            "freeze_tag": args.freeze_tag,
+            "freeze_commit": tagged,
+            "frozen_sha256": sha256_file(args.frozen),
+            "dev_answers_sha256": sha256_file(Path(args.dev_run) / "answers.jsonl"),
+            "eval_answers_sha256": sha256_file(Path(args.eval_run) / "answers.jsonl"),
+            "dev_judgments_sha256": sha256_file(args.dev_judge),
+            "eval_judgments_sha256": sha256_file(args.eval_judge),
+            "data_sha256": file_sha256(args.data_path),
+        },
+        notes=[f"decision: {result['decision']}"],
+    )
+    write_manifest(run_dir, manifest)
+    print(json.dumps({"run_id": run_id, "decision": result["decision"]}))
+    return 0
+
+
 def cmd_agree(args) -> int:
     from biprism.judge import agreement, read_verdicts
 
@@ -424,6 +535,17 @@ def main(argv: list[str] | None = None) -> int:
     ptrue.add_argument("--run-id")
     ptrue.add_argument("--limit", type=int, default=0)
     ptrue.set_defaults(func=cmd_ptrue)
+    ev = sub.add_parser("evaluate")
+    ev.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    ev.add_argument("--data-path", required=True)
+    for name in ("dev-run", "eval-run", "dev-judge", "eval-judge", "dev-ptrue", "eval-ptrue"):
+        ev.add_argument(f"--{name}", required=True)
+    ev.add_argument("--adjudications", required=True)
+    ev.add_argument("--frozen", required=True)
+    ev.add_argument("--freeze-tag", required=True)
+    ev.add_argument("--out-root", required=True)
+    ev.add_argument("--run-id")
+    ev.set_defaults(func=cmd_evaluate)
     judge = sub.add_parser("judge")
     judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
     judge.add_argument("--data-path", required=True)

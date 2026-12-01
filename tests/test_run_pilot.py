@@ -103,3 +103,48 @@ def test_analyze_with_ptrue_and_text_baseline(tmp_path):
     first = json.loads((run / "a.json").read_text())["ladder"]["runs"][0]
     assert first["output_includes_text_logit"] is True
     assert "text_only" in first["table"] and first["table"]["output"]["auroc"] > 0.8
+
+
+def test_evaluate_refuses_without_freeze_tag(tmp_path):
+    import pytest
+
+    from biprism.run_pilot import _check_freeze
+
+    with pytest.raises(SystemExit):
+        _check_freeze("no-such-tag-xyz", tmp_path)
+
+
+def test_build_arrays_excludes_only_ambiguous(tmp_path):
+    from biprism.run_pilot import build_arrays
+
+    data = _csv(tmp_path)
+    from biprism.data import load_rows
+
+    rows = {r["row_id"]: r for r in load_rows("simpleqa", data)}
+    run = tmp_path / "r"
+    run.mkdir()
+    ids = [f"simpleqa-{i:04d}" for i in range(10)]
+    feats = {
+        "n_answer_tokens": 3.0,
+        "mean_logprob": -1.0,
+        "min_logprob": -2.0,
+        "mean_entropy": 1.0,
+        "mean_margin": 1.0,
+        "first_token_logprob": -1.0,
+    }
+    with (run / "answers.jsonl").open("w") as h, (tmp_path / "j.jsonl").open("w") as j:
+        with (tmp_path / "p.jsonl").open("w") as p:
+            for i, rid in enumerate(ids):
+                h.write(json.dumps({"row_id": rid, "answer": f"a{i}", "features": feats}) + "\n")
+                verdict = "ambiguous" if i == 0 else ("correct" if i % 2 else "incorrect")
+                j.write(json.dumps({"row_id": rid, "verdict": verdict}) + "\n")
+                p.write(json.dumps({"row_id": rid, "ptrue_logit": 0.1 * i}) + "\n")
+    vec = np.zeros((10, 4))
+    np.savez(run / "vectors.npz", row_ids=np.array(ids), last=vec, mean=vec, prompt_last=vec)
+    arrays = build_arrays("simpleqa", rows, run, tmp_path / "j.jsonl", tmp_path / "p.jsonl", {})
+    assert arrays["excluded_ambiguous"] == 1 and len(arrays["y"]) == 9
+    assert arrays["output"].shape == (9, 6) and arrays["question_state"].shape == (9, 4)
+    arrays2 = build_arrays(
+        "simpleqa", rows, run, tmp_path / "j.jsonl", tmp_path / "p.jsonl", {ids[0]: "correct"}
+    )
+    assert len(arrays2["y"]) == 10

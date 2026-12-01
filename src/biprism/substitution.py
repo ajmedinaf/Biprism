@@ -21,7 +21,7 @@ def all_logits(model: Any, input_ids: Any, attention_mask: Any) -> Any:
     return out.logits[0].detach().float().cpu().numpy()
 
 
-def _replace_hook(sae: JumpReluSae, store: dict) -> Any:
+def _replace_hook(transform: Any, store: dict) -> Any:
     import numpy as np
     import torch
 
@@ -29,22 +29,61 @@ def _replace_hook(sae: JumpReluSae, store: dict) -> Any:
         is_tuple = isinstance(output, tuple)
         hidden = output[0] if is_tuple else output
         x = hidden.detach().float().cpu().numpy()
-        recon = sae.decode(sae.encode(x))
+        recon = transform(x)
         store["x"] = x
-        store["l0_mean"] = float((sae.encode(x) != 0).sum(axis=-1).mean())
         new = torch.from_numpy(np.asarray(recon)).to(device=hidden.device, dtype=hidden.dtype)
         return (new, *output[1:]) if is_tuple else new
 
     return hook
 
 
+def sae_transform(sae: JumpReluSae) -> Any:
+    """Replacement function: the SAE reconstruction of the activation."""
+    return lambda x: sae.decode(sae.encode(x))
+
+
+def control_transform(mode: str, sae: JumpReluSae | None = None, seed: int = 0) -> Any:
+    """Controls: ``identity`` (must change nothing), ``zero``, ``mean`` over positions,
+    and ``noise`` (Gaussian noise whose relative L2 equals the SAE error, per row)."""
+    import numpy as np
+
+    if mode == "identity":
+        return lambda x: x
+    if mode == "zero":
+        return lambda x: np.zeros_like(x)
+    if mode == "mean":
+        return lambda x: np.broadcast_to(x.mean(axis=-2, keepdims=True), x.shape).copy()
+    if mode == "noise":
+        if sae is None:
+            raise ValueError("noise control needs the SAE to match its error size")
+        rng = np.random.default_rng(seed)
+
+        def noisy(x: Any) -> Any:
+            error = np.linalg.norm(x - sae.decode(sae.encode(x)), axis=-1, keepdims=True)
+            noise = rng.standard_normal(x.shape).astype(np.float32)
+            noise /= np.linalg.norm(noise, axis=-1, keepdims=True)
+            return x + noise * error
+
+        return noisy
+    raise ValueError(f"unknown control mode: {mode}")
+
+
 def substitute_logits(
-    model: Any, input_ids: Any, attention_mask: Any, layer: int, sae: JumpReluSae
+    model: Any,
+    input_ids: Any,
+    attention_mask: Any,
+    layer: int,
+    sae: JumpReluSae | None = None,
+    transform: Any = None,
 ) -> tuple[Any, dict]:
-    """Run with the layer output replaced by the SAE reconstruction."""
+    """Run with the layer output replaced by ``transform(x)`` (default: SAE reconstruction)."""
+    if transform is None:
+        if sae is None:
+            raise ValueError("give an SAE or a transform")
+        transform = sae_transform(sae)
     module, _ = resolve_layer(model, layer)
     store: dict = {}
-    handle = module.register_forward_hook(_replace_hook(sae, store))
+    handle = module.register_forward_hook(_replace_hook(transform, store))
     try:
         logits = all_logits(model, input_ids, attention_mask)
     finally:
@@ -65,6 +104,7 @@ def logit_shift(plain: Any, substituted: Any) -> dict[str, float]:
     kl = (np.exp(lp) * (lp - lq)).sum(axis=-1)
     return {
         "mean_kl": float(kl.mean()),
+        "mean_kl_excluding_first": float(kl[1:].mean()) if len(kl) > 1 else float("nan"),
         "top1_agreement": float((plain.argmax(-1) == substituted.argmax(-1)).mean()),
         "max_abs_logit_diff": float(np.abs(plain - substituted).max()),
     }

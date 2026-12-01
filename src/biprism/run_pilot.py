@@ -377,8 +377,20 @@ def cmd_ptrue(args) -> int:
     return 0
 
 
-def build_arrays(dataset, rows, run, judge_path, ptrue_path, adjud, question_state=True):
-    """Arrays for one side. Ambiguous rows are excluded and counted; nothing else is dropped."""
+def build_arrays(
+    dataset,
+    rows,
+    run,
+    judge_path,
+    ptrue_path,
+    adjud,
+    question_state=True,
+    ambiguous_as_incorrect=False,
+):
+    """Arrays for one side. Ambiguous rows are excluded and counted; nothing else is dropped.
+
+    With ``ambiguous_as_incorrect`` the ambiguous rows are kept and labelled incorrect instead
+    (sensitivity analysis)."""
     import numpy as np
 
     from biprism.analysis import OUTPUT_COLUMNS
@@ -394,6 +406,8 @@ def build_arrays(dataset, rows, run, judge_path, ptrue_path, adjud, question_sta
     verdicts = read_verdicts(judge_path)
     labels = {r["row_id"]: verdicts.get(r["row_id"], "ambiguous") for r in records}
     labels.update(adjud)
+    if ambiguous_as_incorrect:
+        labels = {k: ("incorrect" if v == "ambiguous" else v) for k, v in labels.items()}
     pt = {}
     for line in Path(ptrue_path).read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -448,6 +462,15 @@ def cmd_evaluate(args) -> int:
     adjud = {k: v for k, v in adjud.items() if v in ("correct", "incorrect")}
     dev = build_arrays(args.dataset, rows, args.dev_run, args.dev_judge, args.dev_ptrue, adjud)
     test = build_arrays(args.dataset, rows, args.eval_run, args.eval_judge, args.eval_ptrue, {})
+    test_sens = build_arrays(
+        args.dataset,
+        rows,
+        args.eval_run,
+        args.eval_judge,
+        args.eval_ptrue,
+        {},
+        ambiguous_as_incorrect=True,
+    )
     run_id = args.run_id or new_run_id("heldout")
     run_dir = create_run_dir(args.out_root, run_id)
     result = evaluate_heldout(
@@ -456,6 +479,7 @@ def cmd_evaluate(args) -> int:
         {k: frozen[k] for k in ("l2_internal", "l2_text", "l2_out", "l2_question_state")},
         sug=float(frozen["smallest_useful_gain"]),
         resamples=int(frozen.get("bootstrap_resamples", 10000)),
+        test_sens=test_sens,
     )
     result["excluded_ambiguous"] = {
         "development": dev["excluded_ambiguous"],

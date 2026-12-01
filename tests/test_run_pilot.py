@@ -148,3 +148,14 @@ def test_build_arrays_excludes_only_ambiguous(tmp_path):
         "simpleqa", rows, run, tmp_path / "j.jsonl", tmp_path / "p.jsonl", {ids[0]: "correct"}
     )
     assert len(arrays2["y"]) == 10
+    arrays3 = build_arrays(
+        "simpleqa",
+        rows,
+        run,
+        tmp_path / "j.jsonl",
+        tmp_path / "p.jsonl",
+        {},
+        ambiguous_as_incorrect=True,
+    )
+    assert len(arrays3["y"]) == 10 and arrays3["excluded_ambiguous"] == 0
+    assert arrays3["y"].sum() == arrays["y"].sum()

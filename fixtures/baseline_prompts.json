@@ -1,6 +1,6 @@
 {
   "version": "frozen-1",
-  "status": "frozen 2026-12-01 after the tokenizer check (token counts incl. bos: s1 17, s2 20, s3 16, s4 21, m1 41, m2 48, m3 36, m4 35, l1 70, l2 65, l3 65, l4 81); l2 and l3 sit at the lower edge of their band",
+  "status": "frozen 2026-12-01 after the tokenizer check (token counts incl. bos: s1 17, s2 20, s3 16, s4 17, m1 41, m2 48, m3 36, m4 35, l1 70, l2 65, l3 65, l4 62); l2 and l3 sit at the lower edge of their band; l4 (62) is below its declared long band (65-128)",
   "bands": {"short": [1, 32], "medium": [33, 64], "long": [65, 128]},
   "prompts": [
     {"id": "s1", "band": "short", "text": "Name the four seasons of the year."},

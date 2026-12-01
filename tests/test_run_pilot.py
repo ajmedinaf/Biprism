@@ -58,8 +58,46 @@ def test_analyze_end_to_end_on_synthetic_run(tmp_path):
     args = A()
     args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
     args.out, args.adjudications, args.resamples = str(run / "analysis.json"), None, 50
-    args.judge_labels = None
+    args.judge_labels, args.ptrue, args.text_baseline = None, None, False
     assert cmd_analyze(args) == 0
     result = json.loads((run / "analysis.json").read_text())
     assert result["outcome_counts"]["correct"] == 40
     assert result["ladder"]["runs"][0]["table"]["output"]["auroc"] > 0.8
+
+
+def test_analyze_with_ptrue_and_text_baseline(tmp_path):
+    data = _csv(tmp_path)
+    run = tmp_path / "run"
+    run.mkdir()
+    rng = np.random.default_rng(1)
+    ids = [f"simpleqa-{i:04d}" for i in range(80)]
+    with (run / "answers.jsonl").open("w") as handle, (tmp_path / "pt.jsonl").open("w") as pt:
+        for i, rid in enumerate(ids):
+            ok = i % 2 == 0
+            feats = {
+                "n_answer_tokens": 5.0,
+                "mean_logprob": -1.0 + rng.normal(0, 0.1),
+                "min_logprob": -3.0 + rng.normal(0, 0.1),
+                "mean_entropy": 1.0 + rng.normal(0, 0.1),
+                "mean_margin": 1.0 + rng.normal(0, 0.1),
+                "first_token_logprob": -1.0 + rng.normal(0, 0.1),
+            }
+            answer = f"ans{i} fine" if ok else "wrong thing"
+            handle.write(json.dumps({"row_id": rid, "answer": answer, "features": feats}) + "\n")
+            pt.write(
+                json.dumps({"row_id": rid, "ptrue_logit": float(ok) + rng.normal(0, 0.3)}) + "\n"
+            )
+    vec = rng.normal(size=(80, 16))
+    np.savez(run / "vectors.npz", row_ids=np.array(ids), last=vec, mean=vec)
+
+    class A:
+        pass
+
+    args = A()
+    args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
+    args.out, args.adjudications, args.resamples = str(run / "a.json"), None, 30
+    args.judge_labels, args.ptrue, args.text_baseline = None, str(tmp_path / "pt.jsonl"), True
+    assert cmd_analyze(args) == 0
+    first = json.loads((run / "a.json").read_text())["ladder"]["runs"][0]
+    assert first["output_includes_text_logit"] is True
+    assert "text_only" in first["table"] and first["table"]["output"]["auroc"] > 0.8

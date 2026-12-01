@@ -196,11 +196,26 @@ def cmd_analyze(args) -> int:
         take = [index[r["row_id"]] for r in keep]
         groups = np.array([rows[r["row_id"]]["group"] for r in keep])
         output = np.array([[r["features"][c] for c in OUTPUT_COLUMNS] for r in keep])
+        extra = None
+        if args.ptrue:
+            pt = {}
+            for line in Path(args.ptrue).read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    pt[rec["row_id"]] = rec["ptrue_logit"]
+            extra = np.array([[pt[r["row_id"]]] for r in keep])
+            output = np.hstack([output, extra])
+        text = None
+        if args.text_baseline:
+            from biprism.text import Tfidf
+
+            docs = [rows[r["row_id"]]["question"] + " || " + r["answer"] for r in keep]
+            text = Tfidf().fit(docs).transform(docs)
         meta = np.array(
             [[r["features"]["n_answer_tokens"], len(rows[r["row_id"]]["question"])] for r in keep]
         )
         result["ladder"] = run_ladder_repeated(
-            y, groups, meta, output, vectors["last"][take], resamples=args.resamples
+            y, groups, meta, output, vectors["last"][take], resamples=args.resamples, text=text
         )
     else:
         result["ladder"] = None
@@ -292,6 +307,66 @@ def cmd_judge(args) -> int:
     return 0
 
 
+def cmd_ptrue(args) -> int:
+    import torch
+
+    from biprism.ptrue import PTRUE_VERSION, ptrue_scores
+    from biprism.run_baseline import _load, _make_encoder
+
+    config = load_capture_config(args.config)
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    src = Path(args.answers_run)
+    records = [
+        json.loads(line)
+        for line in (src / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    items = [
+        {"row_id": r["row_id"], "question": rows[r["row_id"]]["question"], "answer": r["answer"]}
+        for r in records
+    ]
+    if args.limit:
+        items = items[: args.limit]
+    run_id = args.run_id or new_run_id("ptrue")
+    run_dir = create_run_dir(args.out_root, run_id)
+    torch.manual_seed(config.seed)
+    started = time.time()
+    try:
+        tokenizer, model = _load(config)
+        yes = tokenizer("Yes", add_special_tokens=False)["input_ids"][0]
+        no = tokenizer("No", add_special_tokens=False)["input_ids"][0]
+        scores = ptrue_scores(model, _make_encoder(tokenizer, config.device), yes, no, items)
+    except Exception:
+        (run_dir / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        raise
+    with (run_dir / "ptrue.jsonl").open("w", encoding="utf-8") as handle:
+        for rec in scores:
+            handle.write(json.dumps(rec) + "\n")
+    manifest = RunManifest(
+        run_id=run_id,
+        kind="ptrue",
+        created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+        status="completed",
+        protocol="H1 Preregistration Draft (verbalized self-assessment baseline, development)",
+        config_hash=config.hash(),
+        git=git_state(Path(__file__).resolve().parent),
+        environment=environment_info(PACKAGES),
+        inputs={
+            "dataset": args.dataset,
+            "ptrue_version": PTRUE_VERSION,
+            "yes_token_id": yes,
+            "no_token_id": no,
+            "answers_run": src.name,
+            "answers_sha256": sha256_file(src / "answers.jsonl"),
+            "checkpoint_sha256": checkpoint_hashes(config.model_path),
+            "config": json.dumps(config.to_dict()),
+        },
+        notes=[f"{len(scores)} rows scored"],
+    )
+    write_manifest(run_dir, manifest)
+    print(json.dumps({"run_id": run_id, "rows": len(scores)}))
+    return 0
+
+
 def cmd_agree(args) -> int:
     from biprism.judge import agreement, read_verdicts
 
@@ -324,7 +399,18 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--out", required=True)
             p.add_argument("--adjudications")
             p.add_argument("--judge-labels")
+            p.add_argument("--ptrue")
+            p.add_argument("--text-baseline", action="store_true")
             p.add_argument("--resamples", type=int, default=2000)
+    ptrue = sub.add_parser("ptrue")
+    ptrue.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    ptrue.add_argument("--data-path", required=True)
+    ptrue.add_argument("--config", required=True)
+    ptrue.add_argument("--answers-run", required=True)
+    ptrue.add_argument("--out-root", required=True)
+    ptrue.add_argument("--run-id")
+    ptrue.add_argument("--limit", type=int, default=0)
+    ptrue.set_defaults(func=cmd_ptrue)
     judge = sub.add_parser("judge")
     judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
     judge.add_argument("--data-path", required=True)

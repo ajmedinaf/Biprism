@@ -18,7 +18,7 @@ OUTPUT_COLUMNS = [
     "mean_margin",
     "first_token_logprob",
 ]
-L2_GRID = (10.0, 100.0, 1000.0)
+L2_GRID = (10.0, 100.0, 1000.0, 10000.0, 100000.0)
 
 
 def _clip(p):
@@ -66,8 +66,15 @@ def oof_fused(X_out, X_int, y, groups, l2_int, l2_out, k, seed):
     return _clip(out)
 
 
-def summarize(y, p) -> dict[str, float]:
-    return {"brier": brier(y, p), "auroc": auroc(y, p), "ece": ece(y, p)}
+def summarize(y, p) -> dict[str, float | None]:
+    # A constant-per-fold predictor (the prior) has no ranking to score; its out-of-fold
+    # AUROC only reflects fold base rates, so it is reported as None.
+    constant_per_fold = len(np.unique(np.round(p, 12))) <= 10 and len(p) > 100
+    return {
+        "brier": brier(y, p),
+        "auroc": None if constant_per_fold else auroc(y, p),
+        "ece": ece(y, p),
+    }
 
 
 def run_ladder(y, groups, meta, output, internal, k=5, seed=42, resamples=2000, l2_out=1.0) -> dict:
@@ -109,4 +116,19 @@ def run_ladder(y, groups, meta, output, internal, k=5, seed=42, resamples=2000, 
         "table": table,
         "contrast_output_minus_fused_brier": contrast,
         "contrast_output_minus_random_fused_brier": control_contrast,
+    }
+
+
+def run_ladder_repeated(y, groups, meta, output, internal, seeds=(42, 43, 44), **kwargs) -> dict:
+    """Run the ladder once per fold seed and report every run plus the median contrast.
+
+    With few groups a single grouped split is noisy; the spread over seeds shows how much.
+    """
+    runs = [run_ladder(y, groups, meta, output, internal, seed=seed, **kwargs) for seed in seeds]
+    estimates = [r["contrast_output_minus_fused_brier"]["estimate"] for r in runs]
+    return {
+        "seeds": list(seeds),
+        "median_contrast_estimate": float(np.median(estimates)),
+        "contrast_estimates": estimates,
+        "runs": runs,
     }

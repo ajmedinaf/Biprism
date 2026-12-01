@@ -35,6 +35,32 @@ def _fused_predict(out_dev, out_test, dev_blocks, test_blocks, y, groups, l2s, l
     return fuser.predict_proba(np.hstack([out_test, *z_test]))
 
 
+def decide(primary: dict, controls: dict, sug: float, failures: list[str]) -> tuple[str, str]:
+    """Apply the preregistered rule and say which condition decided the outcome."""
+    if failures:
+        return "inconclusive", "; ".join(failures)
+    blocking = {name: c["ci_low"] for name, c in controls.items() if c["ci_low"] > 0}
+    if primary["ci_low"] > sug and not blocking:
+        return "supported", (
+            f"supported: primary lower bound {primary['ci_low']:.5f} exceeds {sug} and no "
+            "control lower bound is above 0"
+        )
+    reasons = []
+    if primary["ci_low"] <= sug:
+        reasons.append(
+            f"primary lower bound {primary['ci_low']:.5f} does not exceed the smallest "
+            f"useful gain {sug}"
+        )
+    reasons += [
+        f"control {name} has lower bound {low:.5f} above 0" for name, low in blocking.items()
+    ]
+    if primary["ci_high"] < sug or primary["ci_low"] <= 0 <= primary["ci_high"]:
+        decision = "not_supported_or_inconclusive"
+    else:
+        decision = "inconclusive"
+    return decision, "not supported: " + "; ".join(reasons)
+
+
 def evaluate_heldout(
     dev: dict,
     test: dict,
@@ -189,15 +215,7 @@ def evaluate_heldout(
             ),
             "note": "ambiguous verdicts counted as incorrect; does not change the decision",
         }
-    controls_clear = all(c["ci_low"] <= 0 for c in controls.values())
-    if failures:
-        decision = "inconclusive"
-    elif primary["ci_low"] > sug and controls_clear:
-        decision = "supported"
-    elif primary["ci_high"] < sug or primary["ci_low"] <= 0 <= primary["ci_high"]:
-        decision = "not_supported_or_inconclusive"
-    else:
-        decision = "inconclusive"
+    decision, reason = decide(primary, controls, sug, failures)
     return {
         "n_test": int(len(yt)),
         "n_test_positive": n_pos,
@@ -212,7 +230,7 @@ def evaluate_heldout(
         "validity": validity,
         "sensitivity_ambiguous_as_incorrect": sensitivity,
         "decision": decision,
-        "decision_reason": "; ".join(failures) if failures else "validity thresholds met",
+        "decision_reason": reason,
         "decision_rule": (
             "inconclusive if N_min or A_max fails; otherwise supported only if the lower bound "
             "of the primary interval exceeds the smallest useful gain and no control interval "

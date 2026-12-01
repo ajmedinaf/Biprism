@@ -67,7 +67,7 @@ def test_validity_met_keeps_the_supported_decision():
     res = evaluate_heldout(_split(400, 2.0, 1), test, FROZEN, 0.01, resamples=300)
     assert res["validity"]["failures"] == []
     assert res["decision"] == "supported"
-    assert res["decision_reason"] == "validity thresholds met"
+    assert res["decision_reason"].startswith("supported: primary lower bound")
 
 
 def test_sensitivity_analysis_is_reported_and_does_not_change_the_decision():
@@ -92,3 +92,31 @@ def test_metadata_control_is_in_the_rule():
     assert "control_fused_metadata" in res["table"]
     assert "output_plus_text_minus_fused" in res["secondary_contrasts"]
     assert res["decision_rule"].startswith("inconclusive if N_min or A_max fails")
+
+
+def test_decision_reason_names_the_blocking_control():
+    from biprism.final_eval import decide
+
+    primary = {"estimate": 0.03, "ci_low": 0.012, "ci_high": 0.06}
+    controls = {
+        "shuffled_labels": {"ci_low": -0.007},
+        "random_features": {"ci_low": 0.00005},
+        "metadata_only": {"ci_low": -0.0008},
+    }
+    decision, reason = decide(primary, controls, 0.01, [])
+    assert decision == "inconclusive"
+    assert "control random_features has lower bound 0.00005 above 0" in reason
+    assert "shuffled_labels" not in reason and "metadata_only" not in reason
+    assert "primary lower bound" not in reason  # the primary bound exceeds the threshold
+
+
+def test_decision_reason_when_primary_is_too_small_or_validity_fails():
+    from biprism.final_eval import decide
+
+    controls = {"random_features": {"ci_low": -0.001}}
+    small = {"estimate": 0.004, "ci_low": 0.001, "ci_high": 0.008}
+    decision, reason = decide(small, controls, 0.01, [])
+    assert decision == "not_supported_or_inconclusive"
+    assert "does not exceed the smallest useful gain" in reason
+    decision, reason = decide(small, controls, 0.01, ["N_min failed: smallest class has 5 < 100"])
+    assert decision == "inconclusive" and reason.startswith("N_min failed")

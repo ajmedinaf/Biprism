@@ -140,3 +140,31 @@ def test_torch_hook_noop_is_identity_and_modes_work():
     ab = iv.make_hook("ablate", d, 0.5, 0.5)(None, None, x)
     proj = ab.float() @ torch.as_tensor(d, dtype=torch.float32)
     assert torch.allclose(proj, torch.full_like(proj, 0.5), atol=0.1)
+
+
+def test_families_and_directions_for_the_runner():
+    from biprism.run_causal import FAMILIES, build_directions, conditions_for
+
+    cfg = iv.load_causal_config(CONFIG)
+    sizes = {f: len(conditions_for(f, cfg)) for f in FAMILIES}
+    assert sizes == {
+        "noop": 1,
+        "steer-readout": 2,
+        "ablate-readout": 1,
+        "steer-random": 10,
+        "ablate-random": 5,
+        "steer-shuffled": 2,
+        "steer-orthogonal": 2,
+    }
+    assert conditions_for("noop", cfg)[0]["alpha"] == 0.0
+    rng = np.random.default_rng(1)
+    y = rng.integers(0, 2, 120).astype(float)
+    X = rng.normal(size=(120, 16))
+    X[:, 0] += 1.5 * (2 * y - 1)
+    built = build_directions(X, y, cfg)
+    dirs = built["dirs"]
+    assert {"readout", "shuffled", "orthogonal", "random1", "random5"} <= set(dirs)
+    assert all(abs(np.linalg.norm(d) - 1) < 1e-9 for d in dirs.values())
+    assert abs(float(dirs["orthogonal"] @ dirs["readout"])) < 1e-9
+    assert built["sigma"] > 0
+    assert abs(float(dirs["shuffled"] @ dirs["readout"])) < 0.9

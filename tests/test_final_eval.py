@@ -41,3 +41,54 @@ def test_outputs_complete_and_deterministic():
     assert a == b
     assert {"output", "fused", "control_fused_shuffled_labels", "text_only"} <= set(a["table"])
     assert "output_plus_question_state_minus_fused" in a["secondary_contrasts"]
+
+
+def test_small_class_gives_inconclusive_but_reports_numbers():
+    test = _split(150, 2.0, 7)  # about 75 per class, below n_min
+    res = evaluate_heldout(_split(400, 2.0, 1), test, FROZEN, 0.01, resamples=100)
+    assert res["decision"] == "inconclusive"
+    assert "N_min failed" in res["decision_reason"]
+    assert res["validity"]["failures"] and res["table"]["fused"]["brier"] > 0
+    assert "primary_contrast_output_minus_fused_brier" in res
+
+
+def test_too_many_ambiguous_gives_inconclusive():
+    test = _split(300, 2.0, 2)
+    test["excluded_ambiguous"] = 60  # 60 of 360 judged rows, above 5%
+    res = evaluate_heldout(_split(400, 2.0, 1), test, FROZEN, 0.01, resamples=100)
+    assert res["decision"] == "inconclusive"
+    assert "A_max failed" in res["decision_reason"]
+    assert abs(res["validity"]["ambiguous_share"] - 60 / 360) < 1e-12
+
+
+def test_validity_met_keeps_the_supported_decision():
+    test = _split(300, 2.0, 2)
+    test["excluded_ambiguous"] = 5
+    res = evaluate_heldout(_split(400, 2.0, 1), test, FROZEN, 0.01, resamples=300)
+    assert res["validity"]["failures"] == []
+    assert res["decision"] == "supported"
+    assert res["decision_reason"] == "validity thresholds met"
+
+
+def test_sensitivity_analysis_is_reported_and_does_not_change_the_decision():
+    dev, test = _split(400, 2.0, 1), _split(300, 2.0, 2)
+    plain = evaluate_heldout(dev, test, FROZEN, 0.01, resamples=200)
+    sens = _split(340, 2.0, 8)  # the same kind of rows plus ambiguous ones counted incorrect
+    with_sens = evaluate_heldout(dev, test, FROZEN, 0.01, resamples=200, test_sens=sens)
+    block = with_sens["sensitivity_ambiguous_as_incorrect"]
+    assert block["n_rows"] == 340
+    assert {"estimate", "ci_low", "ci_high"} <= set(block["contrast_output_minus_fused_brier"])
+    assert plain["sensitivity_ambiguous_as_incorrect"] is None
+    assert plain["decision"] == with_sens["decision"]
+    assert (
+        plain["primary_contrast_output_minus_fused_brier"]
+        == (with_sens["primary_contrast_output_minus_fused_brier"])
+    )
+
+
+def test_metadata_control_is_in_the_rule():
+    res = evaluate_heldout(_split(400, 2.0, 1), _split(300, 2.0, 2), FROZEN, 0.01, resamples=100)
+    assert "metadata_only" in res["control_contrasts"]
+    assert "control_fused_metadata" in res["table"]
+    assert "output_plus_text_minus_fused" in res["secondary_contrasts"]
+    assert res["decision_rule"].startswith("inconclusive if N_min or A_max fails")

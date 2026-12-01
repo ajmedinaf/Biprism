@@ -43,10 +43,17 @@ def evaluate_heldout(
     resamples: int = 10_000,
     k: int = 5,
     seed: int = 42,
+    n_min: int = 100,
+    a_max: float = 0.05,
+    test_sens: dict | None = None,
 ) -> dict:
     """``dev``/``test`` hold y, groups, output, meta, internal, docs and optionally
     question_state. ``frozen`` holds l2_internal, l2_text, l2_out, l2_question_state.
-    ``sug`` is the smallest useful Brier gain written down before the freeze."""
+    ``sug`` is the smallest useful Brier gain written down before the freeze. ``n_min`` is the
+    smallest class count and ``a_max`` the largest share of ambiguous verdicts allowed on the
+    evaluation split; if either fails the decision is "inconclusive" and the numbers are still
+    reported. ``test_sens`` holds the same evaluation rows with ambiguous verdicts counted as
+    incorrect (sensitivity analysis; it never changes the decision)."""
     rng = np.random.default_rng(seed)
     y, groups = np.asarray(dev["y"], float), np.asarray(dev["groups"])
     yt, gt = np.asarray(test["y"], float), np.asarray(test["groups"])
@@ -82,6 +89,9 @@ def evaluate_heldout(
     preds["control_fused_random_features"] = fused(
         [text_dev, rand_dev], [text_test, rand_test], [l2_t, l2_i]
     )
+    preds["control_fused_metadata"] = fused(
+        [text_dev, dev["meta"]], [text_test, test["meta"]], [l2_t, l2_o]
+    )
     if dev.get("question_state") is not None:
         qs_d, qs_t = dev["question_state"], test["question_state"]
         l2_q = frozen["l2_question_state"]
@@ -108,6 +118,7 @@ def evaluate_heldout(
     controls = {
         "shuffled_labels": contrast("control_fused_shuffled_labels"),
         "random_features": contrast("control_fused_random_features"),
+        "metadata_only": contrast("control_fused_metadata"),
     }
     secondary = {}
     if "output_plus_question_state" in preds:
@@ -119,8 +130,69 @@ def evaluate_heldout(
             resamples=resamples,
             seed=seed,
         )
+    secondary["output_plus_text_minus_fused"] = primary  # "output" already holds the text logit
+    n_pos, n_neg = int(yt.sum()), int(len(yt) - yt.sum())
+    n_amb = int(test.get("excluded_ambiguous", 0))
+    amb_rate = n_amb / (len(yt) + n_amb) if (len(yt) + n_amb) else 0.0
+    failures = []
+    if min(n_pos, n_neg) < n_min:
+        failures.append(f"N_min failed: smallest class has {min(n_pos, n_neg)} < {n_min}")
+    if amb_rate > a_max:
+        failures.append(f"A_max failed: ambiguous share {amb_rate:.4f} > {a_max}")
+    validity = {
+        "n_test_positive": n_pos,
+        "n_test_negative": n_neg,
+        "n_min": n_min,
+        "ambiguous_excluded": n_amb,
+        "ambiguous_share": amb_rate,
+        "a_max": a_max,
+        "failures": failures,
+    }
+    sensitivity = None
+    if test_sens is not None:
+        ys, gs = np.asarray(test_sens["y"], float), np.asarray(test_sens["groups"])
+        text_s = tfidf.transform(test_sens["docs"])
+        p_out = _fused_predict(
+            dev["output"],
+            test_sens["output"],
+            [text_dev],
+            [text_s],
+            y,
+            groups,
+            [l2_t],
+            l2_o,
+            k,
+            seed,
+        )
+        p_fus = _fused_predict(
+            dev["output"],
+            test_sens["output"],
+            [text_dev, dev["internal"]],
+            [text_s, test_sens["internal"]],
+            y,
+            groups,
+            [l2_t, l2_i],
+            l2_o,
+            k,
+            seed,
+        )
+        sensitivity = {
+            "n_rows": int(len(ys)),
+            "n_positive": int(ys.sum()),
+            "contrast_output_minus_fused_brier": paired_group_bootstrap(
+                ys,
+                np.clip(p_out, 1e-6, 1 - 1e-6),
+                np.clip(p_fus, 1e-6, 1 - 1e-6),
+                gs,
+                resamples=resamples,
+                seed=seed,
+            ),
+            "note": "ambiguous verdicts counted as incorrect; does not change the decision",
+        }
     controls_clear = all(c["ci_low"] <= 0 for c in controls.values())
-    if primary["ci_low"] > sug and controls_clear:
+    if failures:
+        decision = "inconclusive"
+    elif primary["ci_low"] > sug and controls_clear:
         decision = "supported"
     elif primary["ci_high"] < sug or primary["ci_low"] <= 0 <= primary["ci_high"]:
         decision = "not_supported_or_inconclusive"
@@ -128,7 +200,7 @@ def evaluate_heldout(
         decision = "inconclusive"
     return {
         "n_test": int(len(yt)),
-        "n_test_positive": int(yt.sum()),
+        "n_test_positive": n_pos,
         "n_test_groups": int(len(np.unique(gt))),
         "n_dev": int(len(y)),
         "smallest_useful_gain": sug,
@@ -137,9 +209,13 @@ def evaluate_heldout(
         "primary_contrast_output_minus_fused_brier": primary,
         "control_contrasts": controls,
         "secondary_contrasts": secondary,
+        "validity": validity,
+        "sensitivity_ambiguous_as_incorrect": sensitivity,
         "decision": decision,
+        "decision_reason": "; ".join(failures) if failures else "validity thresholds met",
         "decision_rule": (
-            "supported only if the lower bound of the primary interval exceeds the smallest "
-            "useful gain and no control interval has a lower bound above zero"
+            "inconclusive if N_min or A_max fails; otherwise supported only if the lower bound "
+            "of the primary interval exceeds the smallest useful gain and no control interval "
+            "(shuffled labels, random features, metadata only) has a lower bound above zero"
         ),
     }

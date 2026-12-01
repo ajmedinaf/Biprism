@@ -85,7 +85,17 @@ def summarize(y, p) -> dict[str, float | None]:
 
 
 def run_ladder(
-    y, groups, meta, output, internal, k=5, seed=42, resamples=2000, l2_out=1.0, text=None
+    y,
+    groups,
+    meta,
+    output,
+    internal,
+    k=5,
+    seed=42,
+    resamples=2000,
+    l2_out=1.0,
+    text=None,
+    question_state=None,
 ) -> dict:
     """Return the ladder, the controls and the paired contrast (output vs output+internal)."""
     y = np.asarray(y, dtype=float)
@@ -108,6 +118,14 @@ def run_ladder(
     }
     if text is not None:
         preds["text_only"] = oof_model(text, y, groups, text_l2[0], k, seed)
+    l2_qs = None
+    if question_state is not None:
+        qs = np.asarray(question_state, dtype=np.float64)
+        l2_qs, _ = pick_l2(qs, y, groups, k, seed)
+        preds["question_state_only"] = oof_model(qs, y, groups, l2_qs, k, seed)
+        preds["output_plus_question_state"] = oof_fused_multi(
+            output, [*text_blocks, qs], y, groups, [*text_l2, l2_qs], l2_out, k, seed
+        )
     shuffled = rng.permutation(y)
     preds["control_shuffled_labels"] = oof_model(internal, shuffled, groups, l2_int, k, seed)
     preds["control_random_features"] = oof_model(
@@ -132,7 +150,19 @@ def run_ladder(
     control_contrast = paired_group_bootstrap(
         y, preds["output"], preds["control_fused_random"], groups, resamples=resamples, seed=seed
     )
+    qs_contrast = None
+    if question_state is not None:
+        qs_contrast = paired_group_bootstrap(
+            y,
+            preds["output_plus_question_state"],
+            preds["fused"],
+            groups,
+            resamples=resamples,
+            seed=seed,
+        )
     return {
+        "contrast_question_state_model_minus_fused_brier": qs_contrast,
+        "l2_question_state": l2_qs,
         "n": int(len(y)),
         "n_positive": int(y.sum()),
         "n_groups": int(len(np.unique(groups))),

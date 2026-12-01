@@ -59,6 +59,7 @@ def test_analyze_end_to_end_on_synthetic_run(tmp_path):
     args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
     args.out, args.adjudications, args.resamples = str(run / "analysis.json"), None, 50
     args.judge_labels, args.ptrue, args.text_baseline = None, None, False
+    args.question_state = False
     assert cmd_analyze(args) == 0
     result = json.loads((run / "analysis.json").read_text())
     assert result["outcome_counts"]["correct"] == 40
@@ -97,6 +98,7 @@ def test_analyze_with_ptrue_and_text_baseline(tmp_path):
     args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
     args.out, args.adjudications, args.resamples = str(run / "a.json"), None, 30
     args.judge_labels, args.ptrue, args.text_baseline = None, str(tmp_path / "pt.jsonl"), True
+    args.question_state = False
     assert cmd_analyze(args) == 0
     first = json.loads((run / "a.json").read_text())["ladder"]["runs"][0]
     assert first["output_includes_text_logit"] is True

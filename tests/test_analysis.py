@@ -53,3 +53,13 @@ def test_text_block_is_used_and_reported():
     assert "text_only" in res["table"]
     assert res["table"]["text_only"]["auroc"] > 0.6
     assert res["table"]["output"]["brier"] < res["table"]["prior"]["brier"]
+
+
+def test_question_state_block_reported():
+    y, g, m, o, i = _data(effect=0.0, n=300)
+    rng = np.random.default_rng(9)
+    qs = rng.normal(size=(300, 12))
+    res = run_ladder(y, g, m, o, i, question_state=qs, resamples=100)
+    assert "question_state_only" in res["table"]
+    assert res["contrast_question_state_model_minus_fused_brier"] is not None
+    assert res["l2_question_state"] is not None

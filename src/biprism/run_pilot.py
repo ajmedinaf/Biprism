@@ -71,7 +71,7 @@ def cmd_generate(args) -> int:
 
     config = load_capture_config(args.config)
     rows = load_rows(args.dataset, args.data_path)
-    dev_ids = set(load_side(args.split, "development"))
+    dev_ids = set(load_side(args.split, args.side, args.freeze_tag))
     rows = [r for r in rows if r["row_id"] in dev_ids]
     if args.limit:
         rows = rows[: args.limit]
@@ -122,7 +122,7 @@ def cmd_generate(args) -> int:
             "dataset": args.dataset,
             "data_sha256": file_sha256(args.data_path),
             "split_sha256": json.loads(Path(args.split).read_text(encoding="utf-8"))["sha256"],
-            "side": "development",
+            "side": args.side,
             "max_new_tokens": args.max_new_tokens,
             "limit": args.limit,
             "lock_sha256": sha256_file(lock) if lock else None,
@@ -205,6 +205,9 @@ def cmd_analyze(args) -> int:
                     pt[rec["row_id"]] = rec["ptrue_logit"]
             extra = np.array([[pt[r["row_id"]]] for r in keep])
             output = np.hstack([output, extra])
+        qstate = None
+        if args.question_state:
+            qstate = vectors["prompt_last"][take]
         text = None
         if args.text_baseline:
             from biprism.text import Tfidf
@@ -215,7 +218,14 @@ def cmd_analyze(args) -> int:
             [[r["features"]["n_answer_tokens"], len(rows[r["row_id"]]["question"])] for r in keep]
         )
         result["ladder"] = run_ladder_repeated(
-            y, groups, meta, output, vectors["last"][take], resamples=args.resamples, text=text
+            y,
+            groups,
+            meta,
+            output,
+            vectors["last"][take],
+            resamples=args.resamples,
+            text=text,
+            question_state=qstate,
         )
     else:
         result["ladder"] = None
@@ -394,6 +404,8 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--run-id")
             p.add_argument("--limit", type=int, default=0)
             p.add_argument("--max-new-tokens", type=int, default=48)
+            p.add_argument("--side", choices=["development", "evaluation"], default="development")
+            p.add_argument("--freeze-tag")
         else:
             p.add_argument("--run", required=True)
             p.add_argument("--out", required=True)
@@ -401,6 +413,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--judge-labels")
             p.add_argument("--ptrue")
             p.add_argument("--text-baseline", action="store_true")
+            p.add_argument("--question-state", action="store_true")
             p.add_argument("--resamples", type=int, default=2000)
     ptrue = sub.add_parser("ptrue")
     ptrue.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])

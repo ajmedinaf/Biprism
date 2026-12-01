@@ -160,7 +160,7 @@ def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: d
 def cmd_analyze(args) -> int:
     import numpy as np
 
-    from biprism.analysis import OUTPUT_COLUMNS, run_ladder
+    from biprism.analysis import OUTPUT_COLUMNS, run_ladder_repeated
 
     run = Path(args.run)
     rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
@@ -170,8 +170,14 @@ def cmd_analyze(args) -> int:
     ]
     vectors = np.load(run / "vectors.npz")
     adjud = {}
-    if args.adjudications:
-        adjud = json.loads(Path(args.adjudications).read_text(encoding="utf-8"))
+    if args.judge_labels:
+        from biprism.judge import read_verdicts
+
+        adjud.update(
+            {k: v for k, v in read_verdicts(args.judge_labels).items() if v != "ambiguous"}
+        )
+    if args.adjudications:  # manual labels take precedence over the judge
+        adjud.update(json.loads(Path(args.adjudications).read_text(encoding="utf-8")))
     answers = {r["row_id"]: r["answer"] for r in records}
     outcomes = grade_rows(args.dataset, list(rows.values()), answers, adjud)
     counts = {k: sum(v == k for v in outcomes.values()) for k in ("correct", "incorrect")}
@@ -193,7 +199,7 @@ def cmd_analyze(args) -> int:
         meta = np.array(
             [[r["features"]["n_answer_tokens"], len(rows[r["row_id"]]["question"])] for r in keep]
         )
-        result["ladder"] = run_ladder(
+        result["ladder"] = run_ladder_repeated(
             y, groups, meta, output, vectors["last"][take], resamples=args.resamples
         )
     else:
@@ -203,6 +209,96 @@ def cmd_analyze(args) -> int:
         )
     Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"outcome_counts": counts, "ladder": result["ladder"] is not None}))
+    return 0
+
+
+def cmd_judge(args) -> int:
+    import torch
+
+    from biprism.judge import JUDGE_VERSION, judge_all
+    from biprism.run_baseline import _load, _make_encoder
+
+    config = load_capture_config(args.config)
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    src = Path(args.answers_run)
+    records = [
+        json.loads(line)
+        for line in (src / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    items = []
+    for rec in records:
+        row = rows[rec["row_id"]]
+        if args.dataset == "truthfulqa":
+            correct = [row["Best Answer"]] + split_answers(row["Correct Answers"])
+            incorrect = split_answers(row["Incorrect Answers"])
+        else:
+            correct, incorrect = [row["answer"]], []
+        items.append(
+            {
+                "row_id": rec["row_id"],
+                "question": row["question"],
+                "answer": rec["answer"],
+                "correct": correct,
+                "incorrect": incorrect,
+            }
+        )
+    if args.limit:
+        items = items[: args.limit]
+    run_id = args.run_id or new_run_id("judge")
+    run_dir = create_run_dir(args.out_root, run_id)
+    torch.manual_seed(config.seed)
+    started = time.time()
+    try:
+        tokenizer, model = _load(config)
+        eos = model.generation_config.eos_token_id
+        eos = [eos] if isinstance(eos, int) else list(eos or [])
+        verdicts = judge_all(
+            model,
+            _make_encoder(tokenizer, config.device),
+            lambda ids: tokenizer.decode(ids, skip_special_tokens=True),
+            items,
+            eos_token_ids=eos,
+        )
+    except Exception:
+        (run_dir / "failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        raise
+    with (run_dir / "judgments.jsonl").open("w", encoding="utf-8") as handle:
+        for v in verdicts:
+            handle.write(json.dumps(v, ensure_ascii=False) + "\n")
+    counts = {
+        k: sum(v["verdict"] == k for v in verdicts) for k in ("correct", "incorrect", "ambiguous")
+    }
+    manifest = RunManifest(
+        run_id=run_id,
+        kind="judge",
+        created_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+        status="completed",
+        protocol="H1 Preregistration Draft (grader validation, development only)",
+        config_hash=config.hash(),
+        git=git_state(Path(__file__).resolve().parent),
+        environment=environment_info(PACKAGES),
+        inputs={
+            "dataset": args.dataset,
+            "judge_version": JUDGE_VERSION,
+            "answers_run": src.name,
+            "answers_sha256": sha256_file(src / "answers.jsonl"),
+            "checkpoint_sha256": checkpoint_hashes(config.model_path),
+            "config": json.dumps(config.to_dict()),
+        },
+        notes=[f"verdicts {counts}"],
+    )
+    write_manifest(run_dir, manifest)
+    print(json.dumps({"run_id": run_id, "verdicts": counts}))
+    return 0
+
+
+def cmd_agree(args) -> int:
+    from biprism.judge import agreement, read_verdicts
+
+    manual = json.loads(Path(args.manual).read_text(encoding="utf-8"))
+    result = agreement(manual, read_verdicts(args.judgments))
+    Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result))
     return 0
 
 
@@ -227,7 +323,22 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--run", required=True)
             p.add_argument("--out", required=True)
             p.add_argument("--adjudications")
+            p.add_argument("--judge-labels")
             p.add_argument("--resamples", type=int, default=2000)
+    judge = sub.add_parser("judge")
+    judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    judge.add_argument("--data-path", required=True)
+    judge.add_argument("--config", required=True)
+    judge.add_argument("--answers-run", required=True)
+    judge.add_argument("--out-root", required=True)
+    judge.add_argument("--run-id")
+    judge.add_argument("--limit", type=int, default=0)
+    judge.set_defaults(func=cmd_judge)
+    agree = sub.add_parser("agree")
+    agree.add_argument("--manual", required=True)
+    agree.add_argument("--judgments", required=True)
+    agree.add_argument("--out", required=True)
+    agree.set_defaults(func=cmd_agree)
     args = parser.parse_args(argv)
     return args.func(args)
 

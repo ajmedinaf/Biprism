@@ -58,7 +58,8 @@ def test_analyze_end_to_end_on_synthetic_run(tmp_path):
     args = A()
     args.run, args.dataset, args.data_path = str(run), "simpleqa", str(data)
     args.out, args.adjudications, args.resamples = str(run / "analysis.json"), None, 50
+    args.judge_labels = None
     assert cmd_analyze(args) == 0
     result = json.loads((run / "analysis.json").read_text())
     assert result["outcome_counts"]["correct"] == 40
-    assert result["ladder"]["table"]["output"]["auroc"] > 0.8
+    assert result["ladder"]["runs"][0]["table"]["output"]["auroc"] > 0.8

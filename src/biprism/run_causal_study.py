@@ -57,6 +57,13 @@ def _repo() -> Path:
     return Path(__file__).resolve().parent
 
 
+def _repo_file(relative: str) -> Path:
+    """A path written in the study configuration is relative to the repository root, not to the
+    working directory (the first run from the lab root failed on this)."""
+    path = Path(relative)
+    return path if path.is_absolute() else Path(__file__).resolve().parents[2] / path
+
+
 def _manifest(run_id, kind, started, config, env, inputs, notes, protocol=PROTOCOL):
     repo = _repo()
     lock = next((p / "uv.lock" for p in repo.parents if (p / "uv.lock").exists()), None)
@@ -232,7 +239,7 @@ def cmd_fit(args) -> int:
                 "layer",
                 "family",
                 "l2",
-                "l2_scores",
+                "l2_oof_brier",
                 "sigma",
                 "means",
                 "dev_oof_auroc",
@@ -321,9 +328,9 @@ def cmd_generate(args) -> int:
     frozen_meta = json.loads(Path(args.frozen).with_suffix(".json").read_text(encoding="utf-8"))
     unrelated = [
         p["text"]
-        for p in json.loads(Path(cfg["study"]["unrelated_prompts"]).read_text(encoding="utf-8"))[
-            "prompts"
-        ]
+        for p in json.loads(
+            _repo_file(cfg["study"]["unrelated_prompts"]).read_text(encoding="utf-8")
+        )["prompts"]
     ]
     noop_answers: dict[str, str] = {}
     if args.noop_run:

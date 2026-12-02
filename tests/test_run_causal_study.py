@@ -236,3 +236,10 @@ def test_select_rejects_unknown_conditions():
     with pytest.raises(SystemExit):
         rcs._select(cfg, Namespace(block="controls", target=None, only=None))
     assert len(rcs._select(cfg, Namespace(block="controls", target="q13", only=None))) == 14
+
+
+def test_config_paths_resolve_from_the_repository_root(tmp_path, monkeypatch):
+    cfg = cs.load_study_config(CONFIG)
+    monkeypatch.chdir(tmp_path)
+    assert rcs._repo_file(cfg["study"]["unrelated_prompts"]).is_file()
+    assert rcs._repo_file(str(tmp_path)) == tmp_path

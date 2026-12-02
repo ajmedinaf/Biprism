@@ -14,3 +14,7 @@ Paths are relative to the lab root (`C:\Users\suso1\Desktop\TFM`) and use the la
 | 8 | Control block for each listed target | GPU, about 18 h each | `... generate --block controls --target a17 ...`, then analyse again into a new result file |
 
 `generate` on study rows refuses to start without the tag `causal-freeze-1` and a clean working tree. `--smoke` needs a run id starting with `smoke-` and only reads development rows.
+
+## Notes after the first development run (2026-12-02)
+- Run `generate` from the repository worktree or with absolute paths for the lab files; the unrelated-prompts file is now resolved from the repository root.
+- The first `fit` wrote `experiments/Frozen/frozen-causal-1.npz` and `.json` with the old field name `l2_scores`. Rename both to `frozen-causal-1-firstfit.*` (they are not the frozen file) and run `fit` again with the updated code; the seeds are fixed, so the directions are identical. Compare `directions_sha256` of the two npz files as a reproducibility check.

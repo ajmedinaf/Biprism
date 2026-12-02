@@ -123,7 +123,7 @@ def build_target(X: Any, y: Any, groups: Any, layer: int, family: str, cfg: dict
         "layer": layer,
         "family": family,
         "l2": float(l2),
-        "l2_scores": {str(k): float(v) for k, v in scores.items()},
+        "l2_oof_brier": {str(k): float(v) for k, v in scores.items()},
         "dirs": dirs,
         "sigma": iv.projection_stats(X, target)[1],
         "means": {k: iv.projection_stats(X, v)[0] for k, v in dirs.items()},

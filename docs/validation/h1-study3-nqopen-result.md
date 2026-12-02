@@ -15,3 +15,7 @@ One held-out evaluation, frozen at tag `h1-freeze-3` (commit `d5a7770c2698d515d8
 
 ## Limits
 Study 3 carries about 96% of the combined weight; groups are random blocks (no group shift); about 70% of the gain is also available from the question-state predictor; one model, one layer, a same-model judge validated on 40 rows; the result is predictive, not causal.
+
+## Errata and exploratory sensitivity (appended after the evaluation)
+- The generation manifest of the evaluation run says "development questions" (a string hard-coded in the code at the time); the side, the tag and the commit in the manifest are correct and the frozen artifacts were not edited; the code was corrected afterwards in a separate commit with a test.
+- 20 of 8,000 evaluation answers (0.25%) reached the frozen 48-token cap (judge: 15 incorrect, 5 correct). Exploratory, post-hoc and not a replacement of the result above: without those rows the primary contrast is 0.03088 (0.02793 to 0.03375) and all controls keep a lower bound at or below 0.

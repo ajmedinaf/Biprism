@@ -2,7 +2,7 @@ import json
 
 import numpy as np
 
-from biprism.run_pilot import cmd_analyze, grade_rows, main
+from biprism.run_pilot import cmd_analyze, generation_note, grade_rows, main
 
 
 def _csv(tmp_path):
@@ -171,3 +171,13 @@ def test_generate_on_the_evaluation_side_needs_a_real_freeze_tag():
     for tag in ("no-such-tag-xyz", None):
         with pytest.raises(SystemExit):
             cmd_generate(SimpleNamespace(side="evaluation", freeze_tag=tag))
+
+
+def test_generation_note_names_the_side_that_was_generated():
+    assert (
+        generation_note(8000, "evaluation") == "8000 evaluation questions answered, greedy decoding"
+    )
+    assert (
+        generation_note(1500, "development")
+        == "1500 development questions answered, greedy decoding"
+    )

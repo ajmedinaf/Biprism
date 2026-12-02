@@ -77,6 +77,11 @@ def restrict_to_draw(rows: list[dict], draw_path: str | None, key: str | None) -
     return kept
 
 
+def generation_note(n: int, side: str) -> str:
+    """Manifest note of a generation run; names the side that was actually generated."""
+    return f"{n} {side} questions answered, greedy decoding"
+
+
 def cmd_generate(args) -> int:
     if args.side == "evaluation":  # same lock as `evaluate`: the git tag must exist, tree clean
         _check_freeze(args.freeze_tag or "", Path(__file__).resolve().parent)
@@ -146,7 +151,7 @@ def cmd_generate(args) -> int:
             "checkpoint_sha256": checkpoint_hashes(config.model_path),
             "config": json.dumps(config.to_dict()),
         },
-        notes=[f"{n} development questions answered, greedy decoding"],
+        notes=[generation_note(n, args.side)],
     )
     write_manifest(run_dir, manifest)
     print(json.dumps({"run_id": run_id, "answered": n}))

@@ -5,10 +5,12 @@ library plus numpy. The original parquet files are never changed. The derived ta
 tab-separated file with the same columns the PopQA loader reads (``question``, ``group``,
 ``possible_answers``) plus the provenance columns ``source`` and ``source_index``.
 
-NQ-Open has no taxonomy. Groups are therefore random blocks: the combined rows are put in a
-seeded random order and every ``block_size`` consecutive rows form one group. Blocks carry no
-meaning; they only give the grouped bootstrap and the grouped folds a fixed, preregistered
-unit of resampling.
+NQ-Open has no taxonomy. Groups are therefore random blocks: every row is assigned to one of
+``ceil(rows / block_size)`` blocks by a hash of the block seed and its position in the table.
+Blocks carry no meaning; they only give the grouped bootstrap and the grouped folds a fixed,
+preregistered unit of resampling. The hash is deliberately unrelated to the numpy permutation
+that draws the development and evaluation rows (a first version used the same seed for both
+and put the whole development draw into two blocks; see EXP-017).
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 
-BLOCK_SEED = 42
+BLOCK_SEED = 44
 BLOCK_SIZE = 1000
 DRAW_SEED = 42
 AUDIT_SEED = 43
@@ -44,7 +46,6 @@ def convert_parquet(
     block_size: int = BLOCK_SIZE,
 ) -> dict:
     """Write the derived table once (train rows first, then validation rows)."""
-    import numpy as np
     import pyarrow.parquet as pq
 
     target = Path(out_path)
@@ -62,9 +63,11 @@ def convert_parquet(
             if not question.strip() or not answers:
                 raise NQOpenError(f"empty question or answers at {source} row {index}")
             records.append((question.strip(), answers, source, index))
-    order = np.random.default_rng(block_seed).permutation(len(records))
-    block_of = np.empty(len(records), dtype=int)
-    block_of[order] = np.arange(len(records)) // block_size
+    n_blocks = -(-len(records) // block_size)
+    block_of = [
+        int.from_bytes(hashlib.sha256(f"{block_seed}:{i}".encode()).digest()[:8], "big") % n_blocks
+        for i in range(len(records))
+    ]
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
@@ -73,13 +76,13 @@ def convert_parquet(
             writer.writerow(
                 [
                     question,
-                    f"block-{int(block_of[position]):03d}",
+                    f"block-{block_of[position]:03d}",
                     json.dumps(answers, ensure_ascii=False),
                     source,
                     index,
                 ]
             )
-    return {"rows": len(records), "blocks": int(block_of.max()) + 1}
+    return {"rows": len(records), "blocks": n_blocks}
 
 
 def usable_ids(rows: list[dict]) -> tuple[list[str], int]:

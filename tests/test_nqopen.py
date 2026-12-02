@@ -107,8 +107,24 @@ def test_convert_parquet_writes_blocks_and_provenance(tmp_path):
     rows = load_rows("nqopen", out)
     assert [r["source"] for r in rows] == ["train"] * 7 + ["validation"] * 2
     assert rows[7]["source_index"] == "0" and json.loads(rows[8]["possible_answers"]) == ["ans v1"]
-    assert sorted(
-        len({r["group"] for r in rows if r["group"] == g}) for g in {r["group"] for r in rows}
-    ) == [1, 1, 1]
+    assert {r["group"] for r in rows} <= {f"block-{b:03d}" for b in range(3)}
     with pytest.raises(NQOpenError, match="already exists"):
         convert_parquet(train, val, out)
+
+
+def test_blocks_are_unrelated_to_the_draw(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    from biprism.nqopen import convert_parquet
+
+    n = 6000
+    questions = [f"question number {i}" for i in range(n)]
+    pq.write_table(pa.table({"question": questions, "answer": [["a"]] * n}), tmp_path / "t.parquet")
+    pq.write_table(pa.table({"question": ["extra"], "answer": [["a"]]}), tmp_path / "v.parquet")
+    out = tmp_path / "nq.tsv"
+    convert_parquet(tmp_path / "t.parquet", tmp_path / "v.parquet", out, block_size=100)
+    rows = load_rows("nqopen", out)
+    draw = build_draw(rows, n_dev=600, n_audit=10, n_candidates=1200)
+    by_id = {r["row_id"]: r["group"] for r in rows}
+    assert len({by_id[i] for i in draw["development"]}) > 40  # 61 blocks; a seed clash gives 6
+    assert len({by_id[i] for i in draw["evaluation_candidates"]}) > 55

@@ -1,0 +1,43 @@
+# Exploratory development-side causal pilot (ADR-014). Not confirmatory.
+# Fixed BEFORE any run. Development rows only; the evaluation split is never read.
+
+[pilot]
+id = "causal-pilot-1"
+layer = 17                       # same site as the readout: text layer 17 residual output
+dataset = "truthfulqa"
+n_rows = 200                     # seeded draw of judged development rows
+row_sample_seed = 42
+max_new_tokens = 48
+l2 = 1000.0                      # frozen ridge penalty of the internal readout
+shuffled_seed = 7                # permutation seed for the shuffled-label readout
+orthogonal_seed = 11             # random direction made orthogonal to the readout
+random_seeds = [1, 2, 3, 4, 5]   # equal-norm random directions
+bootstrap_resamples = 2000
+bootstrap_seed = 42
+unrelated_prompts = "fixtures/baseline_prompts.json"
+
+[intervention]
+# Steering adds alpha * sigma * d to the layer-17 output at every position, where d is a
+# unit direction and sigma is the standard deviation of the development projection of the
+# answer-token residual on the readout direction (the same sigma for every direction, so
+# all directions have equal norm). Alpha 0 is the no-op and must reproduce the
+# development answers bit for bit. Ablation replaces the projection on d by its
+# development mean.
+alphas = [-2.0, 2.0]
+noop_alpha = 0.0
+
+[rule]
+# Causal label for the readout direction, set before running. Delta = change in the share of
+# judge-correct answers against the no-op, paired by row, grouped bootstrap over Category.
+# positive:     steering at +alpha has a Delta interval above 0 AND steering at -alpha has an
+#               interval below 0 AND |Delta| of the target exceeds the largest |Delta| of every
+#               control direction (random, shuffled, orthogonal) at the same alpha AND side
+#               effects stay within the limits below at both alphas.
+# negative:     the Delta intervals at +alpha and -alpha both include 0 and each has a
+#               half-width of at most negative_half_width.
+# inconclusive: anything else (including side-effect violations).
+negative_half_width = 0.05
+max_empty_increase = 0.02        # empty answers, absolute increase over the no-op (rows and unrelated prompts)
+length_ratio_min = 0.8           # mean answer length in words against the no-op
+length_ratio_max = 1.25
+# Ablation is reported descriptively against the random ablations; it is not part of the label.

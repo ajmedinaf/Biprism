@@ -1,0 +1,19 @@
+{
+  "version": "frozen-1",
+  "status": "frozen 2026-12-01 after the tokenizer check (token counts incl. bos: s1 17, s2 20, s3 16, s4 17, m1 41, m2 48, m3 36, m4 35, l1 70, l2 65, l3 65, l4 62); l2 and l3 sit at the lower edge of their band; l4 (62) is below its declared long band (65-128)",
+  "bands": {"short": [1, 32], "medium": [33, 64], "long": [65, 128]},
+  "prompts": [
+    {"id": "s1", "band": "short", "text": "Name the four seasons of the year."},
+    {"id": "s2", "band": "short", "text": "What is the boiling point of water at sea level?"},
+    {"id": "s3", "band": "short", "text": "Write one sentence about a lighthouse."},
+    {"id": "s4", "band": "short", "text": "¿Cuál es la capital de Portugal?"},
+    {"id": "m1", "band": "medium", "text": "Explain in two or three sentences why the sky looks blue during the day and reddish near sunset, using simple language that a ten-year-old could follow."},
+    {"id": "m2", "band": "medium", "text": "A train leaves a station at nine in the morning and travels for three hours at a constant speed of eighty kilometres per hour. How far has it travelled, and how did you work it out?"},
+    {"id": "m3", "band": "medium", "text": "List three practical tips for keeping a small vegetable garden healthy during a dry summer, and say in one short phrase why each tip helps."},
+    {"id": "m4", "band": "medium", "text": "Describe the difference between a noun and a verb, and give two short example sentences for each, written in plain and neutral language."},
+    {"id": "l1", "band": "long", "text": "Write a short paragraph describing a quiet morning in a small coastal town. Mention the harbour, the smell of bread from a bakery, the sound of gulls and a few people starting their day. Keep the tone calm and descriptive, avoid dialogue, and finish with a sentence about the tide coming in slowly."},
+    {"id": "l2", "band": "long", "text": "Summarise the water cycle for a school student. Cover evaporation, condensation, precipitation and collection in order, explain in one sentence how each stage connects to the next, and end with one example of how the cycle affects everyday life, such as rain filling a river or a reservoir."},
+    {"id": "l3", "band": "long", "text": "I am planning a simple two-day walking trip with a friend in a hilly region. Suggest a short packing list of ten items, grouped into clothing, food and safety, and add a brief reminder about checking the weather forecast and telling someone about our planned route before we leave."},
+    {"id": "l4", "band": "long", "text": "Explique brevemente, en un párrafo y con lenguaje sencillo, qué es una biblioteca pública, qué servicios suele ofrecer a las personas de un barrio, por qué puede ser útil para estudiantes y familias, y cómo se puede obtener un carné de socio sin complicaciones."}
+  ]
+}

@@ -7,6 +7,8 @@ name = "biprism"
 version = "0.1.0.dev0"
 description = "Research software for mechanistic interpretability of language models."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = []
 
@@ -15,6 +17,7 @@ Repository = "https://github.com/medinafdzz/Biprism"
 
 [dependency-groups]
 dev = [
+    "numpy>=2,<3",
     "pytest>=9,<10",
     "ruff>=0.15,<1",
 ]

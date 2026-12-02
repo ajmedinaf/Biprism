@@ -6,6 +6,7 @@ authors:
   - family-names: Medina
     given-names: Alejandro
 version: "0.1.0.dev0"
+license: Apache-2.0
 repository-code: "https://github.com/medinafdzz/Biprism"
 abstract: "Research software in development for studying internal representations and causal mechanisms in large language models."
 keywords:

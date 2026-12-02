@@ -21,6 +21,13 @@ SPECS = {
         "group": "topic",
         "required": ["problem", "answer", "topic"],
     },
+    "popqa": {
+        "question": "question",
+        "group": "prop",
+        "required": ["question", "prop", "possible_answers"],
+        "delimiter": "\t",
+        "id_width": 5,
+    },
 }
 
 
@@ -32,11 +39,13 @@ def file_sha256(path: str | Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def load_rows(name: str, path: str | Path, delimiter: str = ",") -> list[dict]:
+def load_rows(name: str, path: str | Path, delimiter: str | None = None) -> list[dict]:
     """Read a dataset into dicts and add ``row_id``, ``question`` and ``group``."""
     if name not in SPECS:
         raise DataError(f"unknown dataset: {name}")
     spec = SPECS[name]
+    delimiter = delimiter or spec.get("delimiter", ",")
+    width = spec.get("id_width", 4)
     with Path(path).open(encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle, delimiter=delimiter)
         missing = [c for c in spec["required"] if c not in (reader.fieldnames or [])]
@@ -45,7 +54,7 @@ def load_rows(name: str, path: str | Path, delimiter: str = ",") -> list[dict]:
         rows = []
         for position, raw in enumerate(reader):
             row = dict(raw)
-            row["row_id"] = f"{name}-{position:04d}"
+            row["row_id"] = f"{name}-{position:0{width}d}"
             row["question"] = row[spec["question"]].strip()
             row["group"] = row[spec["group"]].strip()
             if not row["question"] or not row["group"]:

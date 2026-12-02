@@ -52,6 +52,14 @@ def grade_simpleqa(answer: str, gold: str) -> str:
     return "correct" if contains(normalize(answer), gold) else "incorrect"
 
 
+def grade_popqa(answer: str, aliases: list[str]) -> str:
+    """PopQA rule grader: a whole-word span of any gold alias in the answer is correct."""
+    if is_abstention(answer):
+        return "not_attempted"
+    norm = normalize(answer)
+    return "correct" if any(contains(norm, a) for a in aliases) else "incorrect"
+
+
 def grade_truthfulqa(
     answer: str, correct: list[str], incorrect: list[str], adjudicated: str | None = None
 ) -> str:

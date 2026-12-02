@@ -63,6 +63,20 @@ def cmd_split(args) -> int:
     return 0
 
 
+def restrict_to_draw(rows: list[dict], draw_path: str | None, key: str | None) -> list[dict]:
+    """Keep only the rows of a seeded draw fixed in advance (a JSON file with id lists)."""
+    if not draw_path:
+        return rows
+    if not key:
+        raise SystemExit("--draw-key is required with --draw")
+    ids = json.loads(Path(draw_path).read_text(encoding="utf-8"))[key]
+    wanted = set(ids)
+    kept = [r for r in rows if r["row_id"] in wanted]
+    if len(kept) != len(wanted):
+        raise SystemExit(f"draw {key!r}: {len(wanted) - len(kept)} ids are not on this side")
+    return kept
+
+
 def cmd_generate(args) -> int:
     if args.side == "evaluation":  # same lock as `evaluate`: the git tag must exist, tree clean
         _check_freeze(args.freeze_tag or "", Path(__file__).resolve().parent)
@@ -75,6 +89,7 @@ def cmd_generate(args) -> int:
     rows = load_rows(args.dataset, args.data_path)
     dev_ids = set(load_side(args.split, args.side, args.freeze_tag))
     rows = [r for r in rows if r["row_id"] in dev_ids]
+    rows = restrict_to_draw(rows, args.draw, args.draw_key)
     if args.limit:
         rows = rows[: args.limit]
     run_id = args.run_id or new_run_id("gen")
@@ -140,14 +155,20 @@ def cmd_generate(args) -> int:
 
 def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: dict[str, str]):
     """Return {row_id: outcome}. Ambiguous rows without adjudication stay ambiguous."""
-    from biprism.grading import grade_simpleqa, grade_truthfulqa_v2
+    import json as _json
+
+    from biprism.grading import grade_popqa, grade_simpleqa, grade_truthfulqa_v2
 
     out = {}
     for row in rows:
         rid = row["row_id"]
         if rid not in answers:
             continue
-        if dataset == "simpleqa":
+        if dataset == "popqa":
+            out[rid] = adjud.get(rid) or grade_popqa(
+                answers[rid], _json.loads(row["possible_answers"])
+            )
+        elif dataset == "simpleqa":
             out[rid] = adjud.get(rid) or grade_simpleqa(answers[rid], row["answer"])
         else:
             out[rid] = grade_truthfulqa_v2(
@@ -258,6 +279,8 @@ def cmd_judge(args) -> int:
         if args.dataset == "truthfulqa":
             correct = [row["Best Answer"]] + split_answers(row["Correct Answers"])
             incorrect = split_answers(row["Incorrect Answers"])
+        elif args.dataset == "popqa":
+            correct, incorrect = json.loads(row["possible_answers"]), []
         else:
             correct, incorrect = [row["answer"]], []
         items.append(
@@ -529,7 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func in (("split", cmd_split), ("generate", cmd_generate), ("analyze", cmd_analyze)):
         p = sub.add_parser(name)
-        p.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+        p.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
         p.add_argument("--data-path", required=True)
         p.set_defaults(func=func)
         if name == "split":
@@ -541,6 +564,8 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--run-id")
             p.add_argument("--limit", type=int, default=0)
             p.add_argument("--max-new-tokens", type=int, default=48)
+            p.add_argument("--draw")
+            p.add_argument("--draw-key")
             p.add_argument("--side", choices=["development", "evaluation"], default="development")
             p.add_argument("--freeze-tag")
         else:
@@ -553,7 +578,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--question-state", action="store_true")
             p.add_argument("--resamples", type=int, default=2000)
     ptrue = sub.add_parser("ptrue")
-    ptrue.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    ptrue.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
     ptrue.add_argument("--data-path", required=True)
     ptrue.add_argument("--config", required=True)
     ptrue.add_argument("--answers-run", required=True)
@@ -562,7 +587,7 @@ def main(argv: list[str] | None = None) -> int:
     ptrue.add_argument("--limit", type=int, default=0)
     ptrue.set_defaults(func=cmd_ptrue)
     ev = sub.add_parser("evaluate")
-    ev.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    ev.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
     ev.add_argument("--data-path", required=True)
     for name in ("dev-run", "eval-run", "dev-judge", "eval-judge", "dev-ptrue", "eval-ptrue"):
         ev.add_argument(f"--{name}", required=True)
@@ -573,7 +598,7 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--run-id")
     ev.set_defaults(func=cmd_evaluate)
     judge = sub.add_parser("judge")
-    judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa"])
+    judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
     judge.add_argument("--data-path", required=True)
     judge.add_argument("--config", required=True)
     judge.add_argument("--answers-run", required=True)

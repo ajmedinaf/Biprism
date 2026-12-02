@@ -40,7 +40,7 @@ H3-C1 is directional (the direction is oriented toward "correct", so +2 sigma sh
   - **Q (question state):** readout fitted on the residual at the last prompt token (`prompt_last`), before any answer token exists.
   A target is one (layer, family) pair: **6 targets**.
 - **Direction fitting.** Ridge logistic readout (`biprism.models.LogisticRidge`), label = judge verdict (correct = 1) on the **1,498 graded NQ-Open development rows** of `exp017-gen-nqopen-dev` / `exp017-judge-nqopen-dev` (2 ambiguous excluded), development rows only. Penalty chosen per target from 10, 100, 1000, 10000, 100000 by grouped 5-fold out-of-fold Brier (groups = the development block column, seed 42), as in `analysis.pick_l2`. Unit direction = coefficient divided by the training scale, normalised (`intervene.readout_direction`).
-- **Vectors at layers 13 and 21** are not stored for the development rows. They are recomputed by a teacher-forced pass over the stored development answers with a read-only hook, the same definition as `answers.answer_one`. The recomputed layer-17 vectors must equal the stored ones (maximum relative difference at most 1e-3); otherwise the study stops and reports.
+- **Vectors at layers 13 and 21** are not stored for the development rows. The 1,498 graded development rows (plus the 2 ambiguous ones, which are not used) are answered again with the same code path as `answers.answer_one` and one read-only hook per study layer in the teacher-forced pass (`run_causal_study capture-dev`). Greedy decoding is deterministic, so the new answers must equal the stored ones and the layer-17 vectors must equal the stored ones (maximum relative difference at most 1e-3); otherwise the study stops and reports (V5).
 - **sigma (per target).** Standard deviation of the development projection of that target's vectors on its direction (the pilot's definition). Every direction of a target (target, controls) is moved by the same size, alpha × sigma of that target.
 - **Intervention.** Add alpha × sigma × d to the layer-ℓ output at every position in every forward pass of the generation (prefill and each decoded token), as in the pilot (`intervene.make_hook`). **Primary alpha = ±2.** No-op: the same hook with alpha 0.
 - **Controls for each target (same sigma, same alpha):** shuffled-label direction (readout refitted on development labels permuted with a fixed seed); orthogonal direction (random, with the target component removed); **5 random** unit directions. Seeds: `numpy.random.default_rng([base, layer, family_code])` with `family_code` A = 0, Q = 1 and `base` = 7 (shuffled), 11 (orthogonal), 1 to 5 (random). They are drawn when the directions are frozen, not after seeing any result.
@@ -70,7 +70,7 @@ Condition = one family of rows answered under one hook. Each is a separate run i
 | Step | Needs GPU | Work | Estimated time | Basis |
 |---|---|---|---|---|
 | C1 code + tests (multi-layer capture, direction builder, study runner, decision function, analysis) | no | CPU | author/assistant time | all tests green before the freeze |
-| G0 development vectors at layers 13, 17, 21 | yes | 1,498 teacher-forced passes | about 10 min | estimate, not measured |
+| G0 development answers re-generated with read-only hooks at layers 13, 17, 21 | yes | 1,500 rows | about 25 min | EXP-017 development generation: 1,226 s for 1,500 rows; the extra hooks are read-only |
 | C2 fit 6 targets + controls, sigmas, penalties; write the frozen file | no | CPU | minutes | |
 | **freeze** tag `causal-freeze-1` | no | | | before G1 |
 | G1 generation, primary block | yes | 13 × 3,500 rows | **about 14.5 h** | 1.15 s per row (EXP-017: 1.13 s/row on 8,000 rows; EXP-014: about 1.0 s/row under steering) |
@@ -81,7 +81,7 @@ Condition = one family of rows answered under one hook. Each is a separate run i
 | G4 control block, per triggered target | yes | 14 × 3,500 rows | **about 18 h per target** | 1.34 s per row |
 | G5 exploratory block E | yes | 20 × 1,000 rows | about 7.4 h | |
 
-**Always-run total: about 17 h of the local RX 9070 XT.** Expected extra if nothing is true: about 0 (controls are not triggered). If one target triggers: +18 h. Cloud cost: none planned and none will be spent without the author's permission. Batching generation would be faster but changes the numerics against the validated batch-size-1 path, so it is not used.
+**Always-run total: about 17.5 h of the local RX 9070 XT.** Expected extra if nothing is true: about 0 (controls are not triggered). If one target triggers: +18 h. Cloud cost: none planned and none will be spent without the author's permission. Batching generation would be faster but changes the numerics against the validated batch-size-1 path, so it is not used.
 
 ## 6. Validity conditions (all per study; a failure makes the verdicts `inconclusive`)
 
@@ -89,7 +89,7 @@ Condition = one family of rows answered under one hook. Each is a separate run i
 - **V2 no-op check.** On the first 200 study rows, generation with the alpha-0 hook equals generation with no hook, answer by answer, bit for bit, and the verdicts equal. Otherwise stop and report.
 - **V3 the intervention acts.** For a target, the answer text changes against the no-op in at least 25% of rows at +2 sigma and at -2 sigma (pilot: 55% and 57%). A target below this is `inconclusive (inert)`, never negative.
 - **V4 judge on steered answers.** The author labels 40 blind (question, gold answers, answer; no condition, no verdict) steered answers drawn uniformly with seed 47 from the pooled (row, condition) pairs of the 12 target conditions. On the rows with a binary author label, agreement with the judge is at least 0.80 and kappa at least 0.60. Otherwise every verdict is capped at `inconclusive (judge not validated on steered answers)`. The judge is never modified. Reference values: 0.94 and 0.87 on NQ-Open unsteered answers. The selection seed is fixed now; the file is produced after generation and judging, before any analysis.
-- **V5 recomputed layer-17 vectors** match the stored ones (section 3).
+- **V5 development reproduction.** The re-generated development answers equal the stored answers on every row and the recomputed layer-17 vectors match the stored ones (section 3). A failure stops the study before any direction is fitted.
 
 ## 7. Side-effect metrics
 
@@ -154,7 +154,7 @@ Monte Carlo of the full positive rule (effect, specificity against three control
 
 ## 11. Order of events
 
-1. The author confirms or changes this design (section 13). 2. Code and tests (C1), green on the committed tree. 3. G0 and C2: development vectors, directions, penalties, sigmas and control seeds are written to a frozen file. 4. **Freeze:** annotated tag `causal-freeze-1` on a clean commit that lists the SHA-256 of this note, the config, the frozen file, the draw file and the NQ-Open table; evaluation-side generation refuses to start without the tag and a clean tree (as `run_pilot generate` does). 5. Register the run ids, then G1 and G2 for the primary block; no repeat on failure: an infrastructure crash before any scored output is logged and only then fixed. 6. G3, then the audit file (A1); the author labels; V4 is evaluated. 7. C3 analysis, once. 8. Controls block G4 only for triggered targets, with the same rule; analysis of those contrasts, once. 9. Block E only if the author asks, after the verdict is written. 10. Results are written without reinterpretation; deviations and errata are appended, never edited in place.
+1. The author confirms or changes this design (section 13). 2. Code and tests (C1), green on the committed tree. 3. G0 and C2: development vectors, directions, penalties, sigmas and control seeds are written to a frozen file. A smoke run of `generate` (`--smoke 20`, run id `smoke-...`) on 20 development rows checks the whole GPU path on rows that are not study rows; its outputs are never analysed. 4. **Freeze:** annotated tag `causal-freeze-1` on a clean commit that lists the SHA-256 of this note, the config, the frozen file, the draw file and the NQ-Open table; evaluation-side generation refuses to start without the tag and a clean tree (as `run_pilot generate` does). 5. Register the run ids, then G1 and G2 for the primary block; no repeat on failure: an infrastructure crash before any scored output is logged and only then fixed. 6. G3, then the audit file (A1); the author labels; V4 is evaluated. 7. C3 analysis, once. 8. Controls block G4 only for triggered targets, with the same rule; analysis of those contrasts, once. 9. Block E only if the author asks, after the verdict is written. 10. Results are written without reinterpretation; deviations and errata are appended, never edited in place.
 
 ## 12. Known limits stated beforehand
 
@@ -171,4 +171,6 @@ One model, one dataset, one prompt, greedy decoding of 48 tokens; the judge is t
 
 ## Changes before the freeze
 
-None yet.
+1. **2026-12-02 22:31 UTC, design confirmed by the author** (option "Confirmar el diseño recomendado" on the decision card): 3 layers, 2 families, n = 3,500, τ = 0.03, the 40-row audit as V4, block E optional. Sections 3 to 12 are unchanged by this confirmation.
+2. **Implementation (this commit, before any run):** G0 regenerates the development answers instead of a teacher-forced pass over stored text, because re-tokenising decoded text need not give the original token ids. V5 is redefined accordingly (above) and the G0 time estimate rises from about 10 min to about 25 min. No decision rule, threshold, sample or control changed.
+3. Code: `src/biprism/causal_study.py` (targets, conditions, statistics, decision rule, one-call analysis), `src/biprism/run_causal_study.py` (capture-dev, fit, generate, audit, analyze) and tests (`tests/test_causal_study.py`, `tests/test_run_causal_study.py`). The GPU commands have not been run on a real model; the first real run is the development smoke test, which is not a study run.

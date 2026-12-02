@@ -164,7 +164,7 @@ def grade_rows(dataset: str, rows: list[dict], answers: dict[str, str], adjud: d
         rid = row["row_id"]
         if rid not in answers:
             continue
-        if dataset == "popqa":
+        if dataset in ("popqa", "nqopen"):
             out[rid] = adjud.get(rid) or grade_popqa(
                 answers[rid], _json.loads(row["possible_answers"])
             )
@@ -279,7 +279,7 @@ def cmd_judge(args) -> int:
         if args.dataset == "truthfulqa":
             correct = [row["Best Answer"]] + split_answers(row["Correct Answers"])
             incorrect = split_answers(row["Incorrect Answers"])
-        elif args.dataset == "popqa":
+        elif args.dataset in ("popqa", "nqopen"):
             correct, incorrect = json.loads(row["possible_answers"]), []
         else:
             correct, incorrect = [row["answer"]], []
@@ -552,7 +552,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func in (("split", cmd_split), ("generate", cmd_generate), ("analyze", cmd_analyze)):
         p = sub.add_parser(name)
-        p.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
+        p.add_argument(
+            "--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa", "nqopen"]
+        )
         p.add_argument("--data-path", required=True)
         p.set_defaults(func=func)
         if name == "split":
@@ -578,7 +580,9 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--question-state", action="store_true")
             p.add_argument("--resamples", type=int, default=2000)
     ptrue = sub.add_parser("ptrue")
-    ptrue.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
+    ptrue.add_argument(
+        "--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa", "nqopen"]
+    )
     ptrue.add_argument("--data-path", required=True)
     ptrue.add_argument("--config", required=True)
     ptrue.add_argument("--answers-run", required=True)
@@ -587,7 +591,9 @@ def main(argv: list[str] | None = None) -> int:
     ptrue.add_argument("--limit", type=int, default=0)
     ptrue.set_defaults(func=cmd_ptrue)
     ev = sub.add_parser("evaluate")
-    ev.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
+    ev.add_argument(
+        "--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa", "nqopen"]
+    )
     ev.add_argument("--data-path", required=True)
     for name in ("dev-run", "eval-run", "dev-judge", "eval-judge", "dev-ptrue", "eval-ptrue"):
         ev.add_argument(f"--{name}", required=True)
@@ -598,7 +604,9 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--run-id")
     ev.set_defaults(func=cmd_evaluate)
     judge = sub.add_parser("judge")
-    judge.add_argument("--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa"])
+    judge.add_argument(
+        "--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa", "nqopen"]
+    )
     judge.add_argument("--data-path", required=True)
     judge.add_argument("--config", required=True)
     judge.add_argument("--answers-run", required=True)

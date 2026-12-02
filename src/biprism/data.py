@@ -28,6 +28,13 @@ SPECS = {
         "delimiter": "\t",
         "id_width": 5,
     },
+    "nqopen": {
+        "question": "question",
+        "group": "group",
+        "required": ["question", "group", "possible_answers"],
+        "delimiter": "	",
+        "id_width": 5,
+    },
 }
 
 

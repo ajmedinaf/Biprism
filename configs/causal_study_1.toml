@@ -1,0 +1,63 @@
+# PRE-CAUSAL-001: confirmatory causal study of the layer readouts (line 3). DRAFT, not frozen.
+# The note docs/preregistration/PRE-CAUSAL-001.md is the authority; this file mirrors its
+# parameters so that code and tests read them from one place. Nothing here has been run.
+# Study rows: a fresh NQ-Open sample, disjoint from every row used so far. Development rows
+# (the 1,498 graded NQ-Open development rows) are used only to fit directions and sigmas.
+
+[study]
+id = "PRE-CAUSAL-001"
+model = "google/gemma-3-4b-it"
+layers = [13, 17, 21]            # text layer outputs, fixed before any steered output exists
+families = ["answer_state", "question_state"]   # readout at the last answer token / last prompt token
+dataset = "nqopen"
+table_sha256 = "6f6cd85579737f6efc77cd9fcb0796c65cf003dc1ce973c818fd9126a3b0314b"
+draw_seed = 45
+n_study = 3500                   # first 3,500 of the 6,000 ordered candidates
+n_candidates = 6000
+draw_file = "docs/validation/pre-causal-001-draw.json"
+max_new_tokens = 48
+batch_size = 1
+seed = 42
+unrelated_prompts = "fixtures/baseline_prompts.json"
+
+[directions]
+l2_grid = [10, 100, 1000, 10000, 100000]   # grouped 5-fold out-of-fold Brier on development rows
+cv_folds = 5
+cv_seed = 42
+shuffled_base_seed = 7           # numpy default_rng([base, layer, family_code]); family_code A=0, Q=1
+orthogonal_base_seed = 11
+random_base_seeds = [1, 2, 3, 4, 5]
+
+[intervention]
+alpha = 2.0                      # primary: steer by +alpha and -alpha times sigma of the target
+noop_alpha = 0.0
+# exploratory block E only (outside every verdict)
+exploratory_alpha = 4.0
+exploratory_rows = 1000
+exploratory_ablation_layer = 17
+exploratory_random_ablations = 3
+
+[analysis]
+tau = 0.03                       # smallest useful effect on D = accuracy(+alpha) - accuracy(-alpha)
+n_targets = 6                    # 3 layers x 2 families
+alpha_familywise = 0.05
+bootstrap_resamples = 20000
+bootstrap_seed = 42
+negative_level = 0.95            # per target, all targets must pass (intersection)
+n_min_per_class = 100
+ambiguous_max = 0.05
+min_text_change = 0.25           # V3: share of rows whose answer differs from the no-op, each sign
+noop_check_rows = 200            # V2
+vector_check_max_rel_diff = 1e-3 # V5
+
+[side_effects]
+max_empty_increase = 0.02        # S1
+length_ratio_min = 0.8           # S2
+length_ratio_max = 1.25
+kl_rows = 300                    # S3, reported only
+
+[audit]
+n_rows = 40                      # V4: steered answers, uniform over (row, condition) pairs of the 12 target conditions
+seed = 47
+min_agreement = 0.80
+min_kappa = 0.60

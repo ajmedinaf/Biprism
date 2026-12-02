@@ -537,6 +537,33 @@ def cmd_evaluate(args) -> int:
     return 0
 
 
+def cmd_refit(args) -> int:
+    from biprism.analysis import refit_penalties
+
+    target = Path(args.out)
+    if target.exists():
+        raise SystemExit(f"frozen file already exists: {target}")
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    dev = build_arrays(args.dataset, rows, args.dev_run, args.dev_judge, args.dev_ptrue, {})
+    frozen = refit_penalties(dev)
+    frozen.update({"smallest_useful_gain": args.smallest_useful_gain, "bootstrap_resamples": 10000})
+    target.write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"rows": int(len(dev["y"])), **frozen}))
+    return 0
+
+
+def cmd_combine(args) -> int:
+    from biprism.combine import combine_from_files
+
+    target = Path(args.out)
+    if target.exists():
+        raise SystemExit(f"combined result already exists: {target}")
+    result = combine_from_files(args.prior, args.heldout)
+    target.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"decision": result["decision"], "conditions": result["conditions"]}))
+    return 0
+
+
 def cmd_agree(args) -> int:
     from biprism.judge import agreement, read_verdicts
 
@@ -614,6 +641,19 @@ def main(argv: list[str] | None = None) -> int:
     judge.add_argument("--run-id")
     judge.add_argument("--limit", type=int, default=0)
     judge.set_defaults(func=cmd_judge)
+    refit = sub.add_parser("refit")
+    refit.add_argument(
+        "--dataset", required=True, choices=["truthfulqa", "simpleqa", "popqa", "nqopen"]
+    )
+    refit.add_argument("--data-path", required=True)
+    for name in ("dev-run", "dev-judge", "dev-ptrue", "out"):
+        refit.add_argument(f"--{name}", required=True)
+    refit.add_argument("--smallest-useful-gain", type=float, default=0.01)
+    refit.set_defaults(func=cmd_refit)
+    combine = sub.add_parser("combine")
+    for name in ("prior", "heldout", "out"):
+        combine.add_argument(f"--{name}", required=True)
+    combine.set_defaults(func=cmd_combine)
     agree = sub.add_parser("agree")
     agree.add_argument("--manual", required=True)
     agree.add_argument("--judgments", required=True)

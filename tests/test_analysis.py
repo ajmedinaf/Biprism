@@ -63,3 +63,24 @@ def test_question_state_block_reported():
     assert "question_state_only" in res["table"]
     assert res["contrast_question_state_model_minus_fused_brier"] is not None
     assert res["l2_question_state"] is not None
+
+
+def test_refit_penalties_use_development_rows_only_and_keep_the_fixed_default():
+    import numpy as np
+
+    from biprism.analysis import L2_GRID, refit_penalties
+
+    rng = np.random.default_rng(0)
+    n = 120
+    y = (rng.random(n) < 0.5).astype(float)
+    dev = {
+        "y": y,
+        "groups": np.array([f"g{i % 6}" for i in range(n)]),
+        "internal": rng.normal(size=(n, 8)) + y[:, None] * 0.8,
+        "question_state": rng.normal(size=(n, 8)),
+        "docs": [f"question {i} || answer {'yes' if v else 'no'} {i % 5}" for i, v in enumerate(y)],
+    }
+    out = refit_penalties(dev)
+    assert out["l2_out"] == 1.0
+    assert all(out[k] in L2_GRID for k in ("l2_internal", "l2_text", "l2_question_state"))
+    assert out == refit_penalties(dev)

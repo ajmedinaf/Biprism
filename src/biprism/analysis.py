@@ -188,3 +188,21 @@ def run_ladder_repeated(y, groups, meta, output, internal, seeds=(42, 43, 44), *
         "contrast_estimates": estimates,
         "runs": runs,
     }
+
+
+def refit_penalties(dev: dict, k: int = 5, seed: int = 42) -> dict:
+    """Penalties for the held-out evaluation, chosen on development rows only: the grid value
+    with the lowest grouped out-of-fold Brier for the text block, the internal readout and the
+    question state. ``l2_out`` keeps its fixed default."""
+    from biprism.text import Tfidf
+
+    y, groups = np.asarray(dev["y"], float), np.asarray(dev["groups"])
+    text = Tfidf().fit(dev["docs"]).transform(dev["docs"])
+    return {
+        "l2_internal": pick_l2(np.asarray(dev["internal"], float), y, groups, k, seed)[0],
+        "l2_text": pick_l2(text, y, groups, k, seed)[0],
+        "l2_out": 1.0,
+        "l2_question_state": pick_l2(np.asarray(dev["question_state"], float), y, groups, k, seed)[
+            0
+        ],
+    }

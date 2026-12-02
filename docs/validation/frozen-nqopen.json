@@ -1,0 +1,8 @@
+{
+  "l2_internal": 1000.0,
+  "l2_text": 1000.0,
+  "l2_out": 1.0,
+  "l2_question_state": 1000.0,
+  "smallest_useful_gain": 0.01,
+  "bootstrap_resamples": 10000
+}

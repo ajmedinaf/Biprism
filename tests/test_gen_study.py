@@ -251,3 +251,34 @@ def test_check_model_command_is_registered_and_imports_without_torch(tmp_path, m
 
     with pytest.raises(SystemExit):
         run_gen_study.main(["check-model"])  # missing arguments: argparse exits, nothing is loaded
+
+
+def test_claim_conditions_per_claim(cfg):
+    c = gs.claim_conditions(cfg, "G1", "C")
+    assert len(c) == 13 and c[0]["name"] == "noop" and "a10_target_p" in [x["name"] for x in c]
+    ext = gs.claim_conditions(cfg, "G4", "L", with_noop=False)
+    assert len(ext) == 12 and "noop" not in [x["name"] for x in ext]
+    assert {x["target"] for x in ext} == {"a9", "q9", "a26", "q26", "a30", "q30"}
+    dose = gs.claim_conditions(cfg, "G4", "M", with_noop=False)
+    assert len(dose) == 12 and {abs(x["alpha"]) for x in dose} == {4.0}
+    abl = gs.claim_conditions(cfg, "G4", "N", with_noop=False)
+    assert len(abl) == 6 and all(x["mode"] == "ablate" for x in abl)
+    ctrl = gs.claim_conditions(cfg, "G4", "N", block="controls", target="a17")
+    assert len(ctrl) == 3 and all(x["dir"].startswith("random") for x in ctrl)
+    steer_ctrl = gs.claim_conditions(cfg, "G1", "C", block="controls", target="a13")
+    assert len(steer_ctrl) == 14
+    with pytest.raises(gs.GenStudyError):
+        gs.claim_conditions(cfg, "G1", "L")  # no extension layers for G1
+    with pytest.raises(gs.GenStudyError):
+        gs.claim_conditions(cfg, "G4", "X")
+    with pytest.raises(gs.GenStudyError):
+        gs.claim_conditions(cfg, "G4", "C", block="controls")
+
+
+def test_condition_mean_for_ablation_only():
+    meta = {"targets": {"a17": {"means": {"target": 0.7, "random1": -0.2}}}}
+    abl = {"mode": "ablate", "target": "a17", "dir": "random1"}
+    assert gs.condition_mean(meta, abl) == -0.2
+    assert gs.condition_mean(meta, {"mode": "steer", "target": "a17", "dir": "target"}) == 0.0
+    with pytest.raises(gs.GenStudyError):
+        gs.condition_mean(meta, {"mode": "ablate", "target": "q17", "dir": "target"})

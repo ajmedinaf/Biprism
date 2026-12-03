@@ -255,6 +255,71 @@ def evaluate_ablation(
     }
 
 
+# ---------------------------------------------------------------- conditions per claim
+
+CLAIMS = ("C", "L", "M", "N")
+
+
+def claim_config(cfg: dict, model: str, claim: str) -> dict:
+    """The PRE-CAUSAL-001-style configuration of one claim of this study.
+
+    C: steering at +/-alpha on the causal layers of the model (G-C, new models);
+    L: steering at +/-alpha on the extension layers (G-L, reference model);
+    M: steering at +/-alpha_dose on the causal layers (G-M, reference model);
+    N: mean ablation on the causal layers (G-N, reference model)."""
+    entry = cfg["models"][model]
+    alpha, dose = cfg["intervention"]["alpha"], cfg["intervention"]["alpha_dose"]
+    if claim == "C":
+        return steering_config(cfg, model, entry["causal_layers"], alpha)
+    if claim == "L":
+        if "extension_layers" not in entry:
+            raise GenStudyError(f"{model} has no extension layers")
+        return steering_config(cfg, model, entry["extension_layers"], alpha)
+    if claim == "M":
+        return steering_config(cfg, model, entry["causal_layers"], dose)
+    if claim == "N":
+        return steering_config(cfg, model, entry["causal_layers"], alpha)
+    raise GenStudyError(f"unknown claim {claim!r}; expected one of {CLAIMS}")
+
+
+def claim_conditions(
+    cfg: dict,
+    model: str,
+    claim: str,
+    block: str = "primary",
+    target: str | None = None,
+    with_noop: bool = True,
+) -> list[dict]:
+    """Conditions of one claim. ``primary`` is the always-run block; ``controls`` the controls
+    of one target (steering: shuffled, orthogonal and the random directions; ablation: three
+    random ablations). The no-op is dropped with ``with_noop=False`` (L, M and N reuse the
+    no-op of the PRE-CAUSAL-001 run)."""
+    ccfg = claim_config(cfg, model, claim)
+    if block == "primary":
+        if claim == "N":
+            conds = primary_ablation_conditions(ccfg)
+            return ([cs.noop_condition()] if with_noop else []) + conds
+        conds = cs.primary_conditions(ccfg)
+        return conds if with_noop else conds[1:]
+    if block != "controls":
+        raise GenStudyError(f"unknown block {block!r}")
+    if not target:
+        raise GenStudyError("a target is required for the control block")
+    if claim == "N":
+        return ablation_conditions(ccfg, target, with_controls=True)[1:]
+    return cs.control_conditions(ccfg, target)
+
+
+def condition_mean(frozen_meta: dict, cond: dict) -> float:
+    """Development mean projection used by an ablation condition (0 for the others)."""
+    if cond["mode"] != "ablate":
+        return 0.0
+    try:
+        return float(frozen_meta["targets"][cond["target"]]["means"][cond["dir"]])
+    except KeyError as error:
+        raise GenStudyError(f"no development mean for {cond['target']}/{cond['dir']}") from error
+
+
 # ---------------------------------------------------------------- predictive pieces (G-D, G-S)
 
 

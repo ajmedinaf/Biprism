@@ -261,7 +261,10 @@ def _ptrue_token_ids(tokenizer) -> tuple[list[int], list[int]]:
                 found.append(int(ids[0]))
         return found
 
-    return first(["Yes", " Yes", "yes"]), first(["No", " No", "no"])
+    yes, no = first(["Yes", " Yes", "yes"]), first(["No", " No", "no"])
+    # a bare-space token that both spellings start with says nothing about Yes or No
+    shared = set(yes) & set(no)
+    return [i for i in yes if i not in shared], [i for i in no if i not in shared]
 
 
 def _ptrue_scores(model, encode, yes_ids, no_ids, items) -> list[dict]:

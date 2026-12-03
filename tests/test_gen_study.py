@@ -307,3 +307,14 @@ def test_gate_report_passes_and_fails_by_the_thresholds(cfg):
     assert out["j0"]["passed"] and not out["j1"]["passed"]  # j1 says correct for everything
     with pytest.raises(SystemExit):
         rgs.gate_report(labels[:10], key, cfg)
+
+
+def test_ptrue_token_ids_drop_a_token_shared_by_yes_and_no():
+    from biprism import run_gen_study as rgs
+
+    vocab = {"Yes": [5], " Yes": [29871, 9], "yes": [6], "No": [7], " No": [29871, 8], "no": [8]}
+
+    def tokenizer(text, add_special_tokens=False):
+        return {"input_ids": vocab[text]}
+
+    assert rgs._ptrue_token_ids(tokenizer) == ([5, 6], [7, 8])

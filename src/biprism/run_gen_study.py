@@ -811,6 +811,155 @@ def cmd_analyze_pred(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ judge gate and audits (CPU)
+
+
+def _write_new(path: Path, data) -> None:
+    if path.exists():
+        raise SystemExit(f"{path} already exists")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def cmd_gate_file(args) -> int:
+    """Blind file of development answers for the author (V-J) and the key with both verdicts."""
+    from biprism.judge import read_verdicts
+
+    cfg = gs.load_gen_config(args.gen_config)
+    dataset = args.dataset or cfg["study"]["dataset"]
+    rows = {r["row_id"]: r for r in load_rows(dataset, args.data_path)}
+    run = Path(args.dev_run)
+    recs = [r for r in _lines(run / "answers.jsonl") if r.get("answer")]
+    j0 = read_verdicts(run / "judgments.jsonl")
+    j1 = read_verdicts(run / "answers.j1.jsonl")
+    n = cfg["judge"]["gate_rows"]
+    pick = np.random.default_rng(cfg["judge"]["gate_seed"]).choice(len(recs), size=n, replace=False)
+    chosen = [recs[i] for i in sorted(pick)]
+    blind, key = [], {}
+    for k, rec in enumerate(chosen, start=1):
+        aid = f"gate-{args.model}-{k:03d}"
+        row = rows[rec["row_id"]]
+        blind.append(
+            {
+                "audit_id": aid,
+                "question": row["question"],
+                "gold_answers": json.loads(row["possible_answers"]),
+                "answer": rec["answer"],
+                "author_label": None,
+            }
+        )
+        key[aid] = {"row_id": rec["row_id"], "j0": j0[rec["row_id"]], "j1": j1[rec["row_id"]]}
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    _write_new(out / f"gate-{args.model}-blind.json", blind)
+    _write_new(out / f"gate-{args.model}-KEY.json", key)
+    print(json.dumps({"rows": len(blind), "model": args.model}))
+    return 0
+
+
+def gate_report(labels: list[dict], key: dict, cfg: dict) -> dict:
+    """Agreement of J0 and J1 with the author's labels on the gate rows, and whether J1 passed."""
+    from biprism.judge import agreement
+
+    manual = {r["audit_id"]: r["author_label"] for r in labels if r.get("author_label")}
+    if len(manual) < len(key):
+        raise SystemExit(f"{len(key) - len(manual)} gate rows have no author label")
+    need_a, need_k = cfg["judge"]["gate_min_agreement"], cfg["judge"]["gate_min_kappa"]
+    out = {}
+    for name in ("j0", "j1"):
+        rep = agreement(manual, {a: key[a][name] for a in manual})
+        rep["passed"] = bool(
+            rep["agreement"] is not None
+            and rep["agreement"] >= need_a
+            and rep["cohen_kappa"] is not None
+            and rep["cohen_kappa"] >= need_k
+        )
+        out[name] = rep
+    return out
+
+
+def cmd_gate_report(args) -> int:
+    cfg = gs.load_gen_config(args.gen_config)
+    labels = json.loads(Path(args.author_labels).read_text(encoding="utf-8"))
+    key = json.loads(Path(args.key).read_text(encoding="utf-8"))
+    report = gate_report(labels, key, cfg)
+    report.update(
+        {
+            "model": args.model,
+            "labels_sha256": sha256_file(args.author_labels),
+            "key_sha256": sha256_file(args.key),
+        }
+    )
+    _write_new(Path(args.out), report)
+    print(json.dumps({"j0_passed": report["j0"]["passed"], "j1_passed": report["j1"]["passed"]}))
+    return 0
+
+
+# ------------------------------------------------------------------ causal analysis and audits (CPU)
+
+
+def _audit_for(args, label: str):
+    from biprism import gen_causal as gc
+
+    if not args.author_labels:
+        return None
+    labels = json.loads(Path(args.author_labels).read_text(encoding="utf-8"))
+    key = json.loads(Path(args.audit_key).read_text(encoding="utf-8"))
+    return gc.audit_report(labels, key, label)
+
+
+def cmd_audit_file(args) -> int:
+    """Blind file of steered or ablated answers (V4) pooled over the claims of one audit."""
+    from biprism import gen_causal as gc
+
+    cfg = gs.load_gen_config(args.gen_config)
+    rows = {r["row_id"]: r for r in load_rows(cfg["study"]["dataset"], args.data_path)}
+    groups = []
+    for spec in args.group:  # CLAIM=run1,run2[@noop_run]
+        claim, _, rest = spec.partition("=")
+        runs, _, noop = rest.partition("@")
+        groups.append((claim, runs.split(","), noop or None))
+    blind, key = gc.build_audit(
+        cfg, rows, args.model, [g[0] for g in groups], groups, f"audit-{args.name}"
+    )
+    out = Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    _write_new(out / f"audit-{args.name}-blind.json", blind)
+    _write_new(out / f"audit-{args.name}-KEY.json", key)
+    print(json.dumps({"rows": len(blind), "name": args.name}))
+    return 0
+
+
+def cmd_analyze_steer(args) -> int:
+    from biprism import gen_causal as gc
+
+    cfg = gs.load_gen_config(args.gen_config)
+    rows = {r["row_id"]: r for r in load_rows(cfg["study"]["dataset"], args.data_path)}
+    audit = _audit_for(args, args.label)
+    if args.claim == "N":
+        result = gc.analyse_ablation(
+            cfg, args.model, rows, args.runs, args.label, args.noop_run, audit
+        )
+    else:
+        result = gc.analyse_steering(
+            cfg, args.model, args.claim, rows, args.runs, args.label, args.noop_run, audit
+        )
+    result["gen_config_sha256"] = sha256_file(args.gen_config)
+    _write_new(Path(args.out), result)
+    print(json.dumps({"verdict": result["verdict"], "needs_controls": result["needs_controls"]}))
+    return 0
+
+
+def cmd_conclude(args) -> int:
+    from biprism import gen_conclude as cc
+
+    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    result = cc.conclude(manifest)
+    result["manifest_sha256"] = sha256_file(args.manifest)
+    _write_new(Path(args.out), result)
+    print(result["headline"])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="run_gen_study")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -878,6 +1027,45 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--exploratory", action="store_true")
     q.add_argument("--out", required=True)
     q.set_defaults(func=cmd_analyze_pred)
+    q = sub.add_parser("gate-file", help="blind development rows for the judge gate (V-J)")
+    q.add_argument("--gen-config", required=True)
+    q.add_argument("--data-path", required=True)
+    q.add_argument("--dataset", choices=("nqopen",))
+    q.add_argument("--model", required=True, choices=("G4", "G1", "X"))
+    q.add_argument("--dev-run", required=True)
+    q.add_argument("--out-dir", required=True)
+    q.set_defaults(func=cmd_gate_file)
+    q = sub.add_parser("gate-report", help="agreement of J0 and J1 with the author's labels")
+    q.add_argument("--gen-config", required=True)
+    q.add_argument("--model", required=True, choices=("G4", "G1", "X"))
+    q.add_argument("--author-labels", required=True)
+    q.add_argument("--key", required=True)
+    q.add_argument("--out", required=True)
+    q.set_defaults(func=cmd_gate_report)
+    q = sub.add_parser("audit-file", help="blind steered or ablated answers for the author (V4)")
+    q.add_argument("--gen-config", required=True)
+    q.add_argument("--data-path", required=True)
+    q.add_argument("--model", required=True, choices=("G4", "G1", "X"))
+    q.add_argument("--name", required=True, help="short name of this audit, e.g. G1-C")
+    q.add_argument("--group", nargs="+", required=True, help="CLAIM=run1,run2[@noop_run]")
+    q.add_argument("--out-dir", required=True)
+    q.set_defaults(func=cmd_audit_file)
+    q = sub.add_parser("analyze-steer", help="apply the rule once to one claim of one model")
+    q.add_argument("--gen-config", required=True)
+    q.add_argument("--data-path", required=True)
+    q.add_argument("--model", required=True, choices=("G4", "G1", "X"))
+    q.add_argument("--claim", required=True, choices=("C", "L", "M", "N"))
+    q.add_argument("--runs", nargs="+", required=True)
+    q.add_argument("--noop-run")
+    q.add_argument("--label", required=True, choices=("j0", "j1"))
+    q.add_argument("--author-labels")
+    q.add_argument("--audit-key")
+    q.add_argument("--out", required=True)
+    q.set_defaults(func=cmd_analyze_steer)
+    q = sub.add_parser("conclude", help="pre-written conclusion from the result files")
+    q.add_argument("--manifest", required=True)
+    q.add_argument("--out", required=True)
+    q.set_defaults(func=cmd_conclude)
     args = parser.parse_args(argv)
     return args.func(args)
 

@@ -293,3 +293,17 @@ def test_ptrue_token_ids_collect_variants_without_duplicates():
         return {"input_ids": vocab[text]}
 
     assert rgs._ptrue_token_ids(tokenizer) == ([5, 6], [7, 8])
+
+
+def test_gate_report_passes_and_fails_by_the_thresholds(cfg):
+    from biprism import run_gen_study as rgs
+
+    key = {f"a{i}": {"j0": "correct" if i % 2 else "incorrect", "j1": "correct"} for i in range(40)}
+    labels = [
+        {"audit_id": f"a{i}", "author_label": "correct" if i % 2 else "incorrect"}
+        for i in range(40)
+    ]
+    out = rgs.gate_report(labels, key, cfg)
+    assert out["j0"]["passed"] and not out["j1"]["passed"]  # j1 says correct for everything
+    with pytest.raises(SystemExit):
+        rgs.gate_report(labels[:10], key, cfg)

@@ -41,3 +41,31 @@ def test_draw_refuses_a_small_pool(monkeypatch):
             {"development": [], "evaluation_candidates": ["nqopen-00001"] * 1, "sha256": "x"},
             {"candidates": [f"nqopen-{i:05d}" for i in range(300)], "sha256": "y"},
         )
+
+
+def test_freeze_manifest_lists_hashes_and_refuses_missing_files(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "docs"
+        / "validation"
+        / "pre-gen-001-freeze-manifest.py"
+    )
+    spec = importlib.util.spec_from_file_location("freeze_manifest", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    repo, lab = tmp_path / "repo", tmp_path / "lab"
+    try:
+        mod.build(repo, lab)
+        raise AssertionError("expected SystemExit")
+    except SystemExit as error:
+        assert "missing files" in str(error)
+    for base, names in ((repo, mod.REPO_FILES), (lab, mod.LAB_FILES)):
+        for name in names:
+            (base / name).parent.mkdir(parents=True, exist_ok=True)
+            (base / name).write_text(name)
+    manifest = mod.build(repo, lab)
+    assert len(manifest["files"]) == len(mod.REPO_FILES) + len(mod.LAB_FILES)
+    assert all(len(f["sha256"]) == 64 for f in manifest["files"])

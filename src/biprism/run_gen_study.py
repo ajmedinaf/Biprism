@@ -223,6 +223,44 @@ def read_ids(path: str, key: str | None) -> list[str]:
     return ids
 
 
+def _ptrue_token_ids(tokenizer) -> tuple[list[int], list[int]]:
+    """First-token ids of the spelling variants of Yes and No (a tokenizer without a leading
+    space marker, as Gemma's, has one; a SentencePiece one such as Phi's has several)."""
+
+    def first(texts):
+        found = []
+        for text in texts:
+            ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+            if ids and ids[0] not in found:
+                found.append(int(ids[0]))
+        return found
+
+    return first(["Yes", " Yes", "yes"]), first(["No", " No", "no"])
+
+
+def _ptrue_scores(model, encode, yes_ids, no_ids, items) -> list[dict]:
+    """Same prompt as ``ptrue.ptrue_scores``; the score is the log-sum-exp gap over the variants."""
+    import torch
+
+    from biprism.ptrue import build_prompt
+
+    out = []
+    for item in items:
+        ids, mask, _ = encode(build_prompt(item["question"], item["answer"]))
+        with torch.inference_mode():
+            logits = model(input_ids=ids, attention_mask=mask, use_cache=False).logits[0, -1]
+        logits = logits.float()
+        out.append(
+            {
+                "row_id": item["row_id"],
+                "ptrue_logit": float(
+                    torch.logsumexp(logits[yes_ids], 0) - torch.logsumexp(logits[no_ids], 0)
+                ),
+            }
+        )
+    return out
+
+
 # ------------------------------------------------------------------ answer (GPU)
 
 
@@ -325,6 +363,24 @@ def cmd_answer(args) -> int:
             eos_token_ids=eos,
         )
         _write_lines(run_dir / "judgments.jsonl", judged)
+        yes_ids, no_ids = _ptrue_token_ids(tokenizer)
+        _write_lines(
+            run_dir / "ptrue.jsonl",
+            _ptrue_scores(
+                model,
+                encode,
+                yes_ids,
+                no_ids,
+                [
+                    {
+                        "row_id": r["row_id"],
+                        "question": rows[r["row_id"]]["question"],
+                        "answer": r["answer"],
+                    }
+                    for r in records
+                ],
+            ),
+        )
         (run_dir / "sample.json").write_text(
             json.dumps({"row_ids": ids, "groups": [rows[r]["group"] for r in ids]}) + "\n",
             encoding="utf-8",
@@ -351,6 +407,8 @@ def cmd_answer(args) -> int:
                 "checkpoint_sha256": checkpoint_hashes(args.model_path),
                 "judge_version": JUDGE_VERSION,
                 "judge": "J0 (same model, unhooked)",
+                "ptrue_yes_ids": yes_ids,
+                "ptrue_no_ids": no_ids,
             },
             [f"{len(ids)} rows, {len(layers)} layers"],
         ),

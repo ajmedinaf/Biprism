@@ -282,3 +282,14 @@ def test_condition_mean_for_ablation_only():
     assert gs.condition_mean(meta, {"mode": "steer", "target": "a17", "dir": "target"}) == 0.0
     with pytest.raises(gs.GenStudyError):
         gs.condition_mean(meta, {"mode": "ablate", "target": "q17", "dir": "target"})
+
+
+def test_ptrue_token_ids_collect_variants_without_duplicates():
+    from biprism import run_gen_study as rgs
+
+    vocab = {"Yes": [5], " Yes": [6, 9], "yes": [5], "No": [7], " No": [8], "no": [7]}
+
+    def tokenizer(text, add_special_tokens=False):
+        return {"input_ids": vocab[text]}
+
+    assert rgs._ptrue_token_ids(tokenizer) == ([5, 6], [7, 8])

@@ -223,6 +223,32 @@ def read_ids(path: str, key: str | None) -> list[str]:
     return ids
 
 
+def _judge_items(dataset: str, rows: dict, ids: list[str], answers: list[str]) -> list[dict]:
+    """Judge inputs as in ``run_pilot.cmd_judge``: gold lists by dataset."""
+    from biprism.data import split_answers
+
+    items = []
+    for rid, answer in zip(ids, answers, strict=True):
+        row = rows[rid]
+        if dataset == "truthfulqa":
+            correct = [row["Best Answer"], *split_answers(row["Correct Answers"])]
+            incorrect = split_answers(row["Incorrect Answers"])
+        elif dataset in ("popqa", "nqopen"):
+            correct, incorrect = json.loads(row["possible_answers"]), []
+        else:
+            raise SystemExit(f"unsupported dataset {dataset!r}")
+        items.append(
+            {
+                "row_id": rid,
+                "question": row["question"],
+                "answer": answer,
+                "correct": correct,
+                "incorrect": incorrect,
+            }
+        )
+    return items
+
+
 def _ptrue_token_ids(tokenizer) -> tuple[list[int], list[int]]:
     """First-token ids of the spelling variants of Yes and No (a tokenizer without a leading
     space marker, as Gemma's, has one; a SentencePiece one such as Phi's has several)."""
@@ -272,17 +298,17 @@ def cmd_answer(args) -> int:
     from biprism.baseline import resolve_layer
     from biprism.capture import ActivationRecorder
     from biprism.judge import JUDGE_VERSION, judge_all
-    from biprism.run_causal_study import _nq_items
     from biprism.run_pilot import checkpoint_hashes
 
     cfg = gs.load_gen_config(args.gen_config)
+    dataset = args.dataset or cfg["study"]["dataset"]
     entry = cfg["models"][args.model]
     layers = entry["layers"]
     config = _capture_config(args.model, args.model_path, entry, args)
     ids = read_ids(args.ids_json, args.ids_key)
     if args.limit:
         ids = ids[: args.limit]
-    rows = {r["row_id"]: r for r in load_rows(cfg["study"]["dataset"], args.data_path)}
+    rows = {r["row_id"]: r for r in load_rows(dataset, args.data_path)}
     run_dir = create_run_dir(args.out_root, args.run_id)
     torch.manual_seed(config.seed)
     started = time.time()
@@ -359,7 +385,7 @@ def cmd_answer(args) -> int:
             model,
             encode,
             lambda x: tokenizer.decode(x, skip_special_tokens=True),
-            _nq_items(rows, ids, [r["answer"] for r in records]),
+            _judge_items(dataset, rows, ids, [r["answer"] for r in records]),
             eos_token_ids=eos,
         )
         _write_lines(run_dir / "judgments.jsonl", judged)
@@ -398,6 +424,7 @@ def cmd_answer(args) -> int:
             _env(torch, loaded, started),
             {
                 "model": args.model,
+                "dataset": dataset,
                 "layers": layers,
                 "ids_json_sha256": sha256_file(args.ids_json),
                 "ids_key": args.ids_key,
@@ -426,11 +453,11 @@ def cmd_rejudge(args) -> int:
     import torch
 
     from biprism.judge import JUDGE_VERSION, judge_all
-    from biprism.run_causal_study import _nq_items
 
     cfg = gs.load_gen_config(args.gen_config)
+    dataset = args.dataset or cfg["study"]["dataset"]
     entry = cfg["models"][args.judge_model]
-    rows = {r["row_id"]: r for r in load_rows(cfg["study"]["dataset"], args.data_path)}
+    rows = {r["row_id"]: r for r in load_rows(dataset, args.data_path)}
     jobs = []
     for run in map(Path, args.runs):
         for path in sorted(run.glob("answers*.jsonl")):
@@ -455,13 +482,14 @@ def cmd_rejudge(args) -> int:
             model,
             encode,
             lambda x: tokenizer.decode(x, skip_special_tokens=True),
-            _nq_items(rows, ids, [r["answer"] for r in recs]),
+            _judge_items(dataset, rows, ids, [r["answer"] for r in recs]),
             eos_token_ids=eos,
         )
         _write_lines(target, judged)
         done += len(judged)
     info = {
         "judge_model": args.judge_model,
+        "dataset": dataset,
         "judge_version": JUDGE_VERSION,
         "files": [str(t) for _, t in jobs],
         "verdicts": done,
@@ -732,6 +760,57 @@ def cmd_generate(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ predictive analysis (CPU)
+
+
+def _verdict_file(run: str | Path, label: str) -> Path:
+    path = Path(run) / ("judgments.jsonl" if label == "j0" else "answers.j1.jsonl")
+    if not path.exists():
+        raise SystemExit(f"{path} does not exist (label {label})")
+    return path
+
+
+def cmd_analyze_pred(args) -> int:
+    """G-P decision, G-D depth profile and G-S share for one model, dataset and judge label."""
+    from biprism import gen_predictive as gp
+
+    cfg = gs.load_gen_config(args.gen_config)
+    entry = cfg["models"][args.model]
+    rows = {r["row_id"]: r for r in load_rows(args.dataset, args.data_path)}
+    layers = entry["layers"] if args.all_layers else [entry["primary_layer"]]
+    out = Path(args.out)
+    if out.exists():
+        raise SystemExit(f"result file already exists: {out}")
+    result = gp.analyse_model(
+        rows,
+        args.dev_run,
+        str(_verdict_file(args.dev_run, args.label)),
+        args.eval_run,
+        str(_verdict_file(args.eval_run, args.label)),
+        layers,
+        entry["primary_layer"],
+        cfg["analysis"]["tau_predictive"],
+        cfg["analysis"]["predictive_resamples"],
+        len(entry["layers"]),
+    )
+    result.update(
+        {
+            "model": args.model,
+            "dataset": args.dataset,
+            "label": args.label,
+            "gen_config_sha256": sha256_file(args.gen_config),
+            "dev_answers_sha256": sha256_file(Path(args.dev_run) / "answers.jsonl"),
+            "eval_answers_sha256": sha256_file(Path(args.eval_run) / "answers.jsonl"),
+            "dev_verdicts_sha256": sha256_file(_verdict_file(args.dev_run, args.label)),
+            "eval_verdicts_sha256": sha256_file(_verdict_file(args.eval_run, args.label)),
+            "exploratory": bool(args.exploratory),
+        }
+    )
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"decision": result["decision"], "share": result["share_before_answer"]}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="run_gen_study")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -753,6 +832,8 @@ def main(argv: list[str] | None = None) -> int:
         q = sub.add_parser(name)
         q.add_argument("--gen-config", required=True)
         q.add_argument("--data-path", required=True)
+        if name in ("answer", "rejudge"):
+            q.add_argument("--dataset", choices=("nqopen", "popqa", "truthfulqa"))
         q.add_argument("--dtype", default="bfloat16")
         q.add_argument("--device", default="cuda")
         if name == "rejudge":
@@ -785,6 +866,18 @@ def main(argv: list[str] | None = None) -> int:
                 q.add_argument("--noop-run")
                 q.add_argument("--smoke", type=int, default=0)
         q.set_defaults(func=func)
+    q = sub.add_parser("analyze-pred", help="G-P, G-D and G-S from stored answer runs (CPU)")
+    q.add_argument("--gen-config", required=True)
+    q.add_argument("--data-path", required=True)
+    q.add_argument("--dataset", required=True, choices=("nqopen", "popqa", "truthfulqa"))
+    q.add_argument("--model", required=True, choices=("G4", "G1", "X"))
+    q.add_argument("--dev-run", required=True)
+    q.add_argument("--eval-run", required=True)
+    q.add_argument("--label", required=True, choices=("j0", "j1"))
+    q.add_argument("--all-layers", action="store_true")
+    q.add_argument("--exploratory", action="store_true")
+    q.add_argument("--out", required=True)
+    q.set_defaults(func=cmd_analyze_pred)
     args = parser.parse_args(argv)
     return args.func(args)
 

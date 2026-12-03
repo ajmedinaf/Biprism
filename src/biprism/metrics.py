@@ -56,7 +56,14 @@ def ece(y, p, bins: int = 10) -> float:
 
 
 def paired_group_bootstrap(
-    y, p_base, p_new, groups, metric=brier, resamples: int = 10_000, seed: int = 42
+    y,
+    p_base,
+    p_new,
+    groups,
+    metric=brier,
+    resamples: int = 10_000,
+    seed: int = 42,
+    extra_level: float | None = None,
 ) -> dict[str, float]:
     """Paired difference ``metric(base) - metric(new)`` with a group-level bootstrap.
 
@@ -84,7 +91,7 @@ def paired_group_bootstrap(
     if kept == 0:
         raise ValueError("no valid resamples")
     diffs = diffs[:kept]
-    return {
+    out = {
         "estimate": float(metric(y, p_base) - metric(y, p_new)),
         "ci_low": float(np.percentile(diffs, 2.5)),
         "ci_high": float(np.percentile(diffs, 97.5)),
@@ -92,3 +99,8 @@ def paired_group_bootstrap(
         "resamples_requested": resamples,
         "n_groups": len(labels),
     }
+    if extra_level is not None:  # two-sided interval at another level, same resamples
+        out["extra_level"] = extra_level
+        out["ci_low_extra"] = float(np.percentile(diffs, 100 * extra_level / 2))
+        out["ci_high_extra"] = float(np.percentile(diffs, 100 * (1 - extra_level / 2)))
+    return out

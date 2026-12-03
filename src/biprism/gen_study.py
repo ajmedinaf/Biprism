@@ -98,6 +98,39 @@ def steering_config(cfg: dict, model: str, layers: list[int], alpha: float) -> d
     return out
 
 
+# ---------------------------------------------------------------- ambiguity between 5% and 10%
+
+STEER_LABEL_CLASS = {"positive": "beyond_up", "reversed": "beyond_down", "negative": "negative"}
+ABLATION_LABEL_CLASS = {"positive": "beyond_down", "reversed": "beyond_up", "negative": "negative"}
+
+
+def interval_class(iv: dict, tau: float) -> str:
+    """Where an interval of D or A sits against tau (family-wise bounds for the two sides)."""
+    if iv["lo95"] > -tau and iv["hi95"] < tau:
+        return "negative"
+    if iv["lo_fw"] > tau:
+        return "beyond_up"
+    if iv["hi_fw"] < -tau:
+        return "beyond_down"
+    return "inconclusive"
+
+
+def soft_ambiguity(
+    label: str, reason: str, share: float, soft: float, sens: dict, tau: float, mapping: dict
+) -> tuple[str, str]:
+    """Between ``soft`` and the hard limit a decision stands only if the interval computed with
+    ambiguous verdicts counted as incorrect leads to the same decision; otherwise inconclusive."""
+    if label not in mapping or share <= soft:
+        return label, reason
+    if interval_class(sens, tau) != mapping[label]:
+        return (
+            "inconclusive",
+            f"ambiguous share {share:.3f} above {soft}: the decision does not hold with "
+            "ambiguous counted as incorrect",
+        )
+    return label, reason
+
+
 # ---------------------------------------------------------------- ablation (G-N)
 
 
@@ -191,8 +224,16 @@ def evaluate_ablation(
         int(inverse.max()) + 1, a["bootstrap_resamples"], a["bootstrap_seed"]
     )
     acc = {n: cs.accuracy_array(c["verdicts"]) for n, c in conds.items()}
+    acc_sens = {n: cs.accuracy_array(c["verdicts"], True) for n, c in conds.items()}
     summ = {n: cs._condition_summary(c) for n, c in conds.items()}
     base = summ["noop"]
+    soft = a.get("ambiguous_soft", a.get("ambiguous_max", 0.05))
+
+    def share(name: str) -> float:
+        counts = summ[name]["counts"]
+        total = sum(counts.values())
+        return counts["ambiguous"] / total if total else 1.0
+
     audit_problems = (
         ["audit of steered answers missing"]
         if audit_report is None
@@ -224,12 +265,23 @@ def evaluate_ablation(
                 "n_random": len(randoms),
             }
         label, reason = decide_ablation(interval, problems, side_problems, controls, tau)
+        sens_iv = cs.summarize(acc_sens[name] - acc_sens["noop"], inverse, picks, cfg)
+        label, reason = soft_ambiguity(
+            label,
+            reason,
+            max(share(name), share("noop")),
+            soft,
+            sens_iv,
+            tau,
+            ABLATION_LABEL_CLASS,
+        )
         if controls is None and (interval["hi_fw"] < -tau or interval["lo_fw"] > tau):
             needs_controls.append(t)
         targets[t] = {
             "label": label,
             "reason": reason,
             "A": interval,
+            "A_ambiguous_as_incorrect": sens_iv,
             "text_change": change,
             "validity_problems": problems,
             "side_effect_problems": side_problems,

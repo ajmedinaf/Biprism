@@ -795,6 +795,8 @@ def cmd_analyze_pred(args) -> int:
         cfg["analysis"]["tau_predictive"],
         cfg["analysis"]["predictive_resamples"],
         len(entry["layers"]),
+        a_max=cfg["analysis"]["ambiguous_max"],
+        a_soft=cfg["analysis"]["ambiguous_soft"],
     )
     result.update(
         {

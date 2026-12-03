@@ -88,6 +88,8 @@ def predictive_unit(
     resamples: int,
     seed: int = 42,
     extra_level: float | None = None,
+    a_max: float = 0.05,
+    a_soft: float | None = None,
 ) -> dict:
     """The H1 rule for one model, dataset, layer and judge label, plus the share of the gain."""
     frozen = refit_penalties(dev)
@@ -99,9 +101,11 @@ def predictive_unit(
         resamples=resamples,
         seed=seed,
         test_sens=test_sens,
+        a_max=a_max,
         return_predictions=True,
     )
     preds = result.pop("predictions")
+    _apply_soft_ambiguity(result, sug, a_soft if a_soft is not None else a_max)
     result["excluded_ambiguous"] = {
         "development": dev["excluded_ambiguous"],
         "evaluation": test["excluded_ambiguous"],
@@ -135,6 +139,8 @@ def analyse_model(
     sug: float,
     resamples: int,
     n_depth_tests: int,
+    a_max: float = 0.05,
+    a_soft: float | None = None,
 ) -> dict:
     """One model, one dataset, one judge label: the primary layer carries the decision; every
     other layer is the depth profile (descriptive)."""
@@ -144,7 +150,14 @@ def analyse_model(
         test = build_layer_arrays(rows, eval_run, eval_judge, layer)
         sens = build_layer_arrays(rows, eval_run, eval_judge, layer, ambiguous_as_incorrect=True)
         units[layer] = predictive_unit(
-            dev, test, sens, sug, resamples, extra_level=0.05 / n_depth_tests
+            dev,
+            test,
+            sens,
+            sug,
+            resamples,
+            extra_level=0.05 / n_depth_tests,
+            a_max=a_max,
+            a_soft=a_soft,
         )
     profile = gs.depth_profile(
         {layer: u["primary_contrast_at_extra_level"]["ci_low_extra"] for layer, u in units.items()},
@@ -159,3 +172,25 @@ def analyse_model(
         "depth_profile": profile,
         "units": {str(k): v for k, v in units.items()},
     }
+
+
+def _apply_soft_ambiguity(result: dict, sug: float, soft: float) -> None:
+    """Between the soft and the hard limit of ambiguous verdicts the decision stands only if the
+    primary contrast computed with ambiguous counted as incorrect reaches the same decision."""
+    share = result["validity"]["ambiguous_share"]
+    sens = result.get("sensitivity_ambiguous_as_incorrect")
+    if result["decision"] == "inconclusive" or share <= soft or sens is None:
+        return
+    supported_main = result["decision"] == "supported"
+    supported_sens = sens["contrast_output_minus_fused_brier"]["ci_low"] > sug
+    result["soft_ambiguity"] = {
+        "share": share,
+        "soft_limit": soft,
+        "supported_with_ambiguous_as_incorrect": supported_sens,
+    }
+    if supported_main != supported_sens:
+        result["decision"] = "inconclusive"
+        result["decision_reason"] = (
+            f"ambiguous share {share:.3f} above {soft}: the decision does not hold with "
+            "ambiguous counted as incorrect"
+        )

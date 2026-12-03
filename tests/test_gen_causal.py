@@ -112,3 +112,62 @@ def test_conclude_assembles_the_prewritten_wording(tmp_path):
     assert out["headline"].startswith("Predictive but not causal in the tested set-ups")
     assert out["causal"]["steering"]["G-L:G4"]["judge_robustness"] == "not established"
     assert out["predictive"]["wording"]["key"] == "all_supported_robust"
+
+
+def test_soft_ambiguity_rule_for_steering_and_ablation():
+    iv_in = {"lo95": -0.01, "hi95": 0.01, "lo_fw": -0.02, "hi_fw": 0.02}
+    iv_up = {"lo95": 0.05, "hi95": 0.09, "lo_fw": 0.04, "hi_fw": 0.1}
+    iv_down = {"lo95": -0.09, "hi95": -0.05, "lo_fw": -0.1, "hi_fw": -0.04}
+    # below the soft limit nothing changes
+    assert (
+        gs.soft_ambiguity("positive", "r", 0.04, 0.05, iv_in, 0.03, gs.STEER_LABEL_CLASS)[0]
+        == "positive"
+    )
+    # between the limits the decision must also hold with ambiguous as incorrect
+    assert (
+        gs.soft_ambiguity("positive", "r", 0.08, 0.05, iv_up, 0.03, gs.STEER_LABEL_CLASS)[0]
+        == "positive"
+    )
+    assert (
+        gs.soft_ambiguity("positive", "r", 0.08, 0.05, iv_in, 0.03, gs.STEER_LABEL_CLASS)[0]
+        == "inconclusive"
+    )
+    assert (
+        gs.soft_ambiguity("negative", "r", 0.08, 0.05, iv_up, 0.03, gs.STEER_LABEL_CLASS)[0]
+        == "inconclusive"
+    )
+    assert (
+        gs.soft_ambiguity("positive", "r", 0.08, 0.05, iv_down, 0.03, gs.ABLATION_LABEL_CLASS)[0]
+        == "positive"
+    )
+    assert (
+        gs.soft_ambiguity("inconclusive", "r", 0.08, 0.05, iv_up, 0.03, gs.STEER_LABEL_CLASS)[0]
+        == "inconclusive"
+    )
+
+
+def test_predictive_soft_ambiguity_changes_only_between_the_limits():
+    from biprism import gen_predictive as gp
+
+    def result(decision, share, ci_low):
+        return {
+            "decision": decision,
+            "decision_reason": "x",
+            "validity": {"ambiguous_share": share},
+            "sensitivity_ambiguous_as_incorrect": {
+                "contrast_output_minus_fused_brier": {"ci_low": ci_low}
+            },
+        }
+
+    r = result("supported", 0.04, -1.0)
+    gp._apply_soft_ambiguity(r, 0.01, 0.05)
+    assert r["decision"] == "supported"
+    r = result("supported", 0.07, 0.02)
+    gp._apply_soft_ambiguity(r, 0.01, 0.05)
+    assert r["decision"] == "supported" and r["soft_ambiguity"]["share"] == 0.07
+    r = result("supported", 0.07, 0.005)
+    gp._apply_soft_ambiguity(r, 0.01, 0.05)
+    assert r["decision"] == "inconclusive"
+    r = result("not_supported_or_inconclusive", 0.07, 0.02)
+    gp._apply_soft_ambiguity(r, 0.01, 0.05)
+    assert r["decision"] == "inconclusive"

@@ -186,6 +186,7 @@ def analyse_steering(
     result = cs.evaluate_study(
         ccfg, conds, [rows[r]["group"] for r in ids], audit, alias_labels(rows, ids, conds)
     )
+    _apply_soft_ambiguity(ccfg, result)
     result["kl_first_rows"] = kl
     result.update({"model": model, "claim": claim, "label": label})
     return result
@@ -206,3 +207,28 @@ def analyse_ablation(
     result["kl_first_rows"] = kl
     result.update({"model": model, "claim": "N", "label": label})
     return result
+
+
+def _apply_soft_ambiguity(ccfg: dict, result: dict) -> None:
+    """Ambiguous share between the soft and the hard limit: a decision stands only if it also
+    holds with ambiguous counted as incorrect (author's rule of 2026-12-03)."""
+    a = ccfg["analysis"]
+    soft, tau = a.get("ambiguous_soft", a["ambiguous_max"]), a["tau"]
+    labels = {}
+    for t, entry in result["targets"].items():
+        shares = []
+        for name in (f"{t}_target_p", f"{t}_target_m", "noop"):
+            counts = result["conditions"][name]["counts"]
+            total = sum(counts.values())
+            shares.append(counts["ambiguous"] / total if total else 1.0)
+        entry["label"], entry["reason"] = gs.soft_ambiguity(
+            entry["label"],
+            entry["reason"],
+            max(shares),
+            soft,
+            entry["D_ambiguous_as_incorrect"],
+            tau,
+            gs.STEER_LABEL_CLASS,
+        )
+        labels[t] = entry["label"]
+    result["verdict"], result["reason"] = cs.decide_study(labels)

@@ -1,4 +1,4 @@
-# PRE-GEN-001 runbook (ordered; nothing below has been run)
+# PRE-GEN-001 runbook (ordered; study runs have not started)
 
 Authority: `PRE-GEN-001.md`. Commands are from the repository root with the lab environment active. Large files stay outside git.
 
@@ -14,3 +14,12 @@ Authority: `PRE-GEN-001.md`. Commands are from the repository root with the lab 
 | 8 | T1 predictive, T2 causal new models, T3 G4 extensions, T4 cross-model judge pass, in that order | GPU, about 123 h | **to be implemented**: `generate` generalised to the model key, ablation mode with development means, `analyze` per claim family, then `controls` for candidate targets only |
 
 What exists and is tested on the CPU: the layer rule and the configuration check, the steering rule per model and layer set (reusing `causal_study.evaluate_study`), the ablation conditions and rule (G-N), the share of the gain before the answer (G-S), the depth profile, the judge concordance (G-J), the pre-written conclusion wording, the fresh-draw script and the layer-count check. What is not written yet: every GPU step marked above, and nothing of it has been run on a real model.
+
+
+## Commands written after the first version (CPU-tested; see "Changes before the freeze")
+
+- `answer --model KEY --model-path P --ids-json IDS [--ids-key K] [--dataset D] --run-id R` writes answers, J0 verdicts, p-true and the six layers (`last_{L}`, `prompt_last_{L}`).
+- `rejudge --judge-model KEY --model-path P --runs R1 R2 ... --log LOG [--dataset D]` writes `*.j1.jsonl` beside each answers file (J1).
+- `gate-file` / `gate-report`: 40 blind development rows per answering model and the agreement of J0 and J1 with the author; J1 enters only if it passes.
+- `fit --claim C|L|M|N`, then `generate --claim ... --block primary|controls` per model (smoke: `--smoke 20`).
+- `analyze-pred` (G-P, G-D with `--all-layers`, G-S), `audit-file` / `analyze-steer` (G-C, G-L, G-M, G-N), `conclude` (section 9 wording).

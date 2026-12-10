@@ -1,43 +1,30 @@
 <img src="docs/media/biprism-mark.svg" alt="Biprism optical mark" width="96" align="right">
 
-# Biprism
+# MSc thesis in progress: testing whether LLM activations improve answer-correctness prediction beyond behavioral baselines.
 
-**See beyond behavior.**
+Biprism is the research code and validation record for my MSc thesis in artificial intelligence.
 
-Biprism is an early-stage research project for studying the internal representations of large language models. It is being developed as part of the Master's thesis _Mechanistic Interpretability for Safety Assurance in Large Language Models_.
+## Completed: preregistered H1 predictive studies
 
-The name comes from the optical biprism, which brings two wavefronts into overlap so their interference can reveal properties of light. The research has a similar motivation. A model's responses show what it did. Measurements and controlled interventions inside the model can help investigate how it produced those responses.
+Across TruthfulQA, PopQA, and NQ-Open, H1 compared an output-side predictor with the same predictor augmented by a layer-17 activation readout. The pooled Brier reduction was **+0.03043 against the output-side baseline**, measured on **one model and one layer**, with **NQ-Open contributing about 96% of the pooled weight**. Against the strongest baseline, which adds question state, the additional gain on **NQ-Open was +0.00968**. These are predictive results only. See the [registered result](docs/validation/h1-study3-nqopen-result.md) and [public report](https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.html).
 
-## Research direction
+**[Public errata and post-hoc sensitivity analysis](docs/validation/h1-study3-nqopen-result.md#errata-and-exploratory-sensitivity-appended-after-the-evaluation).** The errata were appended after evaluation without editing the frozen artifacts.
 
-Biprism aims to support repeatable analysis of intermediate representations, comparison with behavioral baselines, and controlled interventions that test specific causal claims. Candidate techniques include sparse autoencoders for decomposing activations and activation patching for estimating the effect of changing a model component under a defined protocol. [Gemma Scope 2 technical report](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/Gemma_Scope_2_Technical_Paper.pdf) · [Zhang and Nanda on activation patching](https://arxiv.org/abs/2309.16042)
+## In progress: causal intervention pilot
 
-One research hypothesis is that internal representations can add predictive information about answer correctness beyond behavioral baselines. Predictive value, causal relevance, and robustness are open questions. Any safety-relevant interpretation depends on the experimental protocol, the controls, and the limits of the evidence.
+The [exploratory pilot configuration](configs/causal_pilot_1.toml) defines interventions and controls on development data. **There are no causal results yet.** The completed H1 studies measure prediction, not what changes when activations are intervened on.
 
-## Development status
+## What you can reproduce
 
-The repository currently contains an installable Python package namespace, a dependency lock, development checks, and research documentation. Activation inspection, feature analysis, and interventions are planned. There are no Biprism experiments, benchmarks, or safety claims in this repository.
+The [research code](src/biprism/), [tests](tests/), [frozen study settings](docs/validation/), and [pilot configuration](configs/causal_pilot_1.toml) are included. Run the development checks with Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/), without a model or accelerator:
 
-## Development setup
-
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). The development environment and checks are independent of the local research environment.
-
-```shell
+```sh
 uv sync --locked
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-The GitHub Actions workflow is configured to run these checks on Windows, Linux, and Apple Silicon macOS without an accelerator. See [reproducibility and backend setup](docs/reproducibility.md) for the separate research runtime.
+The repository does not include raw model weights, original datasets, or raw experiment artifacts. To rerun the model experiments, bring those inputs and provision the separate [research runtime](docs/reproducibility.md).
 
-## Repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `src/biprism/` | Python package for research code as it is implemented. |
-| `tests/` | Development checks that run without research assets. |
-| `docs/` | Reproducibility guidance, licensing decision, and product mark. |
-| `.github/workflows/` | Cross-platform continuous integration. |
-
-[Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License: Apache 2.0](LICENSE) · [License decision](docs/licensing.md)
+[Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License: Apache 2.0](LICENSE)

@@ -11,7 +11,7 @@ One held-out evaluation, frozen at tag `h1-freeze-3` (commit `d5a7770c2698d515d8
 
 ## Combined result (rule fixed before the evaluation)
 - Studies: TruthfulQA 0.02899 (0.0117 to 0.06062), PopQA 0.02130 (0.00946 to 0.04397), NQ-Open 0.03072. Standard errors approximated as (high - low) / 3.92.
-- Fixed effect 0.03043 (0.02757 to 0.03330); DerSimonian-Laird the same (tau2 0); Q 1.13 (2 df), I2 0%; pooled control lower bounds all at or below 0. Decision: `supported`. `combined.json` SHA-256 `2fdd5f5fbc7b8a4847e87731f1b74895e17036aa1eedfe7ba86011457685cff0`.
+- Fixed-effect pooled Brier reduction **+0.03043 against the output-side baseline** (0.02757 to 0.03330), on one model and one layer, with NQ-Open contributing about 96% of the pooled weight. Against the strongest baseline, which adds question state, the additional gain on NQ-Open was **+0.00968**. DerSimonian-Laird yielded the same pooled estimate (tau2 0); Q 1.13 (2 df), I2 0%; pooled control lower bounds all at or below 0. Decision: `supported`. `combined.json` SHA-256 `2fdd5f5fbc7b8a4847e87731f1b74895e17036aa1eedfe7ba86011457685cff0`.
 
 ## Limits
 Study 3 carries about 96% of the combined weight; groups are random blocks (no group shift); about 70% of the gain is also available from the question-state predictor; one model, one layer, a same-model judge validated on 40 rows; the result is predictive, not causal.

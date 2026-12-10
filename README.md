@@ -10,6 +10,10 @@ Across TruthfulQA, PopQA, and NQ-Open, H1 compared an output-side predictor with
 
 **[Public errata and post-hoc sensitivity analysis](docs/validation/h1-study3-nqopen-result.md#errata-and-exploratory-sensitivity-appended-after-the-evaluation).** The errata were appended after evaluation without editing the frozen artifacts.
 
+![H1 forest plot and NQ-Open baseline comparisons, reproduced from Figure 1 of the public report](docs/media/h1-predictive-results.svg)
+
+*The pooled estimate from one model and one layer is dominated by NQ-Open, which contributes about 96% of the weight.*
+
 ## In progress: causal intervention pilot
 
 The [exploratory pilot configuration](configs/causal_pilot_1.toml) defines interventions and controls on development data. **There are no causal results yet.** The completed H1 studies measure prediction, not what changes when activations are intervened on.

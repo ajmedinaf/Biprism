@@ -91,8 +91,8 @@ Code-complete and evidence are reported separately. Each claim links to the run 
 
 ## Reproduction (verified on 2026-12-11)
 
-- Install and test from a clean copy: `uv sync --locked`, `ruff check .`, `ruff format --check .`, `pytest` (203 passed, 7 skipped, including `test_package`, in a fresh copy and environment built from the README commands; the lab venv gives the same result but for `test_package`, which needs the package installed).
-- Rebuild tables and figures from pinned artifacts: `python -m biprism.report --repo-root . --lab-root <lab> --pins docs/validation/pinned-artifacts.json --out <new folder>`. It verifies the SHA-256 of 32 result files first and writes `reliability_units`, `reliability_baselines`, `h1_pooling`, `causal_targets` (CSV and Markdown) and two SVG figures. The pooled H1 numbers it prints (0.0304; without NQ-Open 0.0239, 0.0098 to 0.0380) are the ones quoted above.
+- Install and test from a clean copy: `uv sync --locked`, `ruff check .`, `ruff format --check .`, `pytest` (216 passed, 7 skipped, including `test_package`, in a fresh clone of the committed state with an environment built from the README commands; the lab venv gives the same result but for `test_package`, which needs the package installed).
+- Rebuild tables and figures from pinned artifacts: `python -m biprism.report --repo-root . --lab-root <lab> --pins docs/validation/pinned-artifacts.json --out <new folder>`. It verifies the SHA-256 of 33 result files first and writes `reliability_units`, `reliability_baselines`, `h1_pooling`, `causal_targets`, `line2_results` (CSV and Markdown) and two SVG figures. The pooled H1 numbers it prints (0.0304; without NQ-Open 0.0239, 0.0098 to 0.0380) are the ones quoted above.
 - Audit of the frozen study: `python docs/validation/pre-gen-001-audit.py` (see [pre-gen-001-audit.md](pre-gen-001-audit.md)); 33 of 33 frozen hashes, 70 of 70 runs, 0 problems.
 
 Open items that block nothing: the optional q20 follow-up; running PRE-MIS-001 if 40 human labels are ever supplied (not independent of PRE-MIS-002).

@@ -127,3 +127,24 @@ def test_cli_writes_pins_once(world, tmp_path):
     assert report.main(ok) == 0
     with pytest.raises(SystemExit):
         report.main(ok)
+
+
+def test_line2_table_is_built_when_a_result_is_pinned(world, tmp_path):
+    repo, lab = world
+    mis = lab / "experiments" / "Results" / "mis"
+    mis.mkdir(parents=True)
+    result = {
+        "study": "PRE-MIS-002",
+        "decision": {"status": "inconclusive", "reason": "synthetic"},
+        "gates": {"manipulation": {"wrong_rate_a": 0.1, "wrong_rate_b": 0.9}},
+        "population": {"eligible": 10},
+        "unit": {
+            "n_test": 5,
+            "primary_contrast_output_minus_fused_brier": _ci(0.01, 0.005),
+            "secondary_contrasts": {"output_plus_question_state_minus_fused": _ci(0.0, 0.01)},
+        },
+    }
+    (mis / "mis2-result.json").write_text(json.dumps(result))
+    out = tmp_path / "o"
+    report.rebuild(repo, lab, report.make_pins(repo, lab), out)
+    assert "PRE-MIS-002" in (out / "line2_results.md").read_text()

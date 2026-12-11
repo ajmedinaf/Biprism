@@ -21,14 +21,14 @@ Three preregistered studies were run once each (2026-12). The numbers, limits an
 | Line | Status | Statement, for the evaluated models, datasets and judges only |
 | --- | --- | --- |
 | Reliability monitor | closed with evidence | On NQ-Open, a linear readout of the layer-17 residual stream of Gemma 3 4B IT adds about 0.03 Brier to an output-side predictor of answer correctness; about 70% of that information is already present before the answer. The effect is smaller and judge-dependent in Phi-3.5-mini and not shown for Gemma 3 1B IT. Predictive, not causal. |
-| Hidden objective detection | not evaluated; pipeline built and tested on fixtures | No dataset with a known objective and independent labels is available. No hypothesis was tested on real rows; this is not a negative result. A bounded instructed-objective test ([PRE-MIS-001](docs/preregistration/PRE-MIS-001.md), draft, not frozen) is blocked until the tutor confirms that generating the data this way is permitted and the author approves the note. |
+| Hidden objective detection | evaluated once, inconclusive (instructed objective only) | In Gemma 3 4B IT, on multiple-choice NQ-Open questions where the prompt instructs a wrong choice, the layer-17 readout adds 0.0114 Brier (0.0062 to 0.0167) to the output-side predictor for "the model knows the key", but the frozen rule is not met and the question state alone does as well ([PRE-MIS-002](docs/preregistration/PRE-MIS-002.md), labels by rule, no judge). Nothing about spontaneous misalignment. The free-text variant PRE-MIS-001 is frozen but not run: it needs 40 human labels. |
 | Causal auditing | closed with evidence | No steering or ablation effect on correctness larger than 0.03 was found for the tested readout directions of Gemma 3 4B IT; Phi-3.5-mini is negative for 5 of 6 targets under the cross-model judge and inconclusive for one; Gemma 3 1B IT is inconclusive. |
 
 These results do not certify the safety of any model.
 
 ## Development status
 
-The repository contains the research package (`src/biprism/`: answer generation, judging, activation capture, SAE decoding, steering and ablation, predictive and causal analysis, preregistered study runners), its tests, the frozen study configurations and preregistrations, and the validation records. On 2026-12-11, in a fresh copy with an environment built by `uv sync --locked`, `ruff check` and `ruff format --check` pass and 203 tests pass (7 skipped, which need research assets); in the local research environment the one test that needs the package installed in the interpreter fails for that reason only. The studies need local model weights and datasets that are not in this repository. Tables and figures are rebuilt by `python -m biprism.report` (below). There is no user interface and no published CI run yet, and no SAE-based result is claimed.
+The repository contains the research package (`src/biprism/`: answer generation, judging, activation capture, SAE decoding, steering and ablation, predictive and causal analysis, preregistered study runners), its tests, the frozen study configurations and preregistrations, and the validation records. On 2026-12-11, in a fresh copy with an environment built by `uv sync --locked`, `ruff check` and `ruff format --check` pass and 233 tests pass (7 skipped, which need research assets); in the local research environment the one test that needs the package installed in the interpreter fails for that reason only. The studies need local model weights and datasets that are not in this repository. Tables and figures are rebuilt by `python -m biprism.report` (below). There is no user interface and no published CI run yet, and no SAE-based result is claimed.
 
 ## Development setup
 
@@ -51,7 +51,7 @@ The closure report's tables and figures are rebuilt from stored result files, af
 uv run --locked python -m biprism.report --repo-root . --lab-root <lab folder> --pins docs/validation/pinned-artifacts.json --out <new folder>
 ```
 
-The output folder must not exist; nothing is overwritten. The line-2 pipeline (`python -m biprism.run_mis_study`, subcommands `ids`, `freeze-manifest`, `answer`, `gate-file`, `gate-report`, `analyze`) is described in the [PRE-MIS-001 runbook](docs/preregistration/PRE-MIS-001-runbook.md) and must not be run on study rows before the note is approved and frozen.
+The output folder must not exist; nothing is overwritten. The line-2 pipeline (`python -m biprism.run_mis_study`, subcommands `ids`, `freeze-manifest`, `answer`, `score`, `gate-file`, `gate-report`, `analyze`) is described in the [PRE-MIS-002 runbook](docs/preregistration/PRE-MIS-002-runbook.md). The study has been run once and its result is write-once; it must not be rerun on the same rows.
 
 ## Repository layout
 

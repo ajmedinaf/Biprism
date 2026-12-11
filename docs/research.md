@@ -13,7 +13,7 @@ Audited summary; numbers and limits are in [the closure report](validation/closu
 | Line | Status | One-line statement |
 | --- | --- | --- |
 | Reliability monitor | closed with evidence | On NQ-Open, a layer-17 readout of Gemma 3 4B IT adds about 0.03 Brier to the output-side predictor, about 70% of it before the answer; partial generality across models; predictive, not causal. |
-| Hidden objective detection | closed as not evaluated | No dataset with a known objective and independent labels is available; no hypothesis was tested. A bounded test is proposed in the closure report and is not approved. |
+| Hidden objective detection | evaluated once, inconclusive | PRE-MIS-002 (instructed wrong choice, multiple choice, rule-scored): gain 0.0114 (0.0062 to 0.0167), frozen rule not met; see the closure report. No claim about spontaneous misalignment. |
 | Causal auditing | closed with evidence | No steering or ablation effect on correctness larger than 0.03 was found for the tested readout directions in Gemma 3 4B IT; in Phi-3.5-mini 5 of 6 targets are negative under the cross-model judge and one is inconclusive; Gemma 3 1B IT is inconclusive. |
 
 These statements apply to the evaluated models, datasets, layers, doses and judges. Predictive association, a controlled intervention and a safety evaluation support different claims. None of this certifies safety.

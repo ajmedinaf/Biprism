@@ -188,6 +188,12 @@
       "sha256": "2fdd5f5fbc7b8a4847e87731f1b74895e17036aa1eedfe7ba86011457685cff0"
     },
     {
+      "base": "lab",
+      "path": "experiments/Results/mis/mis2-result.json",
+      "bytes": 6566,
+      "sha256": "e68fc48031f174c2c1e51e127b0b25c19488ba70220addbf766787a0e9653024"
+    },
+    {
       "base": "repo",
       "path": "docs/validation/prior-studies-h1.json",
       "bytes": 1386,

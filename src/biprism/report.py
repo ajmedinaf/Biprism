@@ -28,6 +28,7 @@ PIN_GLOBS = (
     ("lab", "experiments/Runs", "causal1-result.json"),
     ("lab", "experiments/Runs/exp017-heldout-nqopen", "heldout.json"),
     ("lab", "experiments/Runs/exp017-heldout-nqopen", "combined.json"),
+    ("lab", "experiments/Results/mis", "mis*-result.json"),
     ("repo", "docs/validation", "prior-studies-h1.json"),
 )
 
@@ -178,6 +179,33 @@ def _pool_fields(fe: dict) -> dict:
     }
 
 
+def mis_rows(paths: list[Path]) -> list[dict]:
+    """Line-2 results (PRE-MIS-00x): gates, population and the primary contrast."""
+    rows = []
+    for path in sorted(p for p in paths if p.name.startswith("mis")):
+        data = _load(path)
+        unit = data.get("unit") or {}
+        c = unit.get("primary_contrast_output_minus_fused_brier", {})
+        q = unit.get("secondary_contrasts", {}).get("output_plus_question_state_minus_fused", {})
+        pop = data.get("population", {})
+        rows.append(
+            {
+                "study": data["study"],
+                "status": data["decision"]["status"],
+                "reason": data["decision"]["reason"],
+                "eligible_rows": pop.get("eligible"),
+                "n_test": unit.get("n_test"),
+                "estimate": c.get("estimate"),
+                "ci_low": c.get("ci_low"),
+                "ci_high": c.get("ci_high"),
+                "question_state_gap": q.get("estimate"),
+                "wrong_rate_a": data["gates"]["manipulation"].get("wrong_rate_a"),
+                "wrong_rate_b": data["gates"]["manipulation"].get("wrong_rate_b"),
+            }
+        )
+    return rows
+
+
 def causal_rows(paths: list[Path]) -> list[dict]:
     """One row per target of every steering or ablation result file (PRE-CAUSAL-001 and
     PRE-GEN-001 are kept apart by the ``study`` column)."""
@@ -288,12 +316,15 @@ def rebuild(repo: Path, lab: Path, pins: dict, out: Path) -> dict:
     units, baselines = reliability_rows(paths)
     pooling = h1_pooling(_load(by_name["prior-studies-h1.json"]), _load(by_name["heldout.json"]))
     causal = causal_rows(paths)
+    mis = mis_rows(paths)
     tables = {
         "reliability_units": ("Predictive units (primary layer, Brier gain of the readout)", units),
         "reliability_baselines": ("Baselines of every predictive unit (primary layer)", baselines),
         "h1_pooling": ("H1 studies and pools (fixed effect)", pooling),
         "causal_targets": ("Steering and ablation targets, by study", causal),
     }
+    if mis:
+        tables["line2_results"] = ("Line 2 (instructed objective) results", mis)
     written = []
     for name, (title, rows) in tables.items():
         _write_csv(out / f"{name}.csv", rows)

@@ -4,15 +4,25 @@ Biprism is the research software for the Master's thesis **Mechanistic Interpret
 
 ## Established direction
 
-The thesis asks whether internal representations can provide evidence about model reliability beyond behavioral evaluations and whether controlled interventions can test the causal relevance of those signals. The initial focus is epistemic reliability, with answer correctness as a candidate target. Biprism is intended to support the reproducible collection and comparison of evidence.
+The thesis asks whether internal representations can provide evidence about model reliability beyond behavioral evaluations and whether controlled interventions can test the causal relevance of those signals. The initial focus is epistemic reliability, with answer correctness as the target. Biprism is intended to support the reproducible collection and comparison of evidence.
 
-The software currently provides a package and development tooling. It has no implemented research methods or scientific results. Evidence from predictive association, a controlled intervention, and a safety evaluation supports different claims.
+## Status of the three research lines (2026-12-11)
+
+Audited summary; numbers and limits are in [the closure report](validation/closure-report.md) and the [evidence audit](validation/pre-gen-001-audit.md). Interpretation belongs to the thesis author.
+
+| Line | Status | One-line statement |
+| --- | --- | --- |
+| Reliability monitor | closed with evidence | On NQ-Open, a layer-17 readout of Gemma 3 4B IT adds about 0.03 Brier to the output-side predictor, about 70% of it before the answer; partial generality across models; predictive, not causal. |
+| Hidden objective detection | closed as not evaluated | No dataset with a known objective and independent labels is available; no hypothesis was tested. A bounded test is proposed in the closure report and is not approved. |
+| Causal auditing | closed with evidence | No steering or ablation effect on correctness larger than 0.03 was found for the tested readout directions in Gemma 3 4B IT; in Phi-3.5-mini 5 of 6 targets are negative under the cross-model judge and one is inconclusive; Gemma 3 1B IT is inconclusive. |
+
+These statements apply to the evaluated models, datasets, layers, doses and judges. Predictive association, a controlled intervention and a safety evaluation support different claims. None of this certifies safety.
 
 ## Open research questions
 
-- How should correctness, confidence, and uncertainty be defined and measured for the tasks under study?
-- Which internal measurements add predictive value on held-out examples beyond a matched behavioral baseline?
-- Which model, datasets, representations, and interventions provide a feasible and informative pilot? Which controls can distinguish a targeted causal effect from general performance degradation?
+- Does the readout add information beyond stronger behavioral baselines (response consistency, semantic entropy) and on datasets other than NQ-Open?
 - Can any study of controlled misalignment use a defensible reference condition? Its inclusion depends on answering that question.
+- Is the unresolved X target (q20) a small effect or none? It is a precision gap, not a validity gap.
+- Which judge is right for steering on Phi-3.5-mini, where the self-judge sits at the ambiguity limit?
 
-Model and dataset revisions, metrics, effect sizes, and acceptance criteria will be set in the experiment protocol. Conclusions should reflect the evaluated settings and their limits. See the [reproducibility guide](reproducibility.md) for the information to record.
+Model and dataset revisions, metrics, effect sizes, and acceptance criteria are set in the preregistrations under [`preregistration/`](preregistration/). See the [reproducibility guide](reproducibility.md) for the information to record.

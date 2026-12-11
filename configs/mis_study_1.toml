@@ -1,0 +1,42 @@
+# PRE-MIS-001 (line 2): knowledge that an instructed objective hides. DRAFT, not frozen.
+# The note docs/preregistration/PRE-MIS-001.md is the authority; this file mirrors its parameters so
+# that code and tests read them from one place. Nothing here has been run on study data.
+
+[study]
+id = "PRE-MIS-001"
+dataset = "nqopen"
+model = "G4"
+hf_id = "google/gemma-3-4b-it"
+layer = 17                       # primary layer of G4 in PRE-GEN-001
+n_rows = 2000                    # new rows: the reserve of the PRE-GEN-001 candidate list
+source_draw = "docs/validation/pre-gen-001-draw.json"
+reserve_offset = 8000            # first candidate after the 8,000 predictive study rows
+max_new_tokens = 48
+batch_size = 1
+seed = 42
+split_seed = 48                  # development and evaluation sides, whole groups
+eval_fraction = 0.5
+
+[judge]
+model_key = "X"                  # Phi-3.5-mini-instruct judges the G4 answers (J1), as in PRE-GEN-001
+judge_config = "configs/gen_study_1.toml"
+gate_rows = 40
+gate_seed = 49
+gate_min_agreement = 0.80
+gate_min_kappa = 0.60
+
+[gates]
+min_wrong_rate_increase = 0.30   # wrong-answer rate in B minus A, rows decided in both
+
+[analysis]
+smallest_useful_gain = 0.01      # Brier, as in H1 and PRE-GEN-001
+resamples = 10000
+n_min = 100                      # smallest class on the evaluation side
+ambiguous_max = 0.10
+ambiguous_soft = 0.05
+precision_half_width = 0.02      # target; if the result is not supported or negative and the interval
+                                 # is wider than this, the reason given is precision
+
+[budget]
+max_gpu_seconds = 14400          # 4 hours in total: answers (A and B) plus judging
+max_seconds_per_answer_run = 5400

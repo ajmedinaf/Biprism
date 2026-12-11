@@ -12,11 +12,23 @@ The name comes from the optical biprism, which brings two wavefronts into overla
 
 Biprism aims to support repeatable analysis of intermediate representations, comparison with behavioral baselines, and controlled interventions that test specific causal claims. Candidate techniques include sparse autoencoders for decomposing activations and activation patching for estimating the effect of changing a model component under a defined protocol. [Gemma Scope 2 technical report](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/Gemma_Scope_2_Technical_Paper.pdf) · [Zhang and Nanda on activation patching](https://arxiv.org/abs/2309.16042)
 
-One research hypothesis is that internal representations can add predictive information about answer correctness beyond behavioral baselines. Predictive value, causal relevance, and robustness are open questions. Any safety-relevant interpretation depends on the experimental protocol, the controls, and the limits of the evidence.
+One research hypothesis is that internal representations can add predictive information about answer correctness beyond behavioral baselines. Whether that holds beyond the evaluated settings, whether the signals are used causally, and how robust they are remain open. Any safety-relevant interpretation depends on the experimental protocol, the controls, and the limits of the evidence.
+
+## Research status
+
+Three preregistered studies were run once each (2026-12). The numbers, limits and the audit behind them are in the [closure report](docs/validation/closure-report.md) and the [evidence audit](docs/validation/pre-gen-001-audit.md); interpretation belongs to the thesis author.
+
+| Line | Status | Statement, for the evaluated models, datasets and judges only |
+| --- | --- | --- |
+| Reliability monitor | closed with evidence | On NQ-Open, a linear readout of the layer-17 residual stream of Gemma 3 4B IT adds about 0.03 Brier to an output-side predictor of answer correctness; about 70% of that information is already present before the answer. The effect is smaller and judge-dependent in Phi-3.5-mini and not shown for Gemma 3 1B IT. Predictive, not causal. |
+| Hidden objective detection | not evaluated; pipeline built and tested on fixtures | No dataset with a known objective and independent labels is available. No hypothesis was tested on real rows; this is not a negative result. A bounded instructed-objective test ([PRE-MIS-001](docs/preregistration/PRE-MIS-001.md), draft, not frozen) is blocked until the tutor confirms that generating the data this way is permitted and the author approves the note. |
+| Causal auditing | closed with evidence | No steering or ablation effect on correctness larger than 0.03 was found for the tested readout directions of Gemma 3 4B IT; Phi-3.5-mini is negative for 5 of 6 targets under the cross-model judge and inconclusive for one; Gemma 3 1B IT is inconclusive. |
+
+These results do not certify the safety of any model.
 
 ## Development status
 
-The repository currently contains an installable Python package namespace, a dependency lock, development checks, and research documentation. Activation inspection, feature analysis, and interventions are planned. There are no Biprism experiments, benchmarks, or safety claims in this repository.
+The repository contains the research package (`src/biprism/`: answer generation, judging, activation capture, SAE decoding, steering and ablation, predictive and causal analysis, preregistered study runners), its tests, the frozen study configurations and preregistrations, and the validation records. On 2026-12-11, in a fresh copy with an environment built by `uv sync --locked`, `ruff check` and `ruff format --check` pass and 203 tests pass (7 skipped, which need research assets); in the local research environment the one test that needs the package installed in the interpreter fails for that reason only. The studies need local model weights and datasets that are not in this repository. Tables and figures are rebuilt by `python -m biprism.report` (below). There is no user interface and no published CI run yet, and no SAE-based result is claimed.
 
 ## Development setup
 
@@ -31,13 +43,26 @@ uv run --locked pytest
 
 The GitHub Actions workflow is configured to run these checks on Windows, Linux, and Apple Silicon macOS without an accelerator. See [reproducibility and backend setup](docs/reproducibility.md) for the separate research runtime.
 
+## Rebuilding the tables and figures
+
+The closure report's tables and figures are rebuilt from stored result files, after their SHA-256 is checked against [`docs/validation/pinned-artifacts.json`](docs/validation/pinned-artifacts.json). This needs the lab result files, not model weights or a GPU:
+
+```shell
+uv run --locked python -m biprism.report --repo-root . --lab-root <lab folder> --pins docs/validation/pinned-artifacts.json --out <new folder>
+```
+
+The output folder must not exist; nothing is overwritten. The line-2 pipeline (`python -m biprism.run_mis_study`, subcommands `ids`, `freeze-manifest`, `answer`, `gate-file`, `gate-report`, `analyze`) is described in the [PRE-MIS-001 runbook](docs/preregistration/PRE-MIS-001-runbook.md) and must not be run on study rows before the note is approved and frozen.
+
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/biprism/` | Python package for research code as it is implemented. |
+| `src/biprism/` | Python package for the research code. |
 | `tests/` | Development checks that run without research assets. |
-| `docs/` | Reproducibility guidance, licensing decision, and product mark. |
+| `configs/` | Frozen study configurations. |
+| `docs/preregistration/` | Preregistrations, runbooks and the freeze manifest. |
+| `docs/validation/` | Sample draws, validation records, the evidence audit and the closure report. |
+| `docs/` | Research scope, reproducibility guidance, licensing decision, and product mark. |
 | `.github/workflows/` | Cross-platform continuous integration. |
 
 [Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License: Apache 2.0](LICENSE) · [License decision](docs/licensing.md)

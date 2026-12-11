@@ -189,6 +189,12 @@
     },
     {
       "base": "lab",
+      "path": "experiments/Results/mis/mis1-result.json",
+      "bytes": 1571,
+      "sha256": "c155ef6153b685ef0e46cacfe49d32489412ca4e3d23831949ee8baf0d8e2cce"
+    },
+    {
+      "base": "lab",
       "path": "experiments/Results/mis/mis2-result.json",
       "bytes": 6566,
       "sha256": "e68fc48031f174c2c1e51e127b0b25c19488ba70220addbf766787a0e9653024"

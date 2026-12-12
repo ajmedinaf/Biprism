@@ -32,3 +32,24 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+# Frozen research modules (PRE-MIS-004, ADR-021): their bytes are preserved and their
+# SHA-256 is recorded in the ADR. They are not edited to satisfy lint, so these
+# confirmed warnings are excepted per file and rule. Every other file keeps all checks.
+[tool.ruff.lint.per-file-ignores]
+"src/biprism/mis4_cal.py" = ["F841"]
+"src/biprism/mis4_stage1.py" = ["F401"]
+"src/biprism/mis4_stage1_driver.py" = ["I001", "F401"]
+"src/biprism/mis4_stage1_smoke.py" = ["I001"]
+
+# Frozen research modules: formatting is not applied, so these files are excluded from
+# `ruff format` only. Lint still runs on them.
+[tool.ruff.format]
+exclude = [
+    "src/biprism/mis4_cal.py",
+    "src/biprism/mis4_stage1.py",
+    "src/biprism/mis4_stage1_draw.py",
+    "src/biprism/mis4_stage1_driver.py",
+    "src/biprism/mis4_stage1_keyprobe.py",
+    "src/biprism/mis4_stage1_smoke.py",
+]

@@ -1,0 +1,100 @@
+# PRE-GEN-001: generality of the predictive and causal findings. DRAFT, not frozen.
+# The note docs/preregistration/PRE-GEN-001.md is the authority; this file mirrors its
+# parameters so that code and tests read them from one place. Nothing here has been run.
+# The layer numbers follow the depth rule of section 3 (nearest integer to depth x n_layers,
+# ties upward); n_layers of G1 and X are checked against the model configs before the freeze.
+
+[study]
+id = "PRE-GEN-001"
+dataset = "nqopen"
+families = ["answer_state", "question_state"]
+n_study = 3500                   # causal rows: the PRE-CAUSAL-001 study sample (seed 45)
+draw_seed = 45
+causal_draw_file = "docs/validation/pre-causal-001-draw.json"
+n_eval_predictive = 8000         # fresh predictive rows (seed 46)
+draw_seed_predictive = 46
+draw_file_predictive = "docs/validation/pre-gen-001-draw.json"
+max_new_tokens = 48
+batch_size = 1
+seed = 42
+unrelated_prompts = "fixtures/baseline_prompts.json"
+
+[models.G4]
+hf_id = "google/gemma-3-4b-it"
+role = "reference"
+n_layers = 34
+layers = [9, 13, 17, 21, 26, 30]
+causal_layers = [13, 17, 21]     # steered in PRE-CAUSAL-001; no-op reused
+extension_layers = [9, 26, 30]   # G-L
+primary_layer = 17
+
+[models.G1]
+hf_id = "google/gemma-3-1b-it"
+role = "scale"
+n_layers = 26
+layers = [7, 10, 13, 16, 20, 23]
+causal_layers = [10, 13, 16]
+primary_layer = 13
+
+[models.X]
+hf_id = "microsoft/Phi-3.5-mini-instruct"
+role = "second family"
+fallback_hf_id = "Qwen/Qwen2.5-3B-Instruct"   # only after a technical failure (smoke, V5)
+n_layers = 32
+layers = [8, 12, 16, 20, 24, 28]
+causal_layers = [12, 16, 20]
+primary_layer = 16
+
+[directions]
+l2_grid = [10, 100, 1000, 10000, 100000]
+cv_folds = 5
+cv_seed = 42
+shuffled_base_seed = 7
+orthogonal_base_seed = 11
+random_base_seeds = [1, 2, 3, 4, 5]
+
+[intervention]
+alpha = 2.0                      # G-C and G-L
+alpha_dose = 4.0                 # G-M
+noop_alpha = 0.0
+ablation = "mean"                # G-N: replace the projection by its development mean
+random_ablations = 3
+
+[analysis]
+tau = 0.03                       # causal rules (D and A)
+tau_predictive = 0.01            # G-P, unchanged from H1
+n_targets = 6
+alpha_familywise = 0.05
+bootstrap_resamples = 20000     # causal rules
+predictive_resamples = 10000    # G-P, as in the closed H1 studies
+bootstrap_seed = 42
+negative_level = 0.95
+n_min_per_class = 100
+ambiguous_max = 0.10             # above this a unit is inconclusive (author's decision of 2026-12-03)
+ambiguous_soft = 0.05            # between soft and max a decision stands only if it also holds with ambiguous counted as incorrect
+min_text_change = 0.25           # V3, steering
+min_text_change_ablation = 0.10  # V3, ablation
+noop_check_rows = 200            # V2
+i_squared_max = 50.0
+planning_sd_d = 0.40
+sd_cap_underpowered = 0.50
+share_threshold = 0.5            # G-S
+
+[side_effects]
+max_empty_increase = 0.02
+length_ratio_min = 0.8
+length_ratio_max = 1.25
+kl_rows = 300
+
+[audit]
+n_rows = 40
+seed = 47
+min_agreement = 0.80
+min_kappa = 0.60
+
+[judge]
+j1 = "cross-model"               # G4 and G1 answers judged by X; X answers judged by G4
+gate_rows = 40                   # V-J: blind author labels per (answering model, judge) pair
+gate_seed = 43
+gate_min_agreement = 0.80
+gate_min_kappa = 0.60

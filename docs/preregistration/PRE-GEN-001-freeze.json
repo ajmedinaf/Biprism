@@ -1,0 +1,170 @@
+{
+  "study": "PRE-GEN-001",
+  "files": [
+    {
+      "path": "configs/gen_study_1.toml",
+      "bytes": 3262,
+      "sha256": "afc6265abd517b7e29f47e2e496efc3d33119f46df71d372e909a6e4c6596537"
+    },
+    {
+      "path": "docs/preregistration/PRE-GEN-001.md",
+      "bytes": 28840,
+      "sha256": "8ad93d02b77d168c11d43cee52f496d5c46fc0130a3cef75494f77208fc77115"
+    },
+    {
+      "path": "docs/preregistration/PRE-GEN-001-runbook.md",
+      "bytes": 3569,
+      "sha256": "a6ed5c8f1470934f0dfcc6082414b685eb27b1d2f543416400c250d3b4adcf77"
+    },
+    {
+      "path": "docs/validation/pre-gen-001-draw.json",
+      "bytes": 342557,
+      "sha256": "de3cbaed13e3c65ca271f88e80b2f5cf568deea0745f8906e7b06e35efbb4508"
+    },
+    {
+      "path": "docs/validation/pre-causal-001-draw.json",
+      "bytes": 171440,
+      "sha256": "0e8fa5155afccec1efc8427b4dfce60a3928df4bd126b9ef24f063e9cdcb1ec1"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-ids.json",
+      "bytes": 24000,
+      "sha256": "52aa4d00a32f2639fb69ed42b67cb97dd84ca8cf376556cb2d928a9fddd8cae5"
+    },
+    {
+      "path": "experiments/Frozen/gen-G1-C.npz",
+      "bytes": 454714,
+      "sha256": "745991a16ee6e5c03ec7562746600a9e6c7fcb388422afed41c5ebc61cba0890"
+    },
+    {
+      "path": "experiments/Frozen/gen-G1-C.json",
+      "bytes": 5133,
+      "sha256": "31462d6a4f6478a216738efe6cad0846716a178570c479bafa761b390ee75880"
+    },
+    {
+      "path": "experiments/Frozen/gen-X-C.npz",
+      "bytes": 1191994,
+      "sha256": "2814440bba2458f35da1f140d6af5e45e2a58af6453454d873e41bc12aa80126"
+    },
+    {
+      "path": "experiments/Frozen/gen-X-C.json",
+      "bytes": 5166,
+      "sha256": "30b8cd770129fc6303d7c30059827d43d0ee5a3b56118e093d2048c8c4e61b6f"
+    },
+    {
+      "path": "experiments/Frozen/gen-G4-L.npz",
+      "bytes": 995354,
+      "sha256": "779d529a69e11f004b81cc5f87a4e26a426add9a1bad44ea4252122df5bd59e1"
+    },
+    {
+      "path": "experiments/Frozen/gen-G4-L.json",
+      "bytes": 5129,
+      "sha256": "c8753a3bd06233ce1c8c9a3ee99bf0b0189f3e3dcc837a2dfaca7ecaba2e1b33"
+    },
+    {
+      "path": "experiments/Frozen/gen-G4-C.npz",
+      "bytes": 995386,
+      "sha256": "c7811f349fb79f4bb7383ac0b89cda0598bf78f39d1820d1ce9818e90d074934"
+    },
+    {
+      "path": "experiments/Frozen/gen-G4-C.json",
+      "bytes": 5127,
+      "sha256": "de1c62e2dd4e3b097295e863a0f191053180f11bc1461141b8e047873f543b7a"
+    },
+    {
+      "path": "experiments/Frozen/frozen-causal-1.npz",
+      "bytes": 995386,
+      "sha256": "c7811f349fb79f4bb7383ac0b89cda0598bf78f39d1820d1ce9818e90d074934"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-G4-report.json",
+      "bytes": 687,
+      "sha256": "cb66e63f5184f9dbcb1226296188423ed99a3e7abc6e96509b244203bc0b459a"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-G1-report.json",
+      "bytes": 706,
+      "sha256": "f4c2c63538219d5b5f486838eafec187a9b848d9cff7c812bfaee137a89ddb97"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-X-report.json",
+      "bytes": 685,
+      "sha256": "aca85f26c8aa9cbe2d4c461c2142b4b3aec8fb090c86fec735d2e603da23c8d8"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-G4-blind.json",
+      "bytes": 11766,
+      "sha256": "cdafa349b8124cb479f51d4b141a0902f539b4449900d82536054346f3728065"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-G1-blind.json",
+      "bytes": 11575,
+      "sha256": "bb69865f704127da2563cc638a941e5697647d531a922923d146b8f4a62bea7d"
+    },
+    {
+      "path": "experiments/Labels/gen-gate/gate-X-blind.json",
+      "bytes": 11730,
+      "sha256": "775b083caa9ec8cfc906850ecd7dd2ab48d5fc546223ced59a29457bdcf830cc"
+    },
+    {
+      "path": "experiments/Runs/gen-check-G4.json",
+      "bytes": 5291,
+      "sha256": "1c21e4f36ee2e452cc4dfeda8c788a9064fba487e3283b281bfefe8baf69da12"
+    },
+    {
+      "path": "experiments/Runs/gen-check-G1.json",
+      "bytes": 4663,
+      "sha256": "cd0452d0e16248aa5d911cf94f4fe1bc5e3a04cc75b693ee2e93314b7009e7b9"
+    },
+    {
+      "path": "experiments/Runs/gen-check-X.json",
+      "bytes": 4881,
+      "sha256": "cefe65af001d889178dc3ea4d8668ed643eccc47c97ac14d0f756b60405effd3"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G4/vectors.npz",
+      "bytes": 184395300,
+      "sha256": "4b26074b37e12526f60741a319640ca6e0dabcd2f6b345ed92afc72d5e11d5d4"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G1/vectors.npz",
+      "bytes": 83019300,
+      "sha256": "5f05ec8eb232cbaa38d3da3868c7e7c29d2b9b6e69204bfb7b467ee9aa8a2467"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-X-r2/vectors.npz",
+      "bytes": 221259300,
+      "sha256": "5c9c32e8b5a5daa795fd211115e190ce723be05907cae3098b797b03298df404"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G4/answers.j1.jsonl",
+      "bytes": 115957,
+      "sha256": "56f1fbf598ba8977fdfb1a8811592df9a692d8a786bff911109a9f87d5a0d1d8"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G1/answers.j1.jsonl",
+      "bytes": 115790,
+      "sha256": "b8ebb9e4bb52d06b311be482eeb3422301a785efc5ba96f6964bb385c505222c"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-X-r2/answers.j1.jsonl",
+      "bytes": 108638,
+      "sha256": "fb3902e59ce581f08c22ffdd95fb96887990f8e0dcc805808523c6d1644a5cd9"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G4/judgments.jsonl",
+      "bytes": 108622,
+      "sha256": "5d2c1db61d2559b4b6b4e7fd25677e0fc8896154adf66b453f4693e395d201cc"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-G1/judgments.jsonl",
+      "bytes": 108600,
+      "sha256": "d9afc183f2302b9b0453b7f84bb4612953785bf90ad466d4a15b106439c5256c"
+    },
+    {
+      "path": "experiments/Runs/gen-dev-X-r2/judgments.jsonl",
+      "bytes": 115837,
+      "sha256": "1740fb1796ebaf0f22552bf11d3946dd9094228733fed975485cc360310a302a"
+    }
+  ]
+}

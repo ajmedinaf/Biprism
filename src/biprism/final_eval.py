@@ -72,6 +72,7 @@ def evaluate_heldout(
     n_min: int = 100,
     a_max: float = 0.05,
     test_sens: dict | None = None,
+    return_predictions: bool = False,
 ) -> dict:
     """``dev``/``test`` hold y, groups, output, meta, internal, docs and optionally
     question_state. ``frozen`` holds l2_internal, l2_text, l2_out, l2_question_state.
@@ -216,7 +217,7 @@ def evaluate_heldout(
             "note": "ambiguous verdicts counted as incorrect; does not change the decision",
         }
     decision, reason = decide(primary, controls, sug, failures)
-    return {
+    result = {
         "n_test": int(len(yt)),
         "n_test_positive": n_pos,
         "n_test_groups": int(len(np.unique(gt))),
@@ -237,3 +238,6 @@ def evaluate_heldout(
             "(shuffled labels, random features, metadata only) has a lower bound above zero"
         ),
     }
+    if return_predictions:
+        result["predictions"] = preds  # per-row arrays; never written to a result file
+    return result

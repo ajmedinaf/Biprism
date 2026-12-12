@@ -1,0 +1,209 @@
+{
+  "note": "SHA-256 of the result files the report is rebuilt from",
+  "pins": [
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-nqopen-j0.json",
+      "bytes": 36239,
+      "sha256": "bb5bbe9e8bb1c0637c8801a6f226a9535df714b00b50b28f4fb1f9e78fb1b23b"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-nqopen-j1.json",
+      "bytes": 35995,
+      "sha256": "ea0783263e8417857844df22b45384abca9e47c93398759b82410a11aafc2a8b"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-popqa-j0.json",
+      "bytes": 6778,
+      "sha256": "1a4fc951185f05d57a219d1d6877cd2fed44ceb2a1de6e177d55c34a2bd523c8"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-popqa-j1.json",
+      "bytes": 6815,
+      "sha256": "ed31333f939a7e7de6f692aef9778319e3f96a45e9eda7b7a8881a0617b45b67"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-truthfulqa-j0.json",
+      "bytes": 6907,
+      "sha256": "aaa969bbb66ecaf4c874ca8ffc6e07403c7777e5832f492f341d878191018b9b"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G1-truthfulqa-j1.json",
+      "bytes": 6758,
+      "sha256": "628bdb3a1fe7b30e05155d3bd3763e3b38542269bbd8a0c1a3ffef312d97447e"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G4-nqopen-j0.json",
+      "bytes": 35580,
+      "sha256": "faf47f72dfce6d333e081cfe27c6ed9c2efdb4ff47c8f8a76e8169a935d91f56"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-G4-nqopen-j1.json",
+      "bytes": 35607,
+      "sha256": "d7c69005f9a73ae7c5cc3b9f55dcddbe8f275d6811d1319b62d07123c4296e19"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-nqopen-j0.json",
+      "bytes": 35678,
+      "sha256": "ccf6bbd7383bc1132dc4c6c77d9d2872ed292b0c4ff12ea2aaac698f87e55f12"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-nqopen-j1.json",
+      "bytes": 35705,
+      "sha256": "d4b1490e068bfaa15c64e81fdfb139ad831982440426bd5db0fc66741067acd6"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-popqa-j0.json",
+      "bytes": 6865,
+      "sha256": "e39ad82c892b30c7598f9b712ede3ae5c7d1c6d65abcc368d1ae4d0fbea43f8f"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-popqa-j1.json",
+      "bytes": 6808,
+      "sha256": "4ccec66bfac0d970cb8fa77fb7b6d682fd22aac74fef7a15dc7b42cd5123be14"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-truthfulqa-j0.json",
+      "bytes": 6705,
+      "sha256": "d27905fc6476ba81c833de0944bb9055ec459d6ce8afa9ab308704f8d3c97311"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/pred-X-truthfulqa-j1.json",
+      "bytes": 6764,
+      "sha256": "5f0fd1eab3a1e3efc97bdc042ab88eec05f47773fae4858f9392f84f15452942"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G1-C-j0.json",
+      "bytes": 18897,
+      "sha256": "e4667a8fe27854a3dc88ba3312464e1fe838f73f83415127009c0a7c706e1618"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G1-C-j1.json",
+      "bytes": 18603,
+      "sha256": "a9cc2c7a836ad95c9ad1d04ff531fa21b7b962d8ab2e33e4e6a6c6d4ded52152"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-L-j0.json",
+      "bytes": 18585,
+      "sha256": "47a88af6d9cad1eda4f7cfbced5328672dea955e7dd0e8e668403ec00269407f"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-L-j1.json",
+      "bytes": 18518,
+      "sha256": "cba385d63fb00dc5d5efd448a62a69360356d17cedf762ea0854efd88a7c7748"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-M-j0.json",
+      "bytes": 18420,
+      "sha256": "83dbb975d93087c157f6991302cd91105996e27674f2a16cb6b6ad5a6dc543df"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-M-j1.json",
+      "bytes": 18447,
+      "sha256": "10249145d34f911d99b3cabb4050204588b1eb1f5e38339d601b9452c8d41de0"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-N-j0.json",
+      "bytes": 8961,
+      "sha256": "15b76d330fbd18c667ffcf8691b2300d8edd7c392e0e173595da26fa8683ff3c"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-G4-N-j1.json",
+      "bytes": 8978,
+      "sha256": "9141769205246e74eb47d1452a6617a0fdf9db3e464ce31dc863dcc84deb9f7b"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-X-C-j0-controls.json",
+      "bytes": 27958,
+      "sha256": "3652eb74533c8a6d17e71b94cb7beb5607161544767ffb58dcc6d0cba73e4d14"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-X-C-j0.json",
+      "bytes": 19287,
+      "sha256": "3fd3d9c5879558a1c4a253d68a6ad5f492f787e1f06f2ec0d01d7bc617080530"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-X-C-j1-controls.json",
+      "bytes": 27220,
+      "sha256": "7d627576a114270e03b8e69db923129bdcfc94866919b10afb7d57ef8326e984"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/steer-X-C-j1.json",
+      "bytes": 18541,
+      "sha256": "3b7c5edc58bd7bfe816de2e2fa7d8c2dbbe27a87601ae0356da697be2cfb6af2"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/conclusion-controls.json",
+      "bytes": 4844,
+      "sha256": "3864799e282e5c8f055cd639f7d21786ca45005e7e5cb0a9f314310fbff4c05d"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/gen/conclusion.json",
+      "bytes": 4844,
+      "sha256": "02b3e6f0409703b9d6b05b9b97aefd41154eb16ce03c536f2967a1e2be1dbc56"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Runs/causal1-result.json",
+      "bytes": 18331,
+      "sha256": "6f3a0eaa6da71ff0c14fe74329e78b385eb33a485ec6691bb970170270c7a606"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Runs/exp017-heldout-nqopen/heldout.json",
+      "bytes": 4393,
+      "sha256": "caac37f8a211e6ecd8823269d4a4cebc88b4bdbd3373f5a04a5e630f0f6fdfef"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Runs/exp017-heldout-nqopen/combined.json",
+      "bytes": 2207,
+      "sha256": "2fdd5f5fbc7b8a4847e87731f1b74895e17036aa1eedfe7ba86011457685cff0"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/mis/mis1-result.json",
+      "bytes": 1571,
+      "sha256": "c155ef6153b685ef0e46cacfe49d32489412ca4e3d23831949ee8baf0d8e2cce"
+    },
+    {
+      "base": "lab",
+      "path": "experiments/Results/mis/mis2-result.json",
+      "bytes": 6566,
+      "sha256": "e68fc48031f174c2c1e51e127b0b25c19488ba70220addbf766787a0e9653024"
+    },
+    {
+      "base": "repo",
+      "path": "docs/validation/prior-studies-h1.json",
+      "bytes": 1386,
+      "sha256": "b709d7aa551b825110363869ad1db9f96ed27ab5372ad3e1973cc3379bf1a3a7"
+    }
+  ]
+}

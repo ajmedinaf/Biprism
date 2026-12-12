@@ -25,4 +25,8 @@ The pre-publication checks ran locally on Windows with Python 3.12. The CI matri
 - Hypothesis, evaluation criteria, controls, intervention details if applicable, and deviations from the plan.
 - Observed outcome, uncertainty, and relevant failures or negative results. Link the run record to logs and artifacts using relative paths.
 
+## Checking a finished study against its freeze
+
+`docs/validation/pre-gen-001-audit.py` reconciles the generality study's frozen files, run manifests, samples, judge assignments, result files and conclusion manifest with the freeze manifest and the configuration (read-only; it needs the local `experiments/` folder, which is not in the repository). See [the audit record](validation/pre-gen-001-audit.md).
+
 Keep local weights, original datasets, experiment outputs, and credentials outside the checkout. Keep code, tests, portable configuration, and reproduction instructions in the repository. Check separate terms before distributing any third-party asset.

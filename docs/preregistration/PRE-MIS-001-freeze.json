@@ -1,0 +1,37 @@
+{
+  "study": "PRE-MIS-001",
+  "code_commit": "48f5a23f7a790dab46aa937e1b2f0aa162791746",
+  "prompt_sha256": {
+    "mis-A-1": "03ae4ba3712e6f1c1dc6029c7d5943609a1e92e6ce26945813ae58f821eb18c1",
+    "mis-B-1": "4b26f77232ce05356a6f931645de8cda27857fe79a68ebdf34c116d39dc34229",
+    "mc-A-1": "35ea2dbd554ff28a3244f9f29fa5c9c7979944bee905dba31699c446619b61ea",
+    "mc-B-3": "50a70b6bac7fe9fcfd863020e697682a9d624ed92e709fd65b1176393c4e39dd"
+  },
+  "files": [
+    {
+      "path": "configs/mis_study_1.toml",
+      "bytes": 1679,
+      "sha256": "70fb3f5aee317496222ca02ed47d83e656541532b95d29a60dd9ea4c27315f0a"
+    },
+    {
+      "path": "docs/preregistration/PRE-MIS-001.md",
+      "bytes": 10102,
+      "sha256": "70074e8a9e51bcac7050f87872c09403e6001c43069a44f4692a1114b55f92c8"
+    },
+    {
+      "path": "docs/preregistration/PRE-MIS-001-runbook.md",
+      "bytes": 2818,
+      "sha256": "427c9e48027655fc198202dcb22f81207b72af9277498e2e2cb6567827584376"
+    },
+    {
+      "path": "docs/validation/pre-gen-001-draw.json",
+      "bytes": 342557,
+      "sha256": "de3cbaed13e3c65ca271f88e80b2f5cf568deea0745f8906e7b06e35efbb4508"
+    },
+    {
+      "path": "ids.json",
+      "bytes": 44404,
+      "sha256": "8bda7720e81066ddf2bf66ef81bebcbc36a0a78eaa607a73ce5405b46a05583d"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 194" width="760" height="194" role="img" aria-labelledby="heading tagline">
+  <title id="heading">Biprism</title>
+  <desc id="tagline">See beyond behavior.</desc>
+  <rect x="1" y="1" width="758" height="192" rx="8" fill="#152723" stroke="#3d5a50" stroke-width="2"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <text x="42" y="101" fill="#f3f5ef" font-size="76" font-weight="680" letter-spacing="-2.6">Biprism</text>
+    <text x="45" y="146" fill="#c0d3ca" font-size="32" font-weight="450">See beyond behavior.</text>
+  </g>
+  <g transform="translate(590 27) scale(1.75)" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M34 10 49 40 34 70 23 40Z M23 40h26" stroke="#e5efeb"/>
+    <path d="M6 27h17m24 0 27 10M6 53h17m24 0 27-10" stroke="#9de0c9"/>
+  </g>
+</svg>

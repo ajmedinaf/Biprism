@@ -1,10 +1,6 @@
-<img src="docs/media/biprism-mark.svg" alt="Biprism optical mark" width="80" align="right">
+<h1><img src="docs/media/biprism-header.svg" alt="Biprism: See beyond behavior." width="760"></h1>
 
-# Biprism
-
-**See beyond behavior.**
-
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](pyproject.toml)
+[Apache 2.0](LICENSE) · [Python 3.12+](pyproject.toml) · [Results](#conclusions)
 
 Biprism is an independent, open-source research project on a practical question for AI safety: does the inside of a language model tell us something about the reliability of its answers that its outputs do not, and does the model actually use that signal? Everything here was preregistered, frozen with hashes before the evaluation data was seen, and evaluated once. The code, the preregistrations and the decision records are in this repository.
 

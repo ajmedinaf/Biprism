@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 302" role="img" aria-labelledby="title description">
+  <title id="title">What did the internal readout add?</title>
+  <desc id="description">NQ-Open replication on Gemma 3 4B IT, layer 17, primary judge J1. Brier scores, lower is better: output only 0.1925; output plus question state 0.1690; output plus internal readout 0.1600. Predictive, not causal.</desc>
+  <style>
+    svg { --paper:#f8faf8; --rule:#baccc5; --text:#172b27; --quiet:#425b53; --accent:#176b51; --grid:#d3dfda; --baseline:#506b61; }
+    @media (prefers-color-scheme: dark) {
+      svg { --paper:#172a2a; --rule:#456160; --text:#edf6f1; --quiet:#b8cfc6; --accent:#9de0c9; --grid:#385551; --baseline:#a1bdb3; }
+    }
+    text { font-family: system-ui, sans-serif; fill:var(--text); font-variant-numeric:tabular-nums; }
+    .quiet { fill:var(--quiet); } .accent { fill:var(--accent); } .rule { stroke:var(--rule); } .grid { stroke:var(--grid); }
+  </style>
+  <rect x=".5" y=".5" width="559" height="301" rx="10" style="fill:var(--paper)" class="rule"/>
+  <text x="24" y="38" font-size="25" font-weight="680" letter-spacing="-.5">What did the internal readout add?</text>
+  <text x="24" y="63" font-size="16" class="quiet">NQ-Open replication · Gemma 3 4B IT · Layer 17</text>
+  <path d="M254 81v143M306 81v143M358 81v143M410 81v143M462 81v143M514 81v143M254 109h260M254 153h260M254 197h260" fill="none" class="grid"/>
+  <path d="M254 224h260" fill="none" class="rule"/>
+  <text x="24" y="115" font-size="18" font-weight="560">Output only</text>
+  <text x="24" y="159" font-size="18" font-weight="560">Output + question state</text>
+  <text x="24" y="203" font-size="17" font-weight="640">Output + internal readout</text>
+  <circle cx="475" cy="109" r="5" style="fill:var(--baseline)"/>
+  <circle cx="352.8" cy="153" r="5" style="fill:var(--baseline)"/>
+  <circle cx="306" cy="197" r="6" class="accent"/>
+  <g font-size="17" font-weight="620" style="paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round">
+    <text x="462" y="104" text-anchor="end">0.1925</text>
+    <text x="366" y="148">0.1690</text>
+    <text x="320" y="192" class="accent">0.1600</text>
+  </g>
+  <g font-size="15" text-anchor="middle">
+    <text x="254" y="245" class="quiet">0.15</text><text x="306" y="245" class="quiet">0.16</text><text x="358" y="245" class="quiet">0.17</text>
+    <text x="410" y="245" class="quiet">0.18</text><text x="462" y="245" class="quiet">0.19</text><text x="514" y="245" class="quiet">0.20</text>
+  </g>
+  <text x="24" y="278" font-size="16" font-weight="660" class="accent">0.0090 below the question-state baseline</text>
+  <text x="536" y="278" font-size="15" text-anchor="end" class="quiet">Brier · lower is better</text>
+</svg>

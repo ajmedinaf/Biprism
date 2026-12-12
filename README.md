@@ -1,4 +1,4 @@
-<img src="docs/media/biprism-mark.svg" alt="Biprism optical mark" width="96" align="right">
+<img src="docs/media/biprism-mark.svg" alt="Biprism optical mark" width="80" align="right">
 
 # Biprism
 
@@ -7,6 +7,10 @@
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![Python 3.12+](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](pyproject.toml)
 
 Biprism is an independent, open-source research project on a practical question for AI safety: does the inside of a language model tell us something about the reliability of its answers that its outputs do not, and does the model actually use that signal? Everything here was preregistered, frozen with hashes before the evaluation data was seen, and evaluated once. The code, the preregistrations and the decision records are in this repository.
+
+![Brier scores on the NQ-Open replication, Gemma 3 4B IT, layer 17: 0.1925 for output only, 0.1690 when adding question state, and 0.1600 with the internal readout. Lower is better.](docs/media/biprism-brier-replication.svg)
+
+In this replication, most of the predictive gain was already available from the question state. Adding the internal readout to the output reached **0.1600**, a **0.0090** improvement over output plus question state (95% interval: 0.0066 to 0.0113). This is one model, one dataset, and one layer under the primary judge; it is a predictive result, not a causal finding. [Source: closure report](docs/validation/closure-report.md#line-1-reliability-monitor-h1).
 
 The verdicts for the three research lines are in [Conclusions](#conclusions). The methods, rules and limits behind them are in [Study development](#study-development) and [Reproducibility](#reproducibility).
 

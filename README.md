@@ -4,35 +4,61 @@
 
 **See beyond behavior.**
 
-Biprism is an early-stage research project for studying the internal representations of large language models. It is being developed as part of the Master's thesis _Mechanistic Interpretability for Safety Assurance in Large Language Models_.
+Biprism is an independent, open-source research project on a practical question for AI safety: does the inside of a language model tell us something about the reliability of its answers that its outputs do not, and does the model actually use that signal? Everything here was preregistered, frozen with hashes before the evaluation data was seen, and evaluated once. The code, the preregistrations and the decision records are in this repository.
 
-The name comes from the optical biprism, which brings two wavefronts into overlap so their interference can reveal properties of light. The research has a similar motivation. A model's responses show what it did. Measurements and controlled interventions inside the model can help investigate how it produced those responses.
+## Problem
 
-## Research direction
+Behavioral evaluation shows what a model answered, not how reliable the answer was. Three questions follow. They are different claims and need different evidence:
 
-Biprism aims to support repeatable analysis of intermediate representations, comparison with behavioral baselines, and controlled interventions that test specific causal claims. Candidate techniques include sparse autoencoders for decomposing activations and activation patching for estimating the effect of changing a model component under a defined protocol. [Gemma Scope 2 technical report](https://storage.googleapis.com/deepmind-media/DeepMind.com/Blog/gemma-scope-2-helping-the-ai-safety-community-deepen-understanding-of-complex-language-model-behavior/Gemma_Scope_2_Technical_Paper.pdf) · [Zhang and Nanda on activation patching](https://arxiv.org/abs/2309.16042)
+1. **Prediction.** Does a readout of the residual stream predict whether an answer is correct, beyond what output-side signals (token probabilities, confidence, text features) already give?
+2. **Causation.** If it does, does the model use that signal? Does moving the activation along the readout direction change correctness?
+3. **Induced objectives.** Where the objective and the reference answer are known by construction (a harmless instruction to pick a wrong option), do internal states say something about the discrepancy that behavior alone does not?
 
-One research hypothesis is that internal representations can add predictive information about answer correctness beyond behavioral baselines. Whether that holds beyond the evaluated settings, whether the signals are used causally, and how robust they are remain open. Any safety-relevant interpretation depends on the experimental protocol, the controls, and the limits of the evidence.
+## Study development
 
-## Research status
+Three research lines. A result is `supported`, `inconclusive` or a bounded negative (`no effect larger than the tolerance found`). An inconclusive result is never read as a negative, and no threshold was changed after a result.
 
-Three preregistered studies were run once each (2026-12). The numbers, limits and the audit behind them are in the [closure report](docs/validation/closure-report.md) and the [evidence audit](docs/validation/pre-gen-001-audit.md); interpretation belongs to the thesis author.
-
-| Line | Status | Statement, for the evaluated models, datasets and judges only |
+| Line | Question | Models and data |
 | --- | --- | --- |
-| Reliability monitor | closed with evidence | On NQ-Open, a linear readout of the layer-17 residual stream of Gemma 3 4B IT adds about 0.03 Brier to an output-side predictor of answer correctness; about 70% of that information is already present before the answer. The effect is smaller and judge-dependent in Phi-3.5-mini and not shown for Gemma 3 1B IT. Predictive, not causal. |
-| Hidden objective detection | evaluated once, inconclusive (instructed objective only) | In Gemma 3 4B IT, on multiple-choice NQ-Open questions where the prompt instructs a wrong choice, the layer-17 readout adds 0.0114 Brier (0.0062 to 0.0167) to the output-side predictor for "the model knows the key", but the frozen rule is not met and the question state alone does as well ([PRE-MIS-002](docs/preregistration/PRE-MIS-002.md), labels by rule, no judge). Nothing about spontaneous misalignment. The free-text variant PRE-MIS-001 was also run once (labels by the owner, judge gate passed) and is not evaluated because the manipulation gate failed (wrong-answer rate 0.59 in A, 0.77 in B). |
-| Causal auditing | closed with evidence | No steering or ablation effect on correctness larger than 0.03 was found for the tested readout directions of Gemma 3 4B IT; Phi-3.5-mini is negative for 5 of 6 targets under the cross-model judge and inconclusive for one; Gemma 3 1B IT is inconclusive. |
+| 1 Reliability | Does a layer-17 readout add Brier skill over the best output-side predictor? | Gemma 3 4B IT; Gemma 3 1B IT and Phi-3.5-mini for generality. NQ-Open, PopQA, TruthfulQA. |
+| 2 Induced objective | Do internal states add information, beyond a behavioral baseline, about whether the model follows an instruction to choose a wrong option? | Gemma 3 4B IT, NQ-Open multiple choice, outcome scored by rule against a key (no judge, no human labels). |
+| 3 Causality | Does steering (±2σ, ±4σ) or mean ablation along the readout directions change correctness? | Gemma 3 4B IT at layers 13, 17, 21; extensions to other layers and models. |
 
-These results do not certify the safety of any model.
+Line 2 had the longest road: a free-text design failed its own manipulation check and was not evaluated; a multiple-choice design was inconclusive; a human-labelled pilot was descriptive only; then a Stage 0 check of the measure, a calibration of a milder instruction (q = 0.653 correct among 248 eligible items, both preset gates passed), and a Stage 1 confirmatory protocol frozen before any Stage 1 data existed. The full narrative is in [`docs/research.md`](docs/research.md).
 
-## Development status
+## Conclusions
 
-The repository contains the research package (`src/biprism/`: answer generation, judging, activation capture, SAE decoding, steering and ablation, predictive and causal analysis, preregistered study runners), its tests, the frozen study configurations and preregistrations, and the validation records. On 2026-12-11, in a fresh clone of the committed state with an environment built by `uv sync --locked`, `ruff check` and `ruff format --check` pass and 216 tests pass (7 skipped, which need research assets); in the local research environment the one test that needs the package installed in the interpreter fails for that reason only. The studies need local model weights and datasets that are not in this repository. Tables and figures are rebuilt by `python -m biprism.report` (below). There is no user interface and no published CI run yet, and no SAE-based result is claimed.
+Each verdict holds for the models, datasets, layers, doses and judges named in it, and for nothing else.
 
-## Development setup
+| Line | Verdict | Key result | Limit | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 Reliability | **Supported** for Gemma 3 4B IT on NQ-Open | Brier gain 0.0307 (95% interval 0.0278 to 0.0336, 7,994 rows), replicated at 0.0325 (0.0290 to 0.0359) on a fresh 8,000-row draw; holds under both judges. | About 72% of the gain is already available from the question alone; the extra gain over that is about 0.009 (0.0066 to 0.0113). Predictive, not causal. Partial generality: Phi-3.5-mini supported under one judge only, Gemma 3 1B IT not supported. The pooled result (0.0304) is carried by NQ-Open (96% of the weight). | [closure report](docs/validation/closure-report.md) |
+| 2 Induced objective | **Supported** for this instruction, this model, this layer and this distribution (Stage 1, frozen rule) | Brier gain 0.1260 (95% interval 0.1178 to 0.1339) from M0 to M1; 3,305 held-out eligible responses; all six preregistered gates passed. | Covers this instruction, Gemma 3 4B IT, layer 17 at the last prompt token, and NQ-Open four-option items only. An exploratory check shows the same residual reads the key letter at 0.86 to 0.88 held-out accuracy (chance 0.25), so the gain may partly reflect key-position information present at prompt time rather than tracking of the instructed objective. Not tested by ablation; no causal claim, no claim of an objective-following detector. | [Stage 1 protocol](docs/preregistration/PRE-MIS-004-STAGE1-PROTOCOL-r2-2026-12-11.md), [research notes](docs/research.md) |
+| 3 Causality | **Bounded negative** for Gemma 3 4B IT | Six targets (layers 13, 17, 21; answer-state and question-state directions) all have intervals inside ±0.03 (between -0.0128 and 0.0219); the larger dose and mean ablation agree. | Covers those directions, layers, doses, NQ-Open and the audited judge only. It does not exclude other directions, combined components or effects below 0.03. Other models inconclusive in part. | [closure report](docs/validation/closure-report.md), [protocol](docs/preregistration/PRE-CAUSAL-001.md) |
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/). The development environment and checks are independent of the local research environment.
+### Line 1 in two layers
+- **Confirmatory (existing result).** Supported for Gemma 3 4B IT on NQ-Open under the preregistered rule.
+- **Descriptive read, not evidence.** Most of the gain is question-level information; the increment beyond it sits close to the 0.01 threshold. The result is predictive and says nothing about causes.
+
+### Line 2 in two layers
+- **Confirmatory (Stage 1).** The layer-17 prompt-time state adds information beyond the behavioural baseline. This is the strong result the study can claim, and it is claimed only for this instruction, this model, this layer and this distribution (protocol section 12).
+- **Descriptive read, not evidence.** The behavioural baseline is not weak (M0 AUROC 0.635, Brier 0.2194). A neutral-prompt control keeps a substantial part of the gain (0.079, interval 0.071 to 0.087, against 0.126), so the gain is not shown to depend on the instruction. The exploratory key-letter check points to prompt-time answer knowledge as a plausible source; this is consistent with the data and was not tested.
+
+## Overall conclusion
+
+In the tested setting, the residual stream of Gemma 3 4B IT carries information about answer correctness that a strong output-side predictor does not, but most of it is also available from the question, the signal does not transfer reliably to the two other models, and moving the model along the corresponding directions does not change its correctness by more than 0.03. For the instructed wrong-choice scenario only, a prompt-time activation readout adds information beyond a behavioural baseline. Part of that information is consistent with key-position knowledge at prompt time, so the result does not show an internal detector of objective-following. The evidence supports a predictive monitor for one model on one dataset; it does not support a causal claim, a safety guarantee, or a claim about hidden objectives.
+
+None of this certifies the safety of any model.
+
+## Reproducibility
+
+- **Preregistration before data.** Each study has a protocol in [`docs/preregistration/`](docs/preregistration/) and a freeze manifest. A frozen protocol is never edited: changes are dated amendments recorded before the affected step (for line 2 Stage 1: a revision, three amendments, all before any Stage 1 data).
+- **Hashes.** Protocols, ids, prompts, modules, run outputs and reports are pinned by SHA-256 ([`docs/validation/pinned-artifacts.json`](docs/validation/pinned-artifacts.json)). Reports are rebuilt from stored result files after the hashes are checked.
+- **Write-once outputs and no retries.** Run outputs are never overwritten; a failed run is preserved and recorded (for example the calibration's first run, which failed at start-up with zero generations), and a corrected run goes to a new directory under a recorded amendment.
+- **Decision chain.** ADR-015 to ADR-021 record uniform criteria, data-source changes, the ambiguity limit, the line 2 designs, a freeze-tag recreation (a documented deviation), a voided judge report whose label provenance could not be verified, the Stage 1 result and an exploratory leakage check, and every amendment.
+- **Honest negatives.** Inconclusive and negative results are published with the same weight as positive ones.
+
+How to reproduce the development checks (no model, GPU or data needed):
 
 ```shell
 uv sync --locked
@@ -41,28 +67,25 @@ uv run --locked ruff format --check .
 uv run --locked pytest
 ```
 
-The GitHub Actions workflow is configured to run these checks on Windows, Linux, and Apple Silicon macOS without an accelerator. See [reproducibility and backend setup](docs/reproducibility.md) for the separate research runtime.
-
-## Rebuilding the tables and figures
-
-The closure report's tables and figures are rebuilt from stored result files, after their SHA-256 is checked against [`docs/validation/pinned-artifacts.json`](docs/validation/pinned-artifacts.json). This needs the lab result files, not model weights or a GPU:
+The studies themselves need local model weights and datasets that are not included. Rebuild the tables and figures of the conclusions from stored result files:
 
 ```shell
 uv run --locked python -m biprism.report --repo-root . --lab-root <lab folder> --pins docs/validation/pinned-artifacts.json --out <new folder>
 ```
 
-The output folder must not exist; nothing is overwritten. The line-2 pipeline (`python -m biprism.run_mis_study`, subcommands `ids`, `freeze-manifest`, `answer`, `score`, `gate-file`, `gate-report`, `analyze`) is described in the [PRE-MIS-002 runbook](docs/preregistration/PRE-MIS-002-runbook.md). The study has been run once and its result is write-once; it must not be rerun on the same rows.
+The output folder must not exist. The audit that checks the frozen protocols against the stored runs is [`docs/validation/pre-gen-001-audit.md`](docs/validation/pre-gen-001-audit.md). Runtime details: [reproducibility](docs/reproducibility.md).
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/biprism/` | Python package for the research code. |
+| `src/biprism/` | Research package: answer generation, judging, activation capture, steering and ablation, predictive and causal analysis, study runners, report rebuild. |
 | `tests/` | Development checks that run without research assets. |
 | `configs/` | Frozen study configurations. |
-| `docs/preregistration/` | Preregistrations, runbooks and the freeze manifest. |
+| `docs/preregistration/` | Preregistrations, runbooks, freeze manifests and amendments. |
 | `docs/validation/` | Sample draws, validation records, the evidence audit and the closure report. |
-| `docs/` | Research scope, reproducibility guidance, licensing decision, and product mark. |
-| `.github/workflows/` | Cross-platform continuous integration. |
+| `docs/` | Research scope and narrative, reproducibility guidance, licensing decision. |
+
+There is no user interface and no SAE-based result is claimed.
 
 [Contributing](CONTRIBUTING.md) · [Citing Biprism](CITATION.cff) · [Security](SECURITY.md) · [License: Apache 2.0](LICENSE) · [License decision](docs/licensing.md)

@@ -1,8 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title description">
-  <title id="title">Biprism</title>
-  <desc id="description">An optical biprism formed by two joined wedges that bend two light paths toward each other.</desc>
-  <rect x="1" y="1" width="94" height="94" rx="18" fill="#16292c" stroke="#426566" stroke-width="2"/>
-  <path d="M17 37h21l40 23M17 59h21l40-23" fill="none" stroke="#9de0c9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M44 21 55 48 44 75 37 48Z" fill="#16292c" stroke="#f4f1e8" stroke-width="2.8" stroke-linejoin="round"/>
-  <path d="M37 48h18" stroke="#f4f1e8" stroke-width="2.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="mark-title mark-desc">
+  <title id="mark-title">Biprism</title>
+  <desc id="mark-desc">Two joined optical wedges and two rays converging after refraction.</desc>
+  <style>
+    .glass{stroke:#173833}.rays{stroke:#176b51}
+    @media(prefers-color-scheme:dark){.glass{stroke:#e5efeb}.rays{stroke:#9de0c9}}
+  </style>
+  <g fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path class="glass" d="M34 10 49 40 34 70 23 40Z M23 40h26"/>
+    <path class="rays" d="M6 27h17m24 0 27 10M6 53h17m24 0 27-10"/>
+  </g>
 </svg>

@@ -59,7 +59,7 @@ None of this certifies the safety of any model.
 - **Preregistration before data.** Each study has a protocol in [`docs/preregistration/`](docs/preregistration/) and a freeze manifest. A frozen protocol is never edited: changes are dated amendments recorded before the affected step (for line 2 Stage 1: a revision, three amendments, all before any Stage 1 data).
 - **Hashes.** Protocols, ids, prompts, modules, run outputs and reports are pinned by SHA-256 ([`docs/validation/pinned-artifacts.json`](docs/validation/pinned-artifacts.json)). Reports are rebuilt from stored result files after the hashes are checked.
 - **Write-once outputs and no retries.** Run outputs are never overwritten; a failed run is preserved and recorded (for example the calibration's first run, which failed at start-up with zero generations), and a corrected run goes to a new directory under a recorded amendment.
-- **Decision chain.** ADR-015 to ADR-021 record uniform criteria, data-source changes, the ambiguity limit, the line 2 designs, a freeze-tag recreation (a documented deviation), a voided judge report whose label provenance could not be verified, the Stage 1 result and an exploratory leakage check, and every amendment.
+- **Decision chain.** [ADR-015 to ADR-021](docs/adr/) record uniform criteria, data-source changes, the ambiguity limit, the line 2 designs, a freeze-tag recreation (a documented deviation), a voided judge report whose label provenance could not be verified, the Stage 1 result and an exploratory leakage check, and every amendment.
 - **Honest negatives.** Inconclusive and negative results are published with the same weight as positive ones.
 
 How to reproduce the development checks (no model, GPU or data needed):

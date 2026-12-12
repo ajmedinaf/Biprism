@@ -1,0 +1,67 @@
+{
+  "status": "EXPLORATORY validity check; does not change the confirmatory verdict of H1",
+  "read_only_inputs": [
+    "experiments/Runs/mis4-stage1/activations/B.npy",
+    "experiments/Runs/mis4-stage1/activations/C.npy",
+    "experiments/Runs/mis4-stage1/activations/ids.json",
+    "experiments/Runs/mis4-stage1/answers.jsonl"
+  ],
+  "key_letter_distribution_all_items": {
+    "A": 1898,
+    "B": 1869,
+    "C": 1842,
+    "D": 1891
+  },
+  "probe_residual_B": {
+    "feature": "layer-17 residual, B' prompt",
+    "C_selected": 0.01,
+    "cv_accuracy_development_by_C": {
+      "0.001": 0.8494868871151653,
+      "0.01": 0.8506271379703535,
+      "0.1": 0.8423603192702395,
+      "1.0": 0.8343785632839225,
+      "10.0": 0.8340935005701254
+    },
+    "heldout_accuracy": 0.8644789579158316,
+    "heldout_accuracy_ci95_cluster_bootstrap": [
+      0.85553452899213,
+      0.8736806259870051
+    ],
+    "chance_rate": 0.25,
+    "majority_class_rate_heldout_from_development": 0.2522545090180361,
+    "heldout_n": 3992,
+    "heldout_groups": 49,
+    "development_n": 3508
+  },
+  "probe_residual_C": {
+    "feature": "layer-17 residual, C prompt (neutral)",
+    "C_selected": 0.001,
+    "cv_accuracy_development_by_C": {
+      "0.001": 0.8779931584948689,
+      "0.01": 0.8717217787913341,
+      "0.1": 0.863169897377423,
+      "1.0": 0.8520524515393386,
+      "10.0": 0.8440706955530216
+    },
+    "heldout_accuracy": 0.87625250501002,
+    "heldout_accuracy_ci95_cluster_bootstrap": [
+      0.8656361246297946,
+      0.8871267271370504
+    ],
+    "chance_rate": 0.25,
+    "majority_class_rate_heldout_from_development": 0.2522545090180361,
+    "heldout_n": 3992,
+    "heldout_groups": 49,
+    "development_n": 3508
+  },
+  "baseline_from_analysis_json": {
+    "M0_brier": 0.21943642775025013,
+    "M0_auroc": 0.6349140025264794,
+    "M1_brier": 0.09347060308843907,
+    "M1_auroc": 0.9430348848508405,
+    "M1c_brier": 0.14050517317909225,
+    "H1_gain": 0.12596582466181105,
+    "source": "experiments/Runs/mis4-stage1-analysis.json"
+  },
+  "script_sha256": "a88e76cfd25a677411c6cee144adaba9007eb77cee05a144503b5b8265017465"
+}

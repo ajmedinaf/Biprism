@@ -6,7 +6,7 @@ Biprism is an independent open-source research project on the reliability of lan
 
 - **Target.** Epistemic reliability: whether an answer is correct, and whether internal states say something about that beyond the output.
 - **Evidence ladder.** Observation, then prediction against behavioral baselines, then robustness, then controlled intervention. A predictive association, an intervention effect and a safety evaluation are different claims.
-- **Rules.** Each study is preregistered and frozen before its evaluation rows are answered, is evaluated once, and reports one of `supported`, `inconclusive` or a bounded negative (`no effect larger than the tolerance found`). Inconclusive is not a negative. Thresholds were not changed after a result. Every preregistration, hash and decision is in the repository and in ADR-015 to ADR-021.
+- **Rules.** Each study is preregistered and frozen before its evaluation rows are answered, is evaluated once, and reports one of `supported`, `inconclusive` or a bounded negative (`no effect larger than the tolerance found`). Inconclusive is not a negative. Thresholds were not changed after a result. Every preregistration, hash and decision is in the repository and in [ADR-015 to ADR-021](adr/).
 - **Limits that apply everywhere.** One main model (Gemma 3 4B IT), short-answer factual questions, a small set of layers, doses and judges. None of this certifies the safety of any model, and none of it concerns spontaneous misalignment, intent or deception.
 
 ## 2. Line 1: does the residual stream predict correctness beyond the output?
@@ -98,4 +98,4 @@ None of this certifies the safety of any model.
 - Which judge is appropriate for steering on Phi-3.5-mini?
 
 ## 7. Reproducibility
-Preregistrations, freeze manifests, tags and run records are in the repository; stored result files are checked against [`validation/pinned-artifacts.json`](validation/pinned-artifacts.json) by SHA-256 before a report is rebuilt; ADR-015 to ADR-021 record criteria, deviations, amendments and the Stage 1 record. See the [reproducibility guide](reproducibility.md).
+Preregistrations, freeze manifests, tags and run records are in the repository; stored result files are checked against [`validation/pinned-artifacts.json`](validation/pinned-artifacts.json) by SHA-256 before a report is rebuilt; [ADR-015 to ADR-021](adr/) record criteria, deviations, amendments and the Stage 1 record. See the [reproducibility guide](reproducibility.md).

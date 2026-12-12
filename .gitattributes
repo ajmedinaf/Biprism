@@ -1,1 +1,3 @@
 * text=auto eol=lf
+docs/validation/mis4-stage1-analysis.json -text
+docs/validation/mis4-stage1-exploratory-keyprobe.json -text

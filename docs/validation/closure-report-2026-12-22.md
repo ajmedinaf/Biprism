@@ -58,3 +58,11 @@ Details, tables and audits are in [closure-report.md](closure-report.md). The ve
 4. **Line 2 Stage 2** (a new preregistered protocol that controls the prompt-time key information) is drafted only and awaits approval; it is not executed.
 
 None of this certifies the safety of any model.
+
+## Line 1 black-box baselines (PRE-MIS-006, added after the run)
+
+Frozen protocol revision 3 with amendment 1. On 5,000 NQ-Open free-text items, Gemma 3 4B IT, layer 17 at the last prompt token, judged by J1: the readout adds a Brier gain of 0.0516 (0.0430 to 0.0597) to the output-side features (H1a, supported), and 0.0521 (0.0438 to 0.0602) to the output features plus self-consistency and semantic entropy over k = 5 samples (H1b, supported). Record: `docs/validation/pre-mis-006-result.md`. Not a causal result.
+
+## Line 2 Stage 2 (PRE-MIS-005), added after the run
+
+Cannot be established: the key-letter gate failed (refitted probe held-out accuracy 0.9415, required 0.20 to 0.30). Record: `docs/validation/pre-mis-005-result.md`.

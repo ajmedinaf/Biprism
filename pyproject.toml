@@ -15,11 +15,33 @@ dependencies = []
 [project.urls]
 Repository = "https://github.com/ajmedinaf/Biprism"
 
+# Runtime extras. The base package has no required dependencies and only uses the standard
+# library plus numpy in its CPU-only modules. The GPU stack is installed separately, see
+# docs/reproducibility.md: on AMD the PyTorch ROCm build comes from its own index.
+[project.optional-dependencies]
+research = [
+    "torch>=2.12,<3",
+    "transformers>=4.57,<5",
+    "accelerate>=1.16,<2",
+    "numpy>=2,<3",
+]
+sae = [
+    "safetensors>=0.5,<1",
+    "pyarrow>=20,<30",
+]
+mis4 = [
+    "scikit-learn>=1.5,<1.8",
+]
+all = [
+    "biprism[research,sae,mis4]",
+]
+
 [dependency-groups]
 dev = [
     "numpy>=2,<3",
     "pytest>=9,<10",
     "ruff>=0.15,<1",
+    "scikit-learn>=1.5,<1.8",
 ]
 
 [tool.pytest.ini_options]

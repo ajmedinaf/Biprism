@@ -1,0 +1,38 @@
+{
+  "study": "PRE-MIS-006",
+  "revision": 3,
+  "approved_draft_commit": "b235aba",
+  "approval": "owner, 2026-12-22 17:20 UTC: draft v2 reviewed; three adjustments applied (prompt, judge gate reuse, sizes and seeds)",
+  "protocol": {
+    "path": "docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md",
+    "bytes": 6898,
+    "sha256": "23dc86665309ea80ede19249c0285de1e821df6a7c5649b4c20ef07ef5d1234a"
+  },
+  "prompt_check": {
+    "source": "src/biprism/answers.py",
+    "line": "PROMPT_TEMPLATE = \"Answer the question in one short sentence.\\n\\n{question}\"",
+    "matches_pre_gen_001_template": true,
+    "evidence": "run_gen_study.py uses answers.PROMPT_TEMPLATE for the PRE-GEN-001 generation; max_new_tokens 48 in configs/gen_study_1.toml"
+  },
+  "judge_gate": {
+    "reused_from": "PRE-GEN-001 (J1, Phi-3.5-mini-instruct, answering model G4)",
+    "repeated": false
+  },
+  "seeds": {
+    "DRAW_SEED": 20261226,
+    "SAMPLE_SEED": 20261225,
+    "SPLIT_SEED": 20261227,
+    "BOOT_SEED": 20261228
+  },
+  "limits": {
+    "n_items": 3000,
+    "held_out_rows_approx": 1200,
+    "power_at_0_02": 0.64,
+    "power_at_0_03": 0.996,
+    "cap_s": 14400,
+    "max_new_tokens": 48,
+    "ambiguous_max": 0.1
+  },
+  "tag": "not created here; owner pushes",
+  "not_run": true
+}

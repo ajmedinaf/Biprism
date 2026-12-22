@@ -4,7 +4,7 @@ import pytest
 
 from biprism.answers import PROMPT_TEMPLATE
 from biprism.line1_baselines import SAMPLE_SEED
-from biprism.mis6_driver import MAX_NEW_TOKENS, N_ITEMS, make_record, sample_seed
+from biprism.mis6_driver import MAX_NEW_TOKENS, N_ITEMS, RUN_CAP_SECONDS, make_record, sample_seed
 
 
 def test_sample_seed_follows_the_frozen_order() -> None:
@@ -28,4 +28,4 @@ def test_record_rejects_wrong_sample_count() -> None:
 
 
 def test_item_count_matches_the_draw() -> None:
-    assert N_ITEMS == 3000
+    assert N_ITEMS == 5000 and RUN_CAP_SECONDS == 18000

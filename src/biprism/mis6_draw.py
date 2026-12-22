@@ -17,7 +17,7 @@ from biprism.mis4_stage1_draw import DATASET, DATASET_FILE, eligible_ids, exclus
 from biprism.mis5_draw import OUTPUT as STAGE2_SPLIT
 from biprism.mis5_draw import draw_ids
 
-N_ITEMS = 3000
+N_ITEMS = 5000  # amendment 1 (2026-12-22); was 3,000
 DRAW_SEED = 20261226
 OUTPUT = Path("experiments") / "Splits" / "mis6-line1-ids.json"
 PROTOCOL = "PRE-MIS-006-LINE1-BASELINES-2026-12-22.md"

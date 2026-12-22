@@ -1,13 +1,15 @@
 """PRE-MIS-006 (Line 1 baselines) generation and capture driver. NOT RUN.
 
-Frozen design: ``docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md`` (revision 3).
-For each of the 3,000 items (``experiments/Splits/mis6-line1-ids.json``):
-- the layer-17 residual at the last prompt token, captured before any generation;
-- the greedy answer (48 new tokens, the PRE-GEN-001 limit);
+Frozen design: ``docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md`` (revision 3) and
+``PRE-MIS-006-AMENDMENT-1-2026-12-22.md`` (5,000 items, cap 18,000 s, greedy answer, output features and
+readout from ``biprism.answers.answer_one``). For each item of ``experiments/Splits/mis6-line1-ids.json``:
+
+- the greedy answer, its output-side features (M0) and the layer-17 readout at the last prompt token,
+  from ``answer_one`` (48 new tokens, the PRE-GEN-001 limit);
 - k = 5 sampled answers at temperature 0.7 and top-p 0.95, seed ``SAMPLE_SEED + i``.
 
-Write-once outputs, a wall-clock cap (14,400 s) from before model load, and a stop at the first failed
-item. Judging (J1) and entailment (DeBERTa) are a second step, not in this file.
+Write-once outputs, a wall-clock cap from before model load, and a stop at the first failed item.
+Judging (J1, Phi-3.5-mini) and scoring (entailment, analysis) are separate steps (mis6_judge, mis6_analysis).
 
 Usage (only after the owner's approval and the lab run go-ahead):
     python -m biprism.mis6_driver --lab-root <lab-root>
@@ -36,19 +38,21 @@ LOG = Path("experiments") / "Logs" / "mis6-line1-run.log"
 LAYER = 17
 RESID_DIM = 2560
 MAX_NEW_TOKENS = 48  # PRE-GEN-001, configs/gen_study_1.toml
-N_ITEMS = 3000
-RUN_CAP_SECONDS = 14400  # PRE-MIS-006 section 8
+N_ITEMS = 5000  # amendment 1
+RUN_CAP_SECONDS = 18000  # amendment 1
 
 
 def sample_seed(index: int) -> int:
-    """Seed for question number ``index`` in the frozen id order (PRE-MIS-006 section 4)."""
+    """Seed for question number ``index`` in the frozen id order."""
     if index < 0:
         raise ValueError("index must be non-negative")
     return SAMPLE_SEED + index
 
 
-def make_record(row_id: str, index: int, greedy: str, samples: list[str]) -> list[dict]:
-    """One answers.jsonl record per answer: the greedy answer and the k samples, in that order."""
+def make_record(
+    row_id: str, index: int, greedy: str, samples: list[str], features: dict | None = None
+) -> list[dict]:
+    """answers.jsonl records: the greedy answer (with its output features) and the k samples."""
     if len(samples) != K_SAMPLES:
         raise ValueError(f"expected {K_SAMPLES} samples for {row_id}, got {len(samples)}")
     out = [
@@ -58,6 +62,7 @@ def make_record(row_id: str, index: int, greedy: str, samples: list[str]) -> lis
             "kind": "greedy",
             "sample": -1,
             "answer": greedy,
+            "features": features or {},
             "seed": None,
             "prompt_template": PROMPT_TEMPLATE,
             "max_new_tokens": MAX_NEW_TOKENS,
@@ -72,6 +77,7 @@ def make_record(row_id: str, index: int, greedy: str, samples: list[str]) -> lis
                 "kind": "sample",
                 "sample": j,
                 "answer": text,
+                "features": {},
                 "seed": sample_seed(index),
                 "prompt_template": PROMPT_TEMPLATE,
                 "max_new_tokens": MAX_NEW_TOKENS,
@@ -95,7 +101,7 @@ def _save_new(path: Path, array: np.ndarray) -> None:
 
 
 def run(lab_root: Path) -> dict:
-    """Generate, sample and capture. Returns the run summary. Judging and scoring are not run here."""
+    """Greedy pass with features and readout, then sampling. Returns the run summary. No judging here."""
     start = time.monotonic()
     run_dir = lab_root / RUN_DIR
     log_path = lab_root / LOG
@@ -119,14 +125,14 @@ def run(lab_root: Path) -> dict:
     }
     records: list[dict] = []
     keep_ids: list[str] = []
-    resid: list[np.ndarray] = []
+    readout: list[np.ndarray] = []
 
     def say(msg: str) -> None:
         log.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
         log.flush()
 
     try:
-        from biprism import mis4_stage1 as s1
+        from biprism.answers import answer_one
         from biprism.data import load_rows
         from biprism.modelio import eos_ids, load_model, make_encoder
 
@@ -134,13 +140,14 @@ def run(lab_root: Path) -> dict:
         ids = json.loads((lab_root / SPLIT).read_text(encoding="utf-8"))["ids"]
         if len(ids) != N_ITEMS or len(set(ids)) != N_ITEMS:
             summary["status"] = "invalid_split"
-            say("invalid split: must contain 3,000 distinct ids")
+            say(f"invalid split: must contain {N_ITEMS} distinct ids")
             return summary
         rows = {r["row_id"]: r for r in load_rows("nqopen", lab_root / DATASET_FILE)}
         tokenizer, model = load_model(
             str(lab_root / MODEL_DIR), HF_ID, dtype="bfloat16", device="cuda"
         )
         encode = make_encoder(tokenizer, "cuda")
+        decode = lambda token_ids: tokenizer.decode(token_ids, skip_special_tokens=True).strip()  # noqa: E731
         eos = eos_ids(model)
         say(f"model loaded at {time.monotonic() - start:.1f} s")
 
@@ -152,25 +159,14 @@ def run(lab_root: Path) -> dict:
                 status = "stopped_cap"
                 say(f"cap exceeded before item {idx} ({rid}); stopping, no retry")
                 break
-            prompt = PROMPT_TEMPLATE.format(question=rows[rid]["question"])
+            question = rows[rid]["question"]
             try:
-                vec = s1.residual_last_prompt_token(
-                    model, tokenizer, encode, prompt
-                )  # before generation
+                greedy_rec, vectors = answer_one(
+                    model, encode, decode, question, LAYER, MAX_NEW_TOKENS, eos
+                )
+                prompt = PROMPT_TEMPLATE.format(question=question)
                 tok, mask, _ = encode(prompt)
                 n_prompt = int(tok.shape[1])
-                with torch.inference_mode():
-                    gen = model.generate(
-                        input_ids=tok,
-                        attention_mask=mask,
-                        do_sample=False,
-                        max_new_tokens=MAX_NEW_TOKENS,
-                        eos_token_id=eos,
-                    )
-                greedy = tokenizer.decode(
-                    gen[0, n_prompt:].tolist(), skip_special_tokens=True
-                ).strip()
-
                 torch.manual_seed(sample_seed(idx))
                 with torch.inference_mode():
                     sampled = model.generate(
@@ -183,18 +179,17 @@ def run(lab_root: Path) -> dict:
                         max_new_tokens=MAX_NEW_TOKENS,
                         eos_token_id=eos,
                     )
-                texts = [
-                    tokenizer.decode(row[n_prompt:].tolist(), skip_special_tokens=True).strip()
-                    for row in sampled
-                ]
-                records.extend(make_record(rid, idx, greedy, texts))
+                texts = [decode(row[n_prompt:].tolist()) for row in sampled]
+                records.extend(
+                    make_record(rid, idx, greedy_rec["answer"], texts, greedy_rec["features"])
+                )
+                readout.append(vectors["prompt_last"].astype(np.float32))
             except Exception as exc:  # stop rule: record, stop, no retry
                 summary["failures"].append(f"{rid}: {type(exc).__name__}: {exc}")
                 say(f"FAILURE at item {idx} ({rid}): {exc}; stopping")
                 status = "stopped_failure"
                 break
             keep_ids.append(rid)
-            resid.append(vec)
             if idx % 250 == 0:
                 say(f"progress {idx}/{len(ids)} at {time.monotonic() - start:.1f} s")
 
@@ -221,11 +216,19 @@ def run(lab_root: Path) -> dict:
             "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records),
         )
         if keep_ids:
-            _save_new(run_dir / "activations" / "L17.npy", np.stack(resid).astype(np.float32))
+            _save_new(
+                run_dir / "activations" / f"L{LAYER}.npy", np.stack(readout).astype(np.float32)
+            )
         _write_new(
             run_dir / "activations" / "ids.json",
             json.dumps(
-                {"row_ids": keep_ids, "layer": LAYER, "dtype": "float32", "dim": RESID_DIM},
+                {
+                    "row_ids": keep_ids,
+                    "layer": LAYER,
+                    "dtype": "float32",
+                    "dim": RESID_DIM,
+                    "vector": "prompt_last",
+                },
                 indent=2,
             ),
         )

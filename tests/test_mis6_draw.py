@@ -5,7 +5,7 @@ from biprism.mis6_draw import DRAW_SEED, N_ITEMS
 
 
 def test_constants_match_owner_decision() -> None:
-    assert N_ITEMS == 3000
+    assert N_ITEMS == 5000
     assert DRAW_SEED == 20261226
 
 

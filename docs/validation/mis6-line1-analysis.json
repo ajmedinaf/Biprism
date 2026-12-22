@@ -1,0 +1,18 @@
+{
+  "held_out_rows": 1874,
+  "held_out_groups": 37,
+  "ambiguous_share": 0.04400000000000004,
+  "h1a_gain": 0.05155164179203994,
+  "h1a_ci95": [
+    0.04296159097938134,
+    0.05971945007786813
+  ],
+  "decision_h1a": "supported",
+  "h1b_gain": 0.05208379160072332,
+  "h1b_ci95": [
+    0.04379121025957867,
+    0.06022244587523384
+  ],
+  "decision_h1b": "supported",
+  "entailment_revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7"
+}

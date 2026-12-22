@@ -66,8 +66,9 @@ def load_entailment(local_path: str):
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     tokenizer = AutoTokenizer.from_pretrained(local_path)
-    model = AutoModelForSequenceClassification.from_pretrained(local_path).eval()
+    model = AutoModelForSequenceClassification.from_pretrained(local_path).to(device).eval()
     labels = {int(k): str(v).lower() for k, v in model.config.id2label.items()}
     matches = [k for k, v in labels.items() if v == "entailment"]
     if len(matches) != 1:
@@ -76,6 +77,7 @@ def load_entailment(local_path: str):
 
     def entails(premise: str, hypothesis: str) -> bool:
         batch = tokenizer(premise, hypothesis, return_tensors="pt", truncation=True)
+        batch = {k: v.to(device) for k, v in batch.items()}
         with torch.inference_mode():
             logits = model(**batch).logits
         return int(logits.argmax(dim=-1).item()) == entail_index

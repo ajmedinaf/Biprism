@@ -5,9 +5,9 @@ These checks run on CPU with synthetic data only. They do not load a model, a GP
 * ``selftest`` of ``mis4_stage1`` runs on synthetic arrays.
 * The SHA-256 of the frozen modules is compared with the values recorded in ADR-021 and in the
   preregistration amendments. A mismatch means a frozen file changed and must be investigated.
-* Every module under ``biprism`` is imported. Modules that cannot be imported today are listed in
-  ``KNOWN_BROKEN_IMPORTS`` with the reason; the test is strict, so it fails once a fix lands and the
-  entry must then be removed (see ADR-022).
+* Every module under ``biprism`` is imported. A module that needs an optional dependency that is
+  not installed is skipped; any other import failure fails the test. ``KNOWN_BROKEN_IMPORTS`` is
+  empty since ADR-022 was resolved, and a strict xfail mechanism stays available for future gaps.
 """
 
 from __future__ import annotations
@@ -35,9 +35,10 @@ FROZEN_MODULE_SHA256 = {
     "mis4_stage1_keyprobe.py": "a88e76cfd25a677411c6cee144adaba9007eb77cee05a144503b5b8265017465",
 }
 
-KNOWN_BROKEN_IMPORTS = {
-    "biprism.mis4_stage1_driver": "imports optional torch at module level (needs research extra)",
-}
+# Empty since ADR-022 was resolved. Modules that need an optional dependency (torch, in the
+# ``research`` extra) are skipped with a reason, not expected to fail.
+KNOWN_BROKEN_IMPORTS: dict[str, str] = {}
+OPTIONAL_MODULE_TOP_LEVEL = {"torch"}
 
 
 def _sha256(path: Path) -> str:
@@ -71,9 +72,17 @@ def _module_names() -> list[str]:
     ],
 )
 def test_every_biprism_module_imports(module: str) -> None:
-    importlib.import_module(module)
+    try:
+        importlib.import_module(module)
+    except ModuleNotFoundError as error:
+        if error.name in OPTIONAL_MODULE_TOP_LEVEL:
+            pytest.skip(
+                f"{module} needs the optional dependency {error.name!r} (see pyproject extras)"
+            )
+        raise
 
 
 def test_known_broken_list_matches_reality() -> None:
     # Guard: an entry must name a module that really exists in the package.
     assert set(KNOWN_BROKEN_IMPORTS) <= set(_module_names())
+    assert "biprism.mis4_stage0" in _module_names()

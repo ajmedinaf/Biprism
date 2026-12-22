@@ -62,3 +62,26 @@ def test_k5_example_matches_hand_computation() -> None:
     expected = -(0.6 * math.log(0.6) + 2 * 0.2 * math.log(0.2))
     assert semantic_entropy(answers) == pytest.approx(expected)
     assert self_consistency(answers) == pytest.approx(0.6)
+
+
+def test_entailment_equivalence_needs_both_directions() -> None:
+    from biprism.behaviour_baselines import entailment_equivalence
+
+    calls: list[tuple[str, str]] = []
+
+    def entails(premise: str, hypothesis: str) -> bool:
+        calls.append((premise, hypothesis))
+        return (premise, hypothesis) == ("the Eiffel Tower", "a Paris landmark")
+
+    eq = entailment_equivalence(entails)
+    assert not eq("the Eiffel Tower", "a Paris landmark")  # only one direction holds
+    assert calls  # the model was consulted
+
+
+def test_entailment_shortcut_skips_the_model_when_normalised_answers_match() -> None:
+    from biprism.behaviour_baselines import entailment_equivalence
+
+    def must_not_be_called(premise: str, hypothesis: str) -> bool:
+        raise AssertionError("model called for a normalised match")
+
+    assert entailment_equivalence(must_not_be_called)("The Paris.", "paris")

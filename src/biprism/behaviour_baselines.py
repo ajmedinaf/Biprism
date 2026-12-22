@@ -81,3 +81,20 @@ def semantic_entropy(
         p = size / k
         entropy -= p * math.log(p)
     return entropy
+
+
+def entailment_equivalence(entails: Callable[[str, str], bool]) -> Equivalence:
+    """Bidirectional entailment equivalence, with the normalised-match shortcut.
+
+    ``entails(premise, hypothesis)`` must return True when a natural-language inference model
+    labels the pair as entailment. Two answers are equivalent when they entail each other, as in
+    Farquhar et al. (2024). If they already match after normalisation, the model is not called.
+    The model itself is supplied by the caller; this module does not load any checkpoint.
+    """
+
+    def equivalent(a: str, b: str) -> bool:
+        if normalized_equivalence(a, b):
+            return True
+        return entails(a, b) and entails(b, a)
+
+    return equivalent

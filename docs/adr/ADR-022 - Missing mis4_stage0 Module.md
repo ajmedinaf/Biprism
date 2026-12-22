@@ -43,3 +43,12 @@ Three modules import `biprism.mis4_stage0`: `mis4_cal.py` (frozen, PRE-MIS-004 c
 - Verified line 30: `PROMPT_C_VERSION = "mc-C-1"`.
 - Recorded SHA-256: `cd7b3927be439c0575c2bf44ccd7f81202fc4d12cb4cde3a9465b3151c637ff8` (also pinned in `tests/test_mis4_stage1.py` and preserved with `-text` in `.gitattributes`).
 - Removed `biprism.mis4_cal` and `biprism.mis4_stage1_smoke` from `KNOWN_BROKEN_IMPORTS`; both now import cleanly in the CPU-only dev environment. `biprism.mis4_stage1_driver` remains listed only because it imports optional `torch` at module level.
+
+## Resolution (2026-12-22)
+
+The owner restored `src/biprism/mis4_stage0.py` from the laboratory working copy, unchanged, on commit `b167232` of `feature/project-thread-9hfenr`.
+
+- SHA-256 of the restored file: `cd7b3927be439c0575c2bf44ccd7f81202fc4d12cb4cde3a9465b3151c637ff8` (16,541 bytes, 391 lines; `PROMPT_C_VERSION = "mc-C-1"` at line 30, as ADR-021 says). The owner supplied this hash; it is recorded here and pinned in `tests/test_mis4_stage1.py`.
+- `mis4_cal.py`, `mis4_stage1_driver.py` and `mis4_stage1_smoke.py` now import. The `xfail` entries were removed. `mis4_stage1_driver` imports `torch` at module level, so it is skipped when the optional `research` extra is not installed. That is a dependency choice, not a failure.
+- The 33 result files of `pinned-artifacts.json` are committed under `docs/validation/lab/experiments/` with `-text` in `.gitattributes`, so git does not rewrite their line endings. All 34 pins match their recorded bytes and SHA-256. `python -m biprism.report --repo-root . --lab-root docs/validation/lab --pins docs/validation/pinned-artifacts.json --out <dir>` runs from a clean clone.
+- The restored file is the one the Stage 0 and calibration runs used, by the owner's statement. This record does not re-run those runs.

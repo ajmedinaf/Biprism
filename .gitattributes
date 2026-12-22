@@ -2,4 +2,5 @@
 src/biprism/mis4_stage0.py -text
 docs/validation/mis4-stage1-analysis.json -text
 docs/validation/mis4-stage1-exploratory-keyprobe.json -text
+docs/validation/mis5-stage2-analysis.json -text
 docs/validation/lab/**/*.json -text

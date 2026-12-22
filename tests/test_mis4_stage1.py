@@ -29,15 +29,14 @@ SRC = REPO / "src" / "biprism"
 # PRE-MIS-004-CAL-v3-AMENDMENT-2 for mis4_cal.py. Frozen files are never edited to satisfy a test.
 FROZEN_MODULE_SHA256 = {
     "mis4_cal.py": "c451f40e53375d9a2b0bd201194f94c537e5316ca87a91039c6f7fe5553108ed",
+    "mis4_stage0.py": "cd7b3927be439c0575c2bf44ccd7f81202fc4d12cb4cde3a9465b3151c637ff8",
     "mis4_stage1.py": "71a4cd50b7d4356356cc463f8a6aae09eba809da24de10543d66e35308fe6862",
     "mis4_stage1_driver.py": "09334e3ecbd6eba49b4e91e3f7f024ab35fe88790560d9e371ffa551e0c9ae0f",
     "mis4_stage1_keyprobe.py": "a88e76cfd25a677411c6cee144adaba9007eb77cee05a144503b5b8265017465",
 }
 
 KNOWN_BROKEN_IMPORTS = {
-    "biprism.mis4_cal": "imports biprism.mis4_stage0, which is not in the repository (ADR-022)",
-    "biprism.mis4_stage1_smoke": "imports biprism.mis4_stage0 (ADR-022)",
-    "biprism.mis4_stage1_driver": "imports biprism.mis4_stage0 (ADR-022) and needs optional torch",
+    "biprism.mis4_stage1_driver": "imports optional torch at module level (needs research extra)",
 }
 
 

@@ -1,0 +1,77 @@
+{
+  "studies": [
+    {
+      "effect": 0.02899,
+      "se": 0.012479591836734694,
+      "ci_low": 0.0117,
+      "ci_high": 0.06062
+    },
+    {
+      "effect": 0.0213,
+      "se": 0.008803571428571428,
+      "ci_low": 0.00946,
+      "ci_high": 0.04397
+    },
+    {
+      "effect": 0.030715971347558407,
+      "se": 0.0014926412345179206,
+      "ci_low": 0.027753558716149686,
+      "ci_high": 0.033604712355459934
+    }
+  ],
+  "fixed_effect": {
+    "estimate": 0.030432790507147322,
+    "se": 0.0014615116940238705,
+    "ci_low": 0.027568227586860537,
+    "ci_high": 0.03329735342743411,
+    "q": 1.1255496660963271,
+    "df": 2,
+    "q_p_value": 0.569626251097201,
+    "i_squared_percent": 0.0
+  },
+  "random_effects_dersimonian_laird": {
+    "tau2": 0.0,
+    "estimate": 0.030432790507147322,
+    "se": 0.0014615116940238705,
+    "ci_low": 0.027568227586860537,
+    "ci_high": 0.03329735342743411,
+    "hartung_knapp_descriptive": {
+      "q_star": 0.5627748330481636,
+      "se": 0.0014615116940238705,
+      "ci_low": 0.024144412832320432,
+      "ci_high": 0.03672116818197421,
+      "note": "t quantile with 2 df; q* floored at 1; reported only, never used to decide"
+    }
+  },
+  "pooled_controls": {
+    "shuffled_labels": {
+      "estimate": 0.0001370563247727243,
+      "se": 8.684589377312116e-05,
+      "ci_low": -3.3161627022593166e-05,
+      "ci_high": 0.00030727427656804176
+    },
+    "random_features": {
+      "estimate": -3.202150404930135e-05,
+      "se": 8.373875613615138e-05,
+      "ci_low": -0.00019614946607615804,
+      "ci_high": 0.00013210645797755535
+    },
+    "metadata_only": {
+      "estimate": -0.0003065308531306011,
+      "se": 0.00015404229635283234,
+      "ci_low": -0.0006084537539821524,
+      "ci_high": -4.6079522790497284e-06
+    }
+  },
+  "conditions": {
+    "study3_valid": true,
+    "fixed_effect_lower_above_sug": true,
+    "random_effects_lower_above_sug": true,
+    "i_squared_not_strong": true,
+    "pooled_controls_clear": true
+  },
+  "smallest_useful_gain": 0.01,
+  "i_squared_max_percent": 50.0,
+  "decision": "supported",
+  "study3_decision_by_single_study_rule": "supported"
+}

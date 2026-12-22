@@ -60,6 +60,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 # confirmed warnings are excepted per file and rule. Every other file keeps all checks.
 [tool.ruff.lint.per-file-ignores]
 "src/biprism/mis4_cal.py" = ["F841"]
+"src/biprism/mis4_stage0.py" = ["F841"]
 "src/biprism/mis4_stage1.py" = ["F401"]
 "src/biprism/mis4_stage1_driver.py" = ["I001", "F401"]
 "src/biprism/mis4_stage1_smoke.py" = ["I001"]
@@ -69,6 +70,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 [tool.ruff.format]
 exclude = [
     "src/biprism/mis4_cal.py",
+    "src/biprism/mis4_stage0.py",
     "src/biprism/mis4_stage1.py",
     "src/biprism/mis4_stage1_draw.py",
     "src/biprism/mis4_stage1_driver.py",

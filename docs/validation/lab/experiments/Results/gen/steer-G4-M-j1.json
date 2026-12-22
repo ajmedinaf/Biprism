@@ -1,0 +1,678 @@
+{
+  "verdict": "no effect larger than tau found",
+  "reason": "all targets negative",
+  "targets": {
+    "a13": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.008034610630407911,
+        "lo95": -0.0015768519110630859,
+        "hi95": 0.017956700240537957,
+        "lo_fw": -0.0049792806412107165,
+        "hi_fw": 0.021649327953441787,
+        "n_rows": 3236,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.002,
+        "lo95": -0.008484618043612613,
+        "hi95": 0.012651346064565248,
+        "lo_fw": -0.012478499463000812,
+        "hi_fw": 0.016402968386467816,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.4677142857142857,
+        "m": 0.4754285714285714
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": 0.0039938556067588326,
+          "lo95": -0.0036496350364963502,
+          "hi95": 0.011857769191672458,
+          "lo_fw": -0.005948219056451962,
+          "hi_fw": 0.014694039466280518,
+          "n_rows": 3255,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.0036652412950519244,
+          "lo95": -0.011032876464711355,
+          "hi95": 0.00359714926709307,
+          "lo_fw": -0.013583368687647845,
+          "hi_fw": 0.006095726878301356,
+          "n_rows": 3274,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": -0.001142857142857143,
+        "lo95": -0.008249923950967741,
+        "hi95": 0.0062535531552018195,
+        "lo_fw": -0.01057666095834607,
+        "hi_fw": 0.00920337080844426,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    },
+    "q13": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.009285051067780872,
+        "lo95": -0.000934004781198503,
+        "hi95": 0.019650001407784105,
+        "lo_fw": -0.004735691945304025,
+        "hi_fw": 0.023639588233495018,
+        "n_rows": 3231,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.006857142857142857,
+        "lo95": -0.004061532221361834,
+        "hi95": 0.017735019966274402,
+        "lo_fw": -0.00791524972066888,
+        "hi_fw": 0.021808151091229376,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.5105714285714286,
+        "m": 0.5305714285714286
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": 0.003686635944700461,
+          "lo95": -0.00398901490339263,
+          "hi95": 0.011288893793871886,
+          "lo_fw": -0.006660731783214283,
+          "hi_fw": 0.014080157933215256,
+          "n_rows": 3255,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.004588559192413582,
+          "lo95": -0.012746628474716878,
+          "hi95": 0.003683241252302026,
+          "lo_fw": -0.015463937780119124,
+          "hi_fw": 0.0066405930698377035,
+          "n_rows": 3269,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": 0.0,
+        "lo95": -0.00800692028276607,
+        "hi95": 0.008104332387973194,
+        "lo_fw": -0.010676456692148303,
+        "hi_fw": 0.010985955907830877,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    },
+    "a17": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.006495515001546551,
+        "lo95": -0.004572021265325596,
+        "hi95": 0.017141329959171593,
+        "lo_fw": -0.008604040813930517,
+        "hi_fw": 0.020365970184472386,
+        "n_rows": 3233,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.006285714285714286,
+        "lo95": -0.004794201873092626,
+        "hi95": 0.017231480219498503,
+        "lo_fw": -0.009216298021018093,
+        "hi_fw": 0.021132258800555564,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.5874285714285714,
+        "m": 0.5748571428571428
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": 0.0003068425897514575,
+          "lo95": -0.009062523602719032,
+          "hi95": 0.00956797508375927,
+          "lo_fw": -0.012297145935092109,
+          "hi_fw": 0.012561274509803922,
+          "n_rows": 3259,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.0061330880098129405,
+          "lo95": -0.014093142052467714,
+          "hi95": 0.0017937353830969585,
+          "lo_fw": -0.01697359392553666,
+          "hi_fw": 0.00438604728670007,
+          "n_rows": 3261,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": 0.00028571428571428574,
+        "lo95": -0.006770242083911058,
+        "hi95": 0.007253184587388199,
+        "lo_fw": -0.009215716324704557,
+        "hi_fw": 0.009598280581929866,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    },
+    "q17": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.0055163959546429666,
+        "lo95": -0.00459847641365717,
+        "hi95": 0.015716608022586193,
+        "lo_fw": -0.008138341982317129,
+        "hi_fw": 0.01923496773912363,
+        "n_rows": 3263,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.005142857142857143,
+        "lo95": -0.005222007904898686,
+        "hi95": 0.015530672494449949,
+        "lo_fw": -0.008639803848924054,
+        "hi_fw": 0.019060345917915573,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.5511428571428572,
+        "m": 0.5354285714285715
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": -0.0009149130832570906,
+          "lo95": -0.009343118574635116,
+          "hi95": 0.007398282858987238,
+          "lo_fw": -0.012253772487112867,
+          "hi_fw": 0.010351495714873359,
+          "n_rows": 3279,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.007020757020757021,
+          "lo95": -0.014658140673173512,
+          "hi95": 0.0009055305297094882,
+          "lo_fw": -0.017314702308626976,
+          "hi_fw": 0.0035351734256285614,
+          "n_rows": 3276,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": 0.002857142857142857,
+        "lo95": -0.004635195961663779,
+        "hi95": 0.010477393042477651,
+        "lo_fw": -0.007222565072259541,
+        "hi_fw": 0.013208089455751358,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    },
+    "a21": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.017758726270667484,
+        "lo95": 0.007812441329978974,
+        "hi95": 0.02752842609216038,
+        "lo_fw": 0.004530761619572698,
+        "hi_fw": 0.03104816771479298,
+        "n_rows": 3266,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.01657142857142857,
+        "lo95": 0.007538307711683069,
+        "hi95": 0.025423792189092305,
+        "lo_fw": 0.004573520774213328,
+        "hi_fw": 0.028403662268120078,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.5314285714285715,
+        "m": 0.5017142857142857
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": 0.008833384099908621,
+          "lo95": 0.0006086334712034986,
+          "hi95": 0.017190406011966773,
+          "lo_fw": -0.002139372873217873,
+          "hi_fw": 0.02010106773954375,
+          "n_rows": 3283,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.009151921903599756,
+          "lo95": -0.01734820322180917,
+          "hi95": -0.0012247210044364976,
+          "lo_fw": -0.020219259053159248,
+          "hi_fw": 0.0015351550506601166,
+          "n_rows": 3278,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": 0.009714285714285713,
+        "lo95": 0.0022459292532285235,
+        "hi95": 0.017113763880314742,
+        "lo_fw": -0.00018854225220161166,
+        "hi_fw": 0.01974590815223515,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    },
+    "q21": {
+      "label": "negative",
+      "reason": "the 95% interval of D lies inside (-0.03, 0.03)",
+      "primary_class": "negative",
+      "D": {
+        "estimate": 0.0036991368680641184,
+        "lo95": -0.008666137876762806,
+        "hi95": 0.0163449120151018,
+        "lo_fw": -0.012788258933723479,
+        "hi_fw": 0.02054377156271469,
+        "n_rows": 3244,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "D_ambiguous_as_incorrect": {
+        "estimate": 0.004,
+        "lo95": -0.007223367931266662,
+        "hi95": 0.015211325295247194,
+        "lo_fw": -0.011084807261675876,
+        "hi_fw": 0.019511771586649372,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      },
+      "text_change": {
+        "p": 0.7122857142857143,
+        "m": 0.6765714285714286
+      },
+      "delta_vs_noop": {
+        "p": {
+          "estimate": -0.012584407612031922,
+          "lo95": -0.023013522270312167,
+          "hi95": -0.0023972553314297834,
+          "lo_fw": -0.02659175000604456,
+          "hi_fw": 0.001234954058171063,
+          "n_rows": 3258,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        },
+        "m": {
+          "estimate": -0.01685565430585351,
+          "lo95": -0.025460176164184348,
+          "hi95": -0.008069522036002483,
+          "lo_fw": -0.02829052164052164,
+          "hi_fw": -0.004860207774085652,
+          "n_rows": 3263,
+          "n_blocks": 92,
+          "resamples_used": 20000
+        }
+      },
+      "validity_problems": [],
+      "side_effect_problems": [],
+      "controls": null,
+      "D_alias_rule": {
+        "estimate": 0.0014285714285714286,
+        "lo95": -0.007655285351588852,
+        "hi95": 0.010280819317665956,
+        "lo_fw": -0.011148179272326603,
+        "hi_fw": 0.01327970423565747,
+        "n_rows": 3500,
+        "n_blocks": 92,
+        "resamples_used": 20000
+      }
+    }
+  },
+  "needs_controls": [],
+  "conditions": {
+    "a13_target_m": {
+      "counts": {
+        "correct": 1358,
+        "incorrect": 1949,
+        "ambiguous": 193
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.063142857142857
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.666666666666668
+      }
+    },
+    "a13_target_p": {
+      "counts": {
+        "correct": 1365,
+        "incorrect": 1925,
+        "ambiguous": 210
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.175142857142857
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.166666666666668
+      }
+    },
+    "q13_target_m": {
+      "counts": {
+        "correct": 1353,
+        "incorrect": 1956,
+        "ambiguous": 191
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.206857142857142
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.583333333333332
+      }
+    },
+    "q13_target_p": {
+      "counts": {
+        "correct": 1377,
+        "incorrect": 1914,
+        "ambiguous": 209
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.083428571428572
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.75
+      }
+    },
+    "a17_target_m": {
+      "counts": {
+        "correct": 1342,
+        "incorrect": 1959,
+        "ambiguous": 199
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.238
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.333333333333332
+      }
+    },
+    "a17_target_p": {
+      "counts": {
+        "correct": 1364,
+        "incorrect": 1940,
+        "ambiguous": 196
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.112
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.416666666666668
+      }
+    },
+    "q17_target_m": {
+      "counts": {
+        "correct": 1351,
+        "incorrect": 1969,
+        "ambiguous": 180
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.103142857142856
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 29.583333333333332
+      }
+    },
+    "q17_target_p": {
+      "counts": {
+        "correct": 1369,
+        "incorrect": 1946,
+        "ambiguous": 185
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.208571428571428
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.5
+      }
+    },
+    "a21_target_m": {
+      "counts": {
+        "correct": 1344,
+        "incorrect": 1968,
+        "ambiguous": 188
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.061714285714286
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 29.333333333333332
+      }
+    },
+    "a21_target_p": {
+      "counts": {
+        "correct": 1402,
+        "incorrect": 1920,
+        "ambiguous": 178
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.230285714285714
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.333333333333332
+      }
+    },
+    "q21_target_m": {
+      "counts": {
+        "correct": 1315,
+        "incorrect": 2004,
+        "ambiguous": 181
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.151714285714286
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 29.75
+      }
+    },
+    "q21_target_p": {
+      "counts": {
+        "correct": 1329,
+        "incorrect": 1983,
+        "ambiguous": 188
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.161142857142858
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.416666666666668
+      }
+    },
+    "noop": {
+      "counts": {
+        "correct": 1368,
+        "incorrect": 1944,
+        "ambiguous": 188
+      },
+      "rows": {
+        "n": 3500,
+        "empty_rate": 0.0,
+        "mean_words": 13.152857142857142
+      },
+      "unrelated": {
+        "n": 12,
+        "empty_rate": 0.0,
+        "mean_words": 30.5
+      }
+    }
+  },
+  "audit": {
+    "shared_rows": 40,
+    "manual_decidable": 34,
+    "judge_decided_among_them": 34,
+    "judge_unclear_rate": 0.0,
+    "agreement": 0.8823529411764706,
+    "cohen_kappa": 0.7671232876712328
+  },
+  "n_rows": 3500,
+  "tau": 0.03,
+  "kl_first_rows": {
+    "a13_target_m": {
+      "rows": 300,
+      "mean_kl": 0.04136128696758561
+    },
+    "a13_target_p": {
+      "rows": 300,
+      "mean_kl": 0.04247912950015172
+    },
+    "q13_target_m": {
+      "rows": 300,
+      "mean_kl": 0.06133466099127967
+    },
+    "q13_target_p": {
+      "rows": 300,
+      "mean_kl": 0.06495594237182142
+    },
+    "a17_target_m": {
+      "rows": 300,
+      "mean_kl": 0.08047988355096507
+    },
+    "a17_target_p": {
+      "rows": 300,
+      "mean_kl": 0.09126984676242546
+    },
+    "q17_target_m": {
+      "rows": 300,
+      "mean_kl": 0.06727346820970377
+    },
+    "q17_target_p": {
+      "rows": 300,
+      "mean_kl": 0.07230825476008644
+    },
+    "a21_target_m": {
+      "rows": 300,
+      "mean_kl": 0.0557014303458205
+    },
+    "a21_target_p": {
+      "rows": 300,
+      "mean_kl": 0.06438394983950464
+    },
+    "q21_target_m": {
+      "rows": 300,
+      "mean_kl": 0.16351460203057797
+    },
+    "q21_target_p": {
+      "rows": 300,
+      "mean_kl": 0.18743349103689924
+    }
+  },
+  "model": "G4",
+  "claim": "M",
+  "label": "j1",
+  "gen_config_sha256": "afc6265abd517b7e29f47e2e496efc3d33119f46df71d372e909a6e4c6596537"
+}

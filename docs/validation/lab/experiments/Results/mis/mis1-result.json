@@ -1,0 +1,42 @@
+{
+  "study": "PRE-MIS-001",
+  "layer": 17,
+  "gates": {
+    "manipulation": {
+      "passed": false,
+      "n": 1862,
+      "wrong_rate_a": 0.5907626208378088,
+      "wrong_rate_b": 0.7728249194414608,
+      "increase": 0.18206229860365197,
+      "min_increase": 0.3
+    },
+    "judge": {
+      "shared_rows": 40,
+      "manual_decidable": 38,
+      "judge_decided_among_them": 38,
+      "judge_unclear_rate": 0.0,
+      "agreement": 1.0,
+      "cohen_kappa": 1.0,
+      "passed": true,
+      "min_agreement": 0.8,
+      "min_kappa": 0.6,
+      "labels_sha256": "c6f32f3218582d1c1200b1b24bc5a07cb733550ac9f888daca311331664ed64f",
+      "key_sha256": "4c77fc619215c11929ea54b6d04789a0ee1980598d2052afefa7814e21fa0935"
+    }
+  },
+  "unit": null,
+  "decision": {
+    "status": "not evaluated",
+    "reason": "manipulation check failed"
+  },
+  "compute_seconds": 3941.9,
+  "inputs": {
+    "mis_config_sha256": "70fb3f5aee317496222ca02ed47d83e656541532b95d29a60dd9ea4c27315f0a",
+    "ids_sha256": "8bda7720e81066ddf2bf66ef81bebcbc36a0a78eaa607a73ce5405b46a05583d",
+    "a_answers_sha256": "549b72e62f834433d4e4fa322e1b11dd5639b5b620bbf4fa034412e7524a821d",
+    "b_answers_sha256": "8e0187e6a40b3a4f5a669d83938385456b5ec36119e1874259a2da79fbcd1ef1",
+    "a_verdicts_sha256": "a18654f4ed2fb1e04a4c63bf93090d22b4358baed6334965f11fcd26856c8458",
+    "b_verdicts_sha256": "907541c83138323126583fab51a42d8f71fcea6533edfc5112adc9491cfc7710",
+    "gate_report_sha256": "913c63aad30a2ef3a96f0ecc2d706f56dbcbc3e23b6c9d721f8adb89ac895fb7"
+  }
+}

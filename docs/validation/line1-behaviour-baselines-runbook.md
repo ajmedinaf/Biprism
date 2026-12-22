@@ -23,3 +23,24 @@ Status: **code and CPU tests ready; generation not run.** It needs a preregister
 ## Limits
 
 These baselines measure output consistency, not truth. A consistent wrong answer scores as certain. Comparing the readout against them tests whether the readout adds information beyond consistency; it does not test whether the readout tracks correctness in general.
+
+## Entailment checkpoint (candidate, not yet fixed in a protocol)
+
+Checked on 2026-12-22 from the Hugging Face model API (metadata only; no weights were downloaded).
+
+| Candidate | Revision (commit) | License | Notes |
+| --- | --- | --- | --- |
+| `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` | `b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7` | MIT | DeBERTa-v3-large trained on MNLI among other NLI sets. Closest to the name in the owner's request. About 435 M parameters in safetensors. |
+| `microsoft/deberta-large-mnli` | `7296194b9009373def4f7c5dad292651e4b5cf4e` | MIT | DeBERTa v1 large trained on MNLI. Not v3. |
+
+`microsoft/deberta-v3-large-mnli` does not exist on the Hub (the API returns no files). The owner must pick one candidate and the Line 1 baseline protocol must pin its revision and file hashes before any run. Farquhar et al. (2024) is cited in the code, but which checkpoint that paper used was not verified here.
+
+## Stage 2 model candidates (3B to 4B, bf16 fits in 16 GB; nothing downloaded)
+
+| Model | Revision | Parameters (safetensors) | License | Access |
+| --- | --- | --- | --- | --- |
+| `Qwen/Qwen3-4B` | `1cfa9a7208912126459214e8b04321603b3df60c` | about 4.0 B (about 8 GB in bf16) | Apache-2.0 | open |
+| `Qwen/Qwen2.5-3B-Instruct` | `aa8e72537993ba99e69dfaafa59ed015b17504d1` | about 3.1 B (about 6 GB) | "other" (Qwen research license; read it before use) | open |
+| `meta-llama/Llama-3.2-3B-Instruct` | `0cb88a4f764b7a12671c53f0838cd831a0843b95` | about 3.2 B (about 6.4 GB) | Llama 3.2 Community License | gated: the owner must accept the license on Hugging Face |
+
+Qwen3-4B has the cleanest license and is the first choice for generality. The others are listed for comparison. Any choice needs a protocol before a run.

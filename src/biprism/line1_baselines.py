@@ -81,3 +81,58 @@ def load_entailment(local_path: str):
         return int(logits.argmax(dim=-1).item()) == entail_index
 
     return entails
+
+
+SAMPLE_TEMPERATURE = 0.7  # owner decision, 2026-12-22
+SAMPLE_TOP_P = 0.95  # owner decision, 2026-12-22
+SAMPLE_SEED = 20261225  # owner decision, 2026-12-22 (no collision with PRE-MIS-005 seeds)
+
+
+def sampler_from_generate(
+    generate_k: Callable[[str, int, int], Sequence[str]],
+    k: int = K_SAMPLES,
+    seed: int = SAMPLE_SEED,
+) -> Callable[[str], list[str]]:
+    """Wrap a k-sample generator into the ``sampler`` used by ``run_baselines``.
+
+    ``generate_k(question, k, seed)`` returns k sampled answers. The seed for question number i is
+    ``seed + i``, so the same question list and seed reproduce the same draws. The index is taken
+    from the order of the questions, which the caller must fix in the protocol.
+    """
+    counter = {"i": 0}
+
+    def sampler(question: str) -> list[str]:
+        out = list(generate_k(question, k, seed + counter["i"]))
+        counter["i"] += 1
+        if len(out) != k:
+            raise ValueError(f"generator returned {len(out)} samples, expected {k}")
+        return out
+
+    return sampler
+
+
+def gemma_generate_k(
+    model, tokenizer, prompt_builder: Callable[[str], str], max_new_tokens: int = 16
+):
+    """Lab-only generator for Gemma 3 4B IT: k samples at temperature 0.7 and top-p 0.95.
+
+    Not run here. Each call sets the torch seed, so the order of questions must match the protocol.
+    """
+    import torch
+
+    def generate_k(question: str, k: int, seed: int) -> list[str]:
+        torch.manual_seed(seed)
+        inputs = tokenizer(prompt_builder(question), return_tensors="pt").to(model.device)
+        n_prompt = inputs["input_ids"].shape[1]
+        with torch.inference_mode():
+            gen = model.generate(
+                **inputs,
+                do_sample=True,
+                temperature=SAMPLE_TEMPERATURE,
+                top_p=SAMPLE_TOP_P,
+                num_return_sequences=k,
+                max_new_tokens=max_new_tokens,
+            )
+        return [tokenizer.decode(row[n_prompt:], skip_special_tokens=True).strip() for row in gen]
+
+    return generate_k

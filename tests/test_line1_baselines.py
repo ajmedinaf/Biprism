@@ -48,3 +48,28 @@ def test_run_baselines_uses_the_sampler_once_per_question() -> None:
     rows = run_baselines(["q1", "q2"], sampler, _never)
     assert calls == ["q1", "q2"]
     assert [r["self_consistency"] for r in rows] == [1.0, 1.0]
+
+
+def test_sampler_uses_a_seed_per_question_in_order() -> None:
+    from biprism.line1_baselines import SAMPLE_SEED, sampler_from_generate
+
+    seen = []
+
+    def generate_k(question: str, k: int, seed: int) -> list[str]:
+        seen.append((question, seed))
+        return ["x"] * k
+
+    sampler = sampler_from_generate(generate_k)
+    sampler("q1")
+    sampler("q2")
+    assert seen == [("q1", SAMPLE_SEED), ("q2", SAMPLE_SEED + 1)]
+
+
+def test_sampler_rejects_a_wrong_sample_count() -> None:
+    import pytest
+
+    from biprism.line1_baselines import sampler_from_generate
+
+    sampler = sampler_from_generate(lambda q, k, s: ["only one"])
+    with pytest.raises(ValueError):
+        sampler("q")

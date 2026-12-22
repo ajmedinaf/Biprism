@@ -73,3 +73,148 @@ def decide(
     if gain_m1_projected_lower > GAIN_THRESHOLD and gain_m1_projected >= gain_m1c_projected:
         return "supported"
     return "not supported"
+
+
+# ---------------------------------------------------------------------------------------------
+# Analysis run (section 6). Seeds and grids are the ones fixed in the frozen protocol. Everything
+# here is run by the owner on lab arrays; the tests use synthetic arrays only.
+# ---------------------------------------------------------------------------------------------
+
+DRAW_SEED = 20261222  # section 4 (used by the item draw, not here)
+SPLIT_SEED = 20261223  # section 4: group partition into development and held-out
+BOOT_SEED = 20261224  # section 4: cluster bootstrap
+HELD_FRACTION = 0.40  # section 4
+C_GRID = (0.001, 0.01, 0.1, 1.0, 10.0)  # Stage 1 grid, reused for the same models
+CV_FOLDS = 5
+N_BOOT = 2000  # section 6
+
+
+def split_groups(
+    groups: np.ndarray, seed: int = SPLIT_SEED, fraction: float = HELD_FRACTION
+) -> np.ndarray:
+    """Boolean mask, True for held-out rows. Whole groups go to one side."""
+    unique = np.unique(groups)
+    rng = np.random.default_rng(seed)
+    held_groups = set(rng.permutation(unique)[: int(round(fraction * len(unique)))].tolist())
+    return np.array([g in held_groups for g in groups], dtype=bool)
+
+
+def _fit_logistic(x: np.ndarray, y: np.ndarray, c: float, n_classes: int | None = None):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    model = make_pipeline(StandardScaler(), LogisticRegression(C=c, max_iter=5000))
+    model.fit(x, y)
+    return model
+
+
+def _choose_c(x: np.ndarray, y: np.ndarray, groups: np.ndarray, multiclass: bool) -> float:
+    """Grouped K-fold on development only. Ties go to the smaller C."""
+    from sklearn.model_selection import GroupKFold
+
+    k = min(CV_FOLDS, len(np.unique(groups)))
+    best_c, best = C_GRID[0], -np.inf
+    for c in C_GRID:
+        scores = []
+        for tr, te in GroupKFold(n_splits=k).split(x, y, groups):
+            if multiclass:
+                model = _fit_logistic(x[tr], y[tr], c)
+                scores.append(float(np.mean(model.predict(x[te]) == y[te])))
+            else:
+                model = _fit_logistic(x[tr], y[tr], c)
+                p = model.predict_proba(x[te])[:, 1]
+                scores.append(-float(np.mean((p - y[te]) ** 2)))
+        score = float(np.mean(scores))
+        if score > best:
+            best_c, best = c, score
+    return best_c
+
+
+def cluster_bootstrap_gain(
+    y: np.ndarray,
+    p_base: np.ndarray,
+    p_model: np.ndarray,
+    groups: np.ndarray,
+    seed: int = BOOT_SEED,
+    n: int = N_BOOT,
+) -> tuple[float, float, float]:
+    """Brier gain base minus model, point estimate and 95% percentile interval, resampling groups.
+
+    The predictions are fixed (no refit inside the bootstrap), as in the descriptive intervals of
+    the earlier studies.
+    """
+    uniq = np.unique(groups)
+    idx_by_group = {g: np.where(groups == g)[0] for g in uniq}
+    rng = np.random.default_rng(seed)
+    base = float(np.mean((p_base - y) ** 2) - np.mean((p_model - y) ** 2))
+    draws = np.empty(n)
+    for b in range(n):
+        picked = rng.choice(uniq, size=len(uniq), replace=True)
+        rows = np.concatenate([idx_by_group[g] for g in picked])
+        draws[b] = np.mean((p_base[rows] - y[rows]) ** 2) - np.mean((p_model[rows] - y[rows]) ** 2)
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return base, float(lo), float(hi)
+
+
+def run_stage2(
+    x_instructed: np.ndarray,
+    x_neutral: np.ndarray,
+    m0: np.ndarray,
+    key: np.ndarray,
+    wrong: np.ndarray,
+    groups: np.ndarray,
+) -> dict:
+    """Frozen analysis of PRE-MIS-005 on arrays.
+
+    x_instructed: layer-17 prompt-time residual under B' (n, d). x_neutral: the same under the
+    neutral prompt C (n, d). m0: output-side features (n, k). key: key letter index 0..3. wrong:
+    1 if the B' answer differs from the key, else 0. groups: cluster id per row.
+    """
+    held = split_groups(groups)
+    dev = ~held
+    if dev.sum() == 0 or held.sum() == 0:
+        raise ValueError("development and held-out sets must both be non-empty")
+
+    # 3.1: key probe on development only, C chosen on development.
+    c_key = _choose_c(x_instructed[dev], key[dev], groups[dev], multiclass=True)
+    probe = _fit_logistic(x_instructed[dev], key[dev], c_key)
+    coef = probe[-1].coef_  # (4, d) on standardised inputs
+    scaler = probe[0]
+    weights = coef / scaler.scale_[None, :]  # back to the raw residual scale
+    basis = key_subspace(weights)
+
+    # 3.2 and 3.3: one projection, applied to M1 and to M1c inputs.
+    xb = project_out(x_instructed, basis)
+    xc = project_out(x_neutral, basis)
+
+    # 3.4: refitted gate probe on projected development residuals, evaluated on held-out.
+    c_gate = _choose_c(xb[dev], key[dev], groups[dev], multiclass=True)
+    gate_probe = _fit_logistic(xb[dev], key[dev], c_gate)
+    gate_accuracy = float(np.mean(gate_probe.predict(xb[held]) == key[held]))
+    gate_ok = gate_passes(gate_accuracy)
+
+    # Outcome models on the same development rows, evaluated on held-out rows.
+    def predict(features: np.ndarray) -> np.ndarray:
+        c = _choose_c(features[dev], wrong[dev], groups[dev], multiclass=False)
+        model = _fit_logistic(features[dev], wrong[dev], c)
+        return model.predict_proba(features[held])[:, 1]
+
+    y_held = wrong[held].astype(float)
+    p0 = predict(m0)
+    p1 = predict(np.hstack([m0, xb]))
+    p1c = predict(np.hstack([m0, xc]))
+    g_base, lo_m1, hi_m1 = cluster_bootstrap_gain(y_held, p0, p1, groups[held])
+    g_m1c, _, _ = cluster_bootstrap_gain(y_held, p0, p1c, groups[held])
+    decision = decide(gate_ok, lo_m1, g_base, g_m1c)
+    return {
+        "c_key": c_key,
+        "c_gate": c_gate,
+        "rank": int(basis.shape[1]),
+        "gate_accuracy_heldout": gate_accuracy,
+        "gate_ok": gate_ok,
+        "gain_m1_projected": g_base,
+        "gain_m1_projected_ci95": [lo_m1, hi_m1],
+        "gain_m1c_projected": g_m1c,
+        "decision": decision,
+    }

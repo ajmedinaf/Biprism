@@ -69,3 +69,39 @@ def test_supported_needs_lower_bound_above_threshold_and_m1_not_below_m1c() -> N
     assert decide(True, 0.010, 0.13, 0.08) == "not supported"  # lower bound equal, not above
     assert decide(True, 0.012, 0.07, 0.08) == "not supported"  # M1 smaller than M1c
     assert decide(True, 0.012, 0.08, 0.08) == "supported"  # equal is allowed
+
+
+def _synthetic(n: int = 400, d: int = 24, seed: int = 7):
+    rng = np.random.default_rng(seed)
+    groups = np.repeat(np.arange(n // 4), 4)
+    key = rng.integers(0, 4, size=n)
+    signal = rng.normal(size=(n, d))
+    # Key-letter information that projection must remove.
+    key_dirs = rng.normal(size=(4, d))
+    x_b = signal + 2.0 * key_dirs[key]
+    x_c = signal + 2.0 * key_dirs[key] * 0.5
+    m0 = rng.normal(size=(n, 2))
+    wrong = (rng.random(n) < 0.5).astype(int)
+    return x_b, x_c, m0, key, wrong, groups
+
+
+def test_split_groups_keeps_whole_groups_and_is_seeded() -> None:
+    from biprism.mis5_stage2 import split_groups
+
+    groups = np.repeat(np.arange(50), 4)
+    a = split_groups(groups)
+    assert np.array_equal(a, split_groups(groups))  # deterministic
+    for g in np.unique(groups):
+        assert len(set(a[groups == g])) == 1  # whole groups on one side
+    assert 0.3 < a.mean() < 0.5
+
+
+def test_run_stage2_plumbing_on_synthetic_arrays() -> None:
+    from biprism.mis5_stage2 import run_stage2
+
+    x_b, x_c, m0, key, wrong, groups = _synthetic()
+    out = run_stage2(x_b, x_c, m0, key, wrong, groups)
+    assert out["rank"] <= 3
+    assert out["decision"] in {"cannot be established", "supported", "not supported"}
+    lo, hi = out["gain_m1_projected_ci95"]
+    assert lo <= hi

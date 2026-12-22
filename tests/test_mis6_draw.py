@@ -1,7 +1,7 @@
 """CPU checks for the PRE-MIS-006 draw constants and disjointness helper."""
 
-from biprism.mis6_draw import DRAW_SEED, N_ITEMS
 from biprism.mis5_draw import draw_ids
+from biprism.mis6_draw import DRAW_SEED, N_ITEMS
 
 
 def test_constants_match_owner_decision() -> None:

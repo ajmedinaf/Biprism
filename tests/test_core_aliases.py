@@ -5,8 +5,22 @@ import importlib
 import pytest
 
 CORE_MODULES = [
-    "models", "modelio", "capture", "sae", "metrics", "splits", "provenance", "text",
-    "behaviour_baselines", "ptrue", "config", "data", "grading", "intervene", "analysis", "combine",
+    "models",
+    "modelio",
+    "capture",
+    "sae",
+    "metrics",
+    "splits",
+    "provenance",
+    "text",
+    "behaviour_baselines",
+    "ptrue",
+    "config",
+    "data",
+    "grading",
+    "intervene",
+    "analysis",
+    "combine",
 ]
 
 

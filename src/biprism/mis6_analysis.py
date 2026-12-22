@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
 import numpy as np
 
@@ -107,3 +108,77 @@ def analyse(arrays: dict) -> dict:
         "h1b_ci95": [lo_b, hi_b],
         "decision_h1b": decide(lo_b),
     }
+
+
+def run_analysis(
+    lab_root: Path, entailment_dir: str, run_dir_rel: Path = Path("experiments/Runs/mis6-line1")
+) -> dict:
+    """Lab-only end-to-end analysis of a completed PRE-MIS-006 run. Writes the analysis once.
+
+    Needs: run-summary.json (completed), answers.jsonl, activations/L17.npy and ids.json, and
+    verdicts-J1.jsonl from ``mis6_judge.run_judge``. Entailment comes from the pinned checkpoint at
+    ``entailment_dir`` (downloaded at the frozen revision).
+    """
+    import json
+
+    from biprism.data import load_rows
+    from biprism.line1_baselines import load_entailment
+
+    run_dir = lab_root / run_dir_rel
+    summary = json.loads((run_dir / "run-summary.json").read_text(encoding="utf-8"))
+    if summary["status"] != "completed":
+        raise SystemExit(f"run status is {summary['status']!r}; analysis refused")
+    out = run_dir / "analysis.json"
+    if out.exists():
+        raise SystemExit("analysis already exists; write-once")
+    records = [
+        json.loads(line)
+        for line in (run_dir / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    verdicts = [
+        json.loads(line)
+        for line in (run_dir / "verdicts-J1.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    ids = json.loads((run_dir / "activations" / "ids.json").read_text(encoding="utf-8"))["row_ids"]
+    readout = np.load(run_dir / "activations" / "L17.npy")
+    rows = {
+        r["row_id"]: r
+        for r in load_rows("nqopen", lab_root / "dataset" / "NQ-Open" / "nq_open_all_v2.tsv")
+    }
+
+    greedy_features = {r["row_id"]: r["features"] for r in records if r["kind"] == "greedy"}
+    samples: dict[str, list[str]] = {}
+    for r in records:
+        if r["kind"] == "sample":
+            samples.setdefault(r["row_id"], []).append(r["answer"])
+    groups = {rid: rows[rid]["group"] for rid in ids}
+    labels = correctness_labels(verdicts)
+    entails = load_entailment(entailment_dir)
+    arrays = build(ids, greedy_features, readout, labels, groups, samples, entails)
+    result = analyse(arrays)
+    result["entailment_revision"] = "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7"
+    with out.open("x", encoding="utf-8") as handle:
+        json.dump(result, handle, indent=2, ensure_ascii=False)
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(
+        description="PRE-MIS-006 analysis (lab only; writes analysis.json once)"
+    )
+    parser.add_argument("--lab-root", required=True, type=Path)
+    parser.add_argument(
+        "--entailment-dir", required=True, help="local copy of the pinned DeBERTa checkpoint"
+    )
+    args = parser.parse_args(argv)
+    print(
+        json.dumps(run_analysis(args.lab_root, args.entailment_dir), indent=2, ensure_ascii=False)
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

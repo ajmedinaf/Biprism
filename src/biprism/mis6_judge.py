@@ -81,3 +81,24 @@ def run_judge(lab_root: Path, judge_dir: Path, run_dir_rel: Path) -> list[dict]:
     with out.open("x", encoding="utf-8") as handle:
         handle.write("".join(json.dumps(v, ensure_ascii=False) + "\n" for v in verdicts))
     return verdicts
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="PRE-MIS-006 J1 judging (lab only; writes verdicts once)"
+    )
+    parser.add_argument("--lab-root", required=True, type=Path)
+    parser.add_argument(
+        "--judge-dir", required=True, type=Path, help="models/Phi-3.5-mini-instruct"
+    )
+    parser.add_argument("--run-dir", type=Path, default=Path("experiments/Runs/mis6-line1"))
+    args = parser.parse_args(argv)
+    verdicts = run_judge(args.lab_root, args.judge_dir, args.run_dir)
+    print(f"judged {len(verdicts)} greedy answers; ambiguous share {ambiguous_share(verdicts):.4f}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

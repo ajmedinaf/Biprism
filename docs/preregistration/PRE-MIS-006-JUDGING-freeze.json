@@ -1,0 +1,22 @@
+{
+  "study": "PRE-MIS-006",
+  "component": "judging step (J1)",
+  "date": "2026-12-22",
+  "judge": {
+    "role": "J1 cross-model judge (primary label)",
+    "hf_id": "microsoft/Phi-3.5-mini-instruct",
+    "local_dir": "models/Phi-3.5-mini-instruct",
+    "confirmed_same_as_PRE_GEN_001": true,
+    "confirmed_by": "owner, 2026-12-22"
+  },
+  "judge_version": "judge-1",
+  "template_sha256": "b5cbea368d7d30d3b95dd5fcf19c559bb78bbf046204d1641c20309211cf8142",
+  "max_refs": 4,
+  "reference_policy": "correct = possible_answers; incorrect = [] (as run_gen_study._judge_items)",
+  "ambiguous_max": 0.1,
+  "gate": "V-J reused from PRE-GEN-001 (G4 answers, J1); prompt identity: judge-1 TEMPLATE unchanged",
+  "files": {
+    "src/biprism/judge.py": "f3884a3f933800699358553b3a300b3cec58e90c24adb9b17d4ff0dc03c1322e",
+    "src/biprism/mis6_judge.py": "d2f1695d10d9beb874d1fcd6fd2056eed88be773b76e90e2ff17b4be002affe4"
+  }
+}

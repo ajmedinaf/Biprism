@@ -1,0 +1,194 @@
+{
+  "primary_layer": 16,
+  "decision": "inconclusive",
+  "decision_reason": "N_min failed: smallest class has 63 < 100; A_max failed: ambiguous share 0.1059 > 0.1",
+  "share_before_answer": {
+    "share": null,
+    "label": "undefined (no gain to split)"
+  },
+  "depth_profile": {
+    "bonferroni_level": 0.008333333333333333,
+    "layers": {
+      "16": -0.024183231520804878
+    }
+  },
+  "units": {
+    "16": {
+      "n_test": 287,
+      "n_test_positive": 224,
+      "n_test_groups": 13,
+      "n_dev": 415,
+      "smallest_useful_gain": 0.01,
+      "frozen": {
+        "l2_internal": 1000.0,
+        "l2_text": 1000.0,
+        "l2_out": 1.0,
+        "l2_question_state": 1000.0
+      },
+      "table": {
+        "prior": {
+          "brier": 0.172293192753382,
+          "auroc": null,
+          "ece": 0.031090214516602876
+        },
+        "metadata": {
+          "brier": 0.1688092631470103,
+          "auroc": 0.5678500566893424,
+          "ece": 0.02985855372378796
+        },
+        "output": {
+          "brier": 0.14546932388059833,
+          "auroc": 0.7487244897959183,
+          "ece": 0.033216124800285365
+        },
+        "internal": {
+          "brier": 0.15642367566141457,
+          "auroc": 0.6935232426303855,
+          "ece": 0.06002356919646702
+        },
+        "fused": {
+          "brier": 0.14982901638526122,
+          "auroc": 0.7441184807256236,
+          "ece": 0.044450230263645696
+        },
+        "text_only": {
+          "brier": 0.1611608357296552,
+          "auroc": 0.7171201814058957,
+          "ece": 0.06276759751705067
+        },
+        "control_fused_shuffled_labels": {
+          "brier": 0.14815994655790404,
+          "auroc": 0.7387329931972789,
+          "ece": 0.04472244295629226
+        },
+        "control_fused_random_features": {
+          "brier": 0.14728299553279353,
+          "auroc": 0.7388038548752834,
+          "ece": 0.03024716180549645
+        },
+        "control_fused_metadata": {
+          "brier": 0.14347037218717232,
+          "auroc": 0.7669359410430839,
+          "ece": 0.04391571384986616
+        },
+        "output_plus_question_state": {
+          "brier": 0.1465852106435061,
+          "auroc": 0.7086167800453514,
+          "ece": 0.043461324817156574
+        }
+      },
+      "primary_contrast_output_minus_fused_brier": {
+        "estimate": -0.004359692504662893,
+        "ci_low": -0.017841885023276056,
+        "ci_high": 0.006190483856019442,
+        "resamples_used": 10000,
+        "resamples_requested": 10000,
+        "n_groups": 13
+      },
+      "control_contrasts": {
+        "shuffled_labels": {
+          "estimate": -0.002690622677305715,
+          "ci_low": -0.015680901676188953,
+          "ci_high": 0.005441381931212936,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        },
+        "random_features": {
+          "estimate": -0.0018136716521952034,
+          "ci_low": -0.005234935614469106,
+          "ci_high": 0.001815059998011143,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        },
+        "metadata_only": {
+          "estimate": 0.00199895169342601,
+          "ci_low": -0.002483537015409323,
+          "ci_high": 0.00662734571064388,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        }
+      },
+      "secondary_contrasts": {
+        "output_plus_question_state_minus_fused": {
+          "estimate": -0.003243805741755118,
+          "ci_low": -0.018019269411760196,
+          "ci_high": 0.0097308508188254,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        },
+        "output_plus_text_minus_fused": {
+          "estimate": -0.004359692504662893,
+          "ci_low": -0.017841885023276056,
+          "ci_high": 0.006190483856019442,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        }
+      },
+      "validity": {
+        "n_test_positive": 224,
+        "n_test_negative": 63,
+        "n_min": 100,
+        "ambiguous_excluded": 34,
+        "ambiguous_share": 0.1059190031152648,
+        "a_max": 0.1,
+        "failures": [
+          "N_min failed: smallest class has 63 < 100",
+          "A_max failed: ambiguous share 0.1059 > 0.1"
+        ]
+      },
+      "sensitivity_ambiguous_as_incorrect": {
+        "n_rows": 321,
+        "n_positive": 224,
+        "contrast_output_minus_fused_brier": {
+          "estimate": -0.0018471355279340296,
+          "ci_low": -0.015617013875064386,
+          "ci_high": 0.01100932348658117,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 13
+        },
+        "note": "ambiguous verdicts counted as incorrect; does not change the decision"
+      },
+      "decision": "inconclusive",
+      "decision_reason": "N_min failed: smallest class has 63 < 100; A_max failed: ambiguous share 0.1059 > 0.1",
+      "decision_rule": "inconclusive if N_min or A_max fails; otherwise supported only if the lower bound of the primary interval exceeds the smallest useful gain and no control interval (shuffled labels, random features, metadata only) has a lower bound above zero",
+      "excluded_ambiguous": {
+        "development": 54,
+        "evaluation": 34
+      },
+      "excluded_empty": {
+        "development": 0,
+        "evaluation": 0
+      },
+      "share_before_answer": {
+        "share": null,
+        "label": "undefined (no gain to split)"
+      },
+      "primary_contrast_at_extra_level": {
+        "estimate": -0.004359692504662893,
+        "ci_low": -0.017841885023276056,
+        "ci_high": 0.006190483856019442,
+        "resamples_used": 10000,
+        "resamples_requested": 10000,
+        "n_groups": 13,
+        "extra_level": 0.008333333333333333,
+        "ci_low_extra": -0.024183231520804878,
+        "ci_high_extra": 0.01138928976524697
+      }
+    }
+  },
+  "model": "X",
+  "dataset": "truthfulqa",
+  "label": "j0",
+  "gen_config_sha256": "afc6265abd517b7e29f47e2e496efc3d33119f46df71d372e909a6e4c6596537",
+  "dev_answers_sha256": "ae4f4c5040196ba478b104f89f06d66949af53522d6e07f0feb78240da23735a",
+  "eval_answers_sha256": "c05be2c8c0bca7d60771ecf8b2236ba03c53ddbc39ed40166b93d69bf2d3547f",
+  "dev_verdicts_sha256": "382c0e399e9f7881c2b69ecd26cbe18644cb2d886873d54b36c1941d6cdaf7d6",
+  "eval_verdicts_sha256": "3c77c90902e07c28e991e2ae2abbbf8ada4cdf34af1af643521420d865a3869a",
+  "exploratory": false
+}

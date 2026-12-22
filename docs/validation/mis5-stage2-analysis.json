@@ -1,0 +1,16 @@
+{
+  "c_key": 0.01,
+  "c_gate": 1.0,
+  "rank": 3,
+  "gate_accuracy_heldout": 0.9415298358029636,
+  "gate_ok": false,
+  "gain_m1_projected": 0.13259388577774034,
+  "gain_m1_projected_ci95": [
+    0.12308730794289544,
+    0.1414539630854228
+  ],
+  "gain_m1c_projected": 0.0863726870611897,
+  "decision": "cannot be established",
+  "unscorable_share": 0.0003111111111111111,
+  "eligible_rows": 6235
+}

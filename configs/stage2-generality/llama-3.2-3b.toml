@@ -1,0 +1,15 @@
+# Phase 2.3 candidate (second family). NOT preregistered. Gated: accept the licence on Hugging Face first.
+[model]
+id = "meta-llama/Llama-3.2-3B-Instruct"
+revision = "0cb88a4f764b7a12671c53f0838cd831a0843b95"  # Hub commit checked 2026-12-22
+license = "Llama 3.2 Community License"
+dtype = "bfloat16"  # about 6.4 GB of weights
+attn_implementation = "eager"
+
+[generation]
+max_new_tokens = 32
+temperature = 0.0
+
+[status]
+downloaded = false
+run = false

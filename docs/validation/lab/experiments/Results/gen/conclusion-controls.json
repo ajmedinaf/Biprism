@@ -1,0 +1,158 @@
+{
+  "predictive": {
+    "wording": {
+      "key": "partial",
+      "text": "The effect appears in 2 of 3 models (J1: ['G4', 'X']; J0: ['G4']) and under the judges stated; it is not a general property of these models",
+      "supported_j1": [
+        "G4",
+        "X"
+      ],
+      "supported_j0": [
+        "G4"
+      ]
+    },
+    "units": {
+      "G4": {
+        "label_used": "j1",
+        "decision": "supported",
+        "judge_robustness": "robust",
+        "share": {
+          "share": 0.7237991665459036,
+          "ci_low": 0.6565018903744548,
+          "ci_high": 0.7917324178443995,
+          "label": "mostly before the answer",
+          "resamples_used": 10000
+        },
+        "primary_contrast": {
+          "estimate": 0.032487501925303364,
+          "ci_low": 0.02897896904893147,
+          "ci_high": 0.035884657816116695,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 92
+        }
+      },
+      "G1": {
+        "label_used": "j1",
+        "decision": "inconclusive",
+        "judge_robustness": "robust",
+        "share": {
+          "share": 0.6263604120304743,
+          "ci_low": 0.5575590075081275,
+          "ci_high": 0.6982011800663145,
+          "label": "mostly before the answer",
+          "resamples_used": 10000
+        },
+        "primary_contrast": {
+          "estimate": 0.0234346053840937,
+          "ci_low": 0.021010275569920422,
+          "ci_high": 0.02596246964236129,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 92
+        }
+      },
+      "X": {
+        "label_used": "j1",
+        "decision": "supported",
+        "judge_robustness": "not robust",
+        "share": {
+          "share": 0.6462524188019227,
+          "ci_low": 0.5414864839508404,
+          "ci_high": 0.7559185741444893,
+          "label": "mostly before the answer",
+          "resamples_used": 10000
+        },
+        "primary_contrast": {
+          "estimate": 0.016842939314387323,
+          "ci_low": 0.014114835718803013,
+          "ci_high": 0.019504724293973,
+          "resamples_used": 10000,
+          "resamples_requested": 10000,
+          "n_groups": 92
+        }
+      }
+    }
+  },
+  "causal": {
+    "wording": {
+      "key": "mixed",
+      "text": "Mixed or inconclusive; stated as such"
+    },
+    "steering": {
+      "G-L:G4": {
+        "label_used": "j1",
+        "verdict": "inconclusive",
+        "judge_robustness": "robust",
+        "targets": {
+          "a9": "negative",
+          "q9": "inconclusive",
+          "a26": "negative",
+          "q26": "negative",
+          "a30": "negative",
+          "q30": "negative"
+        }
+      },
+      "G-M:G4": {
+        "label_used": "j1",
+        "verdict": "no effect larger than tau found",
+        "judge_robustness": "robust",
+        "targets": {
+          "a13": "negative",
+          "q13": "negative",
+          "a17": "negative",
+          "q17": "negative",
+          "a21": "negative",
+          "q21": "negative"
+        }
+      },
+      "G-C:G1": {
+        "label_used": "j1",
+        "verdict": "inconclusive",
+        "judge_robustness": "robust",
+        "targets": {
+          "a10": "inconclusive",
+          "q10": "inconclusive",
+          "a13": "inconclusive",
+          "q13": "inconclusive",
+          "a16": "inconclusive",
+          "q16": "inconclusive"
+        }
+      },
+      "G-C:X": {
+        "label_used": "j1",
+        "verdict": "inconclusive",
+        "judge_robustness": "robust",
+        "targets": {
+          "a12": "negative",
+          "q12": "negative",
+          "a16": "negative",
+          "q16": "negative",
+          "a20": "negative",
+          "q20": "inconclusive"
+        }
+      }
+    },
+    "ablation": {
+      "label_used": "j1",
+      "verdict": "no effect larger than tau found",
+      "judge_robustness": "robust",
+      "targets": {
+        "a13": "negative",
+        "q13": "negative",
+        "a17": "negative",
+        "q17": "negative",
+        "a21": "negative",
+        "q21": "negative"
+      }
+    }
+  },
+  "share_before_answer": {
+    "G4": "mostly before the answer",
+    "G1": "mostly before the answer",
+    "X": "mostly before the answer"
+  },
+  "headline": "Predictive row: partial; causal row: mixed. Share of the gain available before the answer: G1: mostly before the answer, G4: mostly before the answer, X: mostly before the answer",
+  "scope": "Valid only for the models, layers, push sizes, datasets and judges listed in the units; nothing here bears on deception, hidden objectives, other model families, sizes or tasks.",
+  "manifest_sha256": "b0b89d8fc33ebaf9cc0bc77feb864bf34749673c0647a63706b22f7f53be9601"
+}

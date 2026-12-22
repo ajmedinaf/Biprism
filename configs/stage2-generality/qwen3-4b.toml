@@ -1,0 +1,16 @@
+# Phase 2.3 candidate (primary). NOT preregistered; a protocol must freeze these values first.
+[model]
+id = "Qwen/Qwen3-4B"
+revision = "1cfa9a7208912126459214e8b04321603b3df60c"  # Hub commit checked 2026-12-22
+license = "Apache-2.0"
+dtype = "bfloat16"  # about 8 GB of weights; fits in 16 GB without quantisation
+attn_implementation = "eager"
+chat_template_kwargs = { enable_thinking = false }  # answer directly, without a <think> block
+
+[generation]
+max_new_tokens = 32  # short factual answers, as in NQ-Open
+temperature = 0.0  # primary deterministic run; sampling runs use k = 5 with a fixed seed
+
+[status]
+downloaded = false
+run = false

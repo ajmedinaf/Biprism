@@ -1,0 +1,25 @@
+{
+  "study": "PRE-MIS-006",
+  "amendment": {
+    "path": "docs/preregistration/PRE-MIS-006-AMENDMENT-1-2026-12-22.md",
+    "bytes": 3297,
+    "sha256": "be2e22b2b003471817ec799f46d50e5f08b6190377e53966193cd87393cedeb0"
+  },
+  "date": "2026-12-22",
+  "amends": {
+    "path": "docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md",
+    "sha256": "23dc86665309ea80ede19249c0285de1e821df6a7c5649b4c20ef07ef5d1234a"
+  },
+  "changes": {
+    "n_items": 5000,
+    "held_out_rows_approx": 2000,
+    "cap_s": 18000,
+    "greedy_and_features_and_readout": "answers.answer_one"
+  },
+  "power": {
+    "at_0_02": 0.85,
+    "at_0_03": ">0.999"
+  },
+  "tag": "not created here; owner pushes",
+  "not_run": true
+}

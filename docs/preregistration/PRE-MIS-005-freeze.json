@@ -1,0 +1,20 @@
+{
+  "study": "PRE-MIS-005",
+  "revision": 3,
+  "approved_draft_commit": "9272bd4",
+  "approval": "owner, 2026-12-22 17:00 UTC (relay note: draft v3 approved as is; gate and seeds confirmed)",
+  "protocol": {
+    "path": "docs/preregistration/PRE-MIS-005-STAGE2-2026-12-22.md",
+    "bytes": 5065,
+    "sha256": "9e81715943f3744cab6b885dd6643596d9b37f0707b3105cdd4291e3016ab214"
+  },
+  "depends_on": {
+    "PRE-MIS-004-STAGE1-PROTOCOL-r2-2026-12-11.md": "534ad9ec13ea2840dd35c9d6c73f47624bd6142603b7faf8164faec9e90c8577"
+  },
+  "seeds": {
+    "DRAW_SEED": 20261222,
+    "SPLIT_SEED": 20261223,
+    "BOOT_SEED": 20261224
+  },
+  "not_run": true
+}

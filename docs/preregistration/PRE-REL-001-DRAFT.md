@@ -160,7 +160,19 @@ By question type, both pilots together, with the rule of section 2. This was com
 
 Dates and places can be right at several levels of detail, and names rarely can. The author accepted a change to "who" questions only on 2026-12-23, with the same rule and limits.
 
-**Third pilot.** 120 other used "who" questions, seed 31416008. The scope and the seed were pushed before any answer was generated. Result: pending. If P2 fails again, this rule is not tried again on NQ-Open.
+**Third pilot.** 120 other used "who" questions, seed 31416008. The scope and the seed were pushed before any answer was generated. If P2 fails again, this rule is not tried again on NQ-Open. Run on 2026-12-23, 14:20 to 14:26 UTC, commit `4ecf2dc`.
+
+| Gate | Result |
+| --- | --- |
+| P1 Time | Met: 3.6 h projected |
+| P2 Rule | Not measured: P4 failed first, so the author was not asked to label the sheet |
+| P3 Trivial rival | Met |
+| P4 Both outcomes | **Not met: the rule accepts 11 of 120 answers, 9.2% (needs 10%)** |
+| P5 Approval | Given on 2026-12-23 on condition that the gates are met. They are not |
+
+Truncated answers: 2.5%.
+
+Over the 235 "who" questions of the three pilots, the rule accepts 29 (12.3%). With 4,320 questions, the chance of the 200 correct test rows that R3 needs would be about 0.67. **The study is not frozen and nothing is drawn.** The author decides whether it continues in another form.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 

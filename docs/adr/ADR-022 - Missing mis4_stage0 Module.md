@@ -37,14 +37,14 @@ Three modules import `biprism.mis4_stage0`: `mis4_cal.py` (frozen, PRE-MIS-004 c
 - The pure Stage 1 code (`mis4_stage1.py`, `mis4_stage1_draw.py`, `mis4_stage1_keyprobe.py`) and its `selftest` do not depend on the missing module and remain testable.
 - The published results are not affected by this record. Only reproduction of the generation step is.
 
-## Resolution (2026-12-22)
+## Resolution, first record (2026-12-22)
 
 - Restored `src/biprism/mis4_stage0.py` verbatim from `workspace/Biprism-causal/src/biprism/mis4_stage0.py` (`16,541` bytes, `391` lines).
 - Verified line 30: `PROMPT_C_VERSION = "mc-C-1"`.
 - Recorded SHA-256: `cd7b3927be439c0575c2bf44ccd7f81202fc4d12cb4cde3a9465b3151c637ff8` (also pinned in `tests/test_mis4_stage1.py` and preserved with `-text` in `.gitattributes`).
 - Removed `biprism.mis4_cal` and `biprism.mis4_stage1_smoke` from `KNOWN_BROKEN_IMPORTS`; both now import cleanly in the CPU-only dev environment. `biprism.mis4_stage1_driver` remains listed only because it imports optional `torch` at module level.
 
-## Resolution (2026-12-22)
+## Resolution, owner restoration (2026-12-22)
 
 The owner restored `src/biprism/mis4_stage0.py` from the laboratory working copy, unchanged, on commit `b167232` of `feature/project-thread-9hfenr`.
 

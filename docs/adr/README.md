@@ -12,9 +12,9 @@ Architecture and research decisions for Biprism, in numeric order. Files are nam
 | 020 | Line 2 Objective Scoring Without Human Labels | recorded |
 | 021 | Freeze Tag Recreation and PRE-MIS-001 Deviation Record | recorded |
 | 021b | Freeze Tag Recreation and PRE-MIS-004 Deviation Record | short addendum (see below) |
-| 022 | Missing mis4_stage0 Module | recorded; restoration pending |
+| 022 | Missing mis4_stage0 Module | resolved (2026-12-22) |
+| 023 | Core and Study Boundary | accepted (2026-12-22) |
 
 ## Note on the two ADR-021 files
 
 Two files carry the number 21 because the freeze-tag record was written twice, once for each preregistration branch. The full record is `ADR-021 - Freeze Tag Recreation and PRE-MIS-001 Deviation Record.md`. The PRE-MIS-004 file is a short addendum; it was renamed to `ADR-021b` on 2026-12-22 so that the number is unique. Its content is unchanged. No frozen protocol refers to its old file name (checked by search).
-- [ADR-023 - Core and Study Boundary](ADR-023%20-%20Core%20and%20Study%20Boundary.md)

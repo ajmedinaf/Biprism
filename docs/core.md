@@ -59,6 +59,10 @@ Single command, fixed order of rungs:
 
 Rules carried over from the protocols: the runner refuses to overwrite a finished run; a rung that fails stops the ladder and is recorded; no metric or threshold is chosen after results are seen. Each rung's pass criterion comes from the TOML file and is hashed with it.
 
+## Out of scope: causal rung
+
+The ladder's causal rung (steering at ±2σ, mean ablation and orthogonal controls) is **not implemented** in `biprism.runner`. A causal criterion needs a preregistered target metric, an effect threshold and controls before any run. Choosing those in code now would define a protocol without a preregistration, which the project does not allow. The runner therefore records the rung as an error. Implementing it is a separate step with its own protocol. The primitives it would use (`steer`, `ablate`, `apply_rows`, `decide_causal`) are already in `biprism.core.intervene`.
+
 ## Decisions (approved 2026-12-23)
 
 1. The runner lives in `biprism.runner`, a layer that uses `biprism.core`. `biprism.core` stays a library of primitives, with no CLI or orchestration.

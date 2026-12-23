@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "biprism"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Research software for mechanistic interpretability of language models."
 readme = "README.md"
 license = "Apache-2.0"
@@ -18,6 +18,9 @@ Repository = "https://github.com/ajmedinaf/Biprism"
 # Runtime extras. The base package has no required dependencies and only uses the standard
 # library plus numpy in its CPU-only modules. The GPU stack is installed separately, see
 # docs/reproducibility.md: on AMD the PyTorch ROCm build comes from its own index.
+[project.scripts]
+biprism = "biprism.runner.cli:main"
+
 [project.optional-dependencies]
 research = [
     "torch>=2.12,<3",

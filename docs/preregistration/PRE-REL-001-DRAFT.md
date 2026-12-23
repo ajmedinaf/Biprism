@@ -111,10 +111,23 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 | Gate | Result |
 | --- | --- |
 | P1 Time | **Not met under the original limit: 4.62 h projected against 4 h.** Met under the adjusted limit of 5 h. The projection counts the first batch, which took 186 s with a cold start. The other four took 48 to 75 s, 2.74 s per question. Counting one cold start per shard gives about 3.7 h, but that formula was written after seeing the result. It was not used |
-| P2 Rule | Pending: the author's blind labels |
+| P2 Rule | **Not met.** Agreement 0.860 (needs 0.85), kappa 0.560 (needs 0.60), 114 decided rows and 6 ambiguous |
 | P3 Trivial rival | Met |
-| P4 Both outcomes | Met. The share is withheld until the labels are in |
+| P4 Both outcomes | Met: the rule accepts 15 of 120 answers |
 | P5 Approval | Pending |
+
+**Rule audit, 2026-12-23.** The author labelled the 120 answers without seeing the rule's decisions: 29 correct, 85 incorrect, 6 ambiguous. The rule missed 15 of the 29 correct answers and accepted 1 of the 85 incorrect ones. Most misses are an answer less precise than the gold answer (a year for a full date) or an open question with many valid wordings. The labels stay in the laboratory (SHA-256 `6730204e04fcb78a993ae52df2fd0dbafc12a02cf8260ad1f11975f3342db10e`).
+
+Two changes were explored on the same labels. These figures choose a proposal; they do not validate it.
+
+| Rule | Questions | Rows | Agreement | Kappa | Correct answers missed | Incorrect accepted |
+| --- | --- | --- | --- | --- | --- | --- |
+| As drafted | All | 114 | 0.860 | 0.560 | 15 of 29 | 1 of 85 |
+| Span in either direction | All | 114 | 0.886 | 0.656 | 12 of 29 | 1 of 85 |
+| As drafted | Who, when, where, how many | 80 | 0.887 | 0.644 | 8 of 19 | 1 of 61 |
+| **Span in either direction (proposed)** | **Who, when, where, how many** | 80 | 0.925 | 0.777 | 5 of 19 | 1 of 61 |
+
+"Span in either direction" also accepts an answer that is itself a whole-word part of a gold alias. A token-overlap rule was tried too and was not better. The proposal waits for the author. If accepted, P2 is repeated on 120 new used questions with the same limits.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 

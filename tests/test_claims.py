@@ -44,3 +44,18 @@ def test_frozen_files_match_their_manifests() -> None:
     assert problems == []
     assert len(explained) == 5, explained
     assert matching >= 40
+
+
+def test_multiplicity_file_is_current() -> None:
+    path = ROOT / "scripts" / "multiplicity.py"
+    spec = importlib.util.spec_from_file_location("multiplicity", path)
+    multiplicity = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(multiplicity)
+    stored = json.loads((ROOT / "docs/validation/multiplicity.json").read_text(encoding="utf-8"))
+    fresh = multiplicity.result()
+    assert {k: v for k, v in fresh.items() if k != "contrasts"} == {
+        k: v for k, v in stored.items() if k != "contrasts"
+    }
+    for name, row in fresh["contrasts"].items():
+        assert row == pytest.approx(stored["contrasts"][name], rel=1e-2)
+    assert multiplicity.holm({"a": 0.01, "b": 0.04}) == {"a": 0.02, "b": 0.04}

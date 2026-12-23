@@ -39,6 +39,10 @@ Each claim has an identifier. [`claims.json`](claims.json) holds the same claims
 
 The judge model in that study accepted 57 of 149 wrong answers (38%), measured against blind automatic labels.
 
+### Correction across studies
+
+The studies ran in sequence, so a chance success becomes more likely. A post hoc Holm correction over all 23 confirmatory contrasts with an interval ([`multiplicity.json`](validation/multiplicity.json)) leaves the main results standing: `L1-GAIN`, `L1-FIRST`, `L1-SAMPLING`, all six directions of `L3-STEERING`, and Phi-3.5-mini on NQ-Open. One secondary result does not survive it: Phi-3.5-mini on TruthfulQA, which was supported on its own. The verdicts under each rule do not change.
+
 ## Secondary result: a case study in what a probe measures
 
 Line 2 told the model to choose a wrong option and asked whether its state predicts that it will comply. The large gain was once the headline of this project. It is now secondary, because the design has a flaw that the protocol did not state.
@@ -64,7 +68,7 @@ For one small model on short factual questions, the internal state holds predict
 - That a probe beats every cheap signal. P(True) was not tested as a rival on NQ-Open.
 - That the readout is, or is not, used by the model in some other direction, layer or component.
 - Anything about spontaneous deception, intent, hidden goals or the safety of a model.
-- Human-verified accuracy. Human checks are few, come from one person and were not witnessed. The retrieval study has none.
+- Accuracy verified by people at scale. The author made the human checks, on small samples, and supervised the study. In the retrieval study a language model assigned the labels.
 - Independent confirmation. No outside group has reviewed or reproduced this work. AI agents wrote much of the code and text and ran the last study.
 
 ## Check it

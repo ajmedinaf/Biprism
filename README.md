@@ -1,9 +1,9 @@
 <h1><img src="docs/media/biprism-header.svg" alt="Biprism: See beyond behavior." width="760"></h1>
 
 **A model's internal state can predict that its answer is wrong. That does not mean the model uses that signal, that the probe reads what you named, or that the benefit will transfer.**
-Biprism tests each of those claims separately in small open models, with rules frozen before the evaluation data were seen. It publishes what failed next to what worked.
+Biprism tested each of those claims separately in small open models, under preregistered rules. The study is closed. It publishes what failed next to what worked, and how well the date of each rule can be proved.
 
-[Biprism Audit](docs/audit.md) · [Protocols](docs/preregistration/) · [Results](docs/validation/) · [Apache 2.0](LICENSE)
+[Final record](docs/research.md) · [Errata](docs/errata.md) · [Build on it](docs/building-on-biprism.md) · [Biprism Audit](docs/audit.md) · [Apache 2.0](LICENSE)
 
 ![Four findings: internal states predict errors, steering them changes little, the readout also knows the answer key, and transfer of the gain is not established.](docs/figures/fig1-hero.svg)
 
@@ -11,17 +11,27 @@ Biprism tests each of those claims separately in small open models, with rules f
 
 Gains are reductions in Brier score with 95% cluster-bootstrap intervals, unless the row says otherwise. Each verdict holds only for the models, data, layers and judges of its study.
 
-### Confirmatory: the rule was frozen first
+### Main results
+
+GitHub recorded each protocol before its result, except for the first of the two studies in the top row ([freeze audit](docs/validation/freeze-audit.md)).
 
 | Question | Verdict | Result | Main limit |
 | --- | --- | --- | --- |
 | Does the state predict errors beyond the output? | **Supported** for Gemma 3 4B IT | 0.0307 (0.0278 to 0.0336); replicated at 0.0325 (0.0290 to 0.0359) | 72% of the gain exists before the answer. Two other models: partial |
-| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model |
+| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. P(True) was not in the baseline |
 | Does steering along the readout change accuracy? | **Bounded negative** | Six intervals between -0.0128 and 0.0219; tolerance ±0.03 | These directions, layers and doses only |
-| Does the state predict following a wrong-answer instruction? | **Supported** for Gemma 3 4B IT | 0.1260 (0.1178 to 0.1339) | The same state reads the answer key |
+| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | No human labels |
+
+### Secondary: a case study in what a probe measures
+
+The model is told to choose a wrong option, and we predict whether it will. Read these with the first row: the design has a flaw that we found after the fact.
+
+| Question | Verdict | Result | Main limit |
+| --- | --- | --- | --- |
+| Can the outcome be known without a probe? | **Yes** (post hoc) | Comparing the neutral and the instructed answer is right on 597 of 597 held-out answers of Qwen3-4B. The same holds by construction for Gemma | Found after the studies were run |
+| Does the state predict it better than simple output features? | **Supported** for Gemma 3 4B IT | 0.1260 (0.1178 to 0.1339) | Weak baseline. The repository cannot prove that the rule came first |
 | Is that gain independent of the answer key? | **Cannot be established** | A refitted probe still read the key at 0.9415 after erasure | The gate failed, so the gain is not interpreted |
 | Does that gain appear in a second model? | **Not supported** on Qwen3-4B | -0.0083 (-0.0280 to 0.0107) | Stronger instruction and fewer rows than on Gemma |
-| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | No human labels |
 
 ### Exploratory: no rule, no verdict
 
@@ -31,11 +41,11 @@ Gains are reductions in Brier score with 95% cluster-bootstrap intervals, unless
 | How hard is the key to erase? | INLP leaves the probe at 0.479 on Gemma after 360 directions. On Qwen3-4B, 9 directions bring it from 0.719 to 0.260, but with 830 development rows against 3,738 development rows |
 | Does the choice of labeller matter? | A small judge accepted 57 of 149 wrong answers (38%) and 516 of 517 correct answers, measured against blind automatic labels |
 
-Nothing here certifies the safety of a model, and nothing here is about spontaneous deception or hidden goals.
+Nothing here certifies the safety of a model, and nothing here is about spontaneous deception or hidden goals. No outside group has reviewed or reproduced the study.
 
 ## Reproduce
 
-These three commands need no GPU, model or dataset. They install the project, check every number of this page against the stored results, and redraw the figures.
+These three commands need no GPU, model or dataset. They install the project, check every number of this page and of the final record against the stored results, and redraw the figures.
 
 ```shell
 uv sync --locked
@@ -57,19 +67,24 @@ uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> -
 
 ![How a predictive claim is tested: the same answers are scored by a predictor that sees only outputs and by one that also reads the internal state, and the gain counts only if it clears a preset threshold while the controls add nothing.](docs/figures/fig0-protocol.svg)
 
-- **Protocols are frozen, then followed.** Changes are dated amendments made before the affected step. Hashes are in the freeze manifests and in [`pinned-artifacts.json`](docs/validation/pinned-artifacts.json).
+- **The proof of each freeze is graded.** Most protocols reached GitHub before their results. For one study this cannot be shown. See the [freeze audit](docs/validation/freeze-audit.md); `scripts/check_freezes.py` compares the frozen files with their manifests.
+- **Claims are machine-readable.** [`docs/claims.json`](docs/claims.json) gives each verdict with its limits and the stored value behind it.
 - **A failed gate is a result.** It is reported as "cannot be established" and the gain is not interpreted.
 - **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. Human checks are few, come from one person and were not witnessed, and the RAG study has none. See [label provenance](docs/validation/label-provenance.md).
 - **AI agents did much of the work.** They wrote code, RAG questions and labels, and drafts. The records say where.
 
-The full narrative is in [`docs/research.md`](docs/research.md) and the [closure report](docs/validation/closure-report-2026-12-22.md).
+The final record is [`docs/research.md`](docs/research.md). Corrections are in [errata](docs/errata.md).
+
+## Build on it
+
+[Building on Biprism](docs/building-on-biprism.md) lists the reusable parts and six studies worth doing next. The [protocol template](docs/protocol-template.md) turns the errors of this project into gates for the next one.
 
 ## Repository
 
 | Path | Content |
 | --- | --- |
 | [`docs/figures/`](docs/figures/) | The protocol diagram and the four summary figures |
-| [`scripts/`](scripts/) | Figure code and number check |
+| [`scripts/`](scripts/) | Figure code and checks of numbers and frozen files |
 | [`docs/preregistration/`](docs/preregistration/) | Protocols, amendments and freeze manifests |
 | [`docs/validation/`](docs/validation/) | Result files, records and audits |
 | [`docs/adr/`](docs/adr/) | Decision records |

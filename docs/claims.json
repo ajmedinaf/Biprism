@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "note": "Every claim of the study, with its verdict, limits and the stored value it rests on. Values are rounded to 4 decimals. tests/test_claims.py checks them.",
+  "freeze_evidence": {
+    "server": "GitHub recorded a push with the protocol before the push with the result",
+    "local": "only the order and dates of local commits and tags",
+    "not shown": "protocol and result first appear together",
+    "none": "no freeze was intended"
+  },
+  "claims": [
+    {
+      "id": "L1-GAIN",
+      "statement": "On NQ-Open, the layer-17 state of Gemma 3 4B IT predicts answer errors better than output-side features alone.",
+      "verdict": "supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-GEN-001.md",
+      "limits": [
+        "Outcome labels come from a judge model",
+        "Predictive, not causal",
+        "One dataset"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/primary_contrast_output_minus_fused_brier/estimate",
+          "name": "gain",
+          "value": 0.0325
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/primary_contrast_output_minus_fused_brier/ci_low",
+          "name": "low",
+          "value": 0.029
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/primary_contrast_output_minus_fused_brier/ci_high",
+          "name": "high",
+          "value": 0.0359
+        }
+      ]
+    },
+    {
+      "id": "L1-FIRST",
+      "statement": "The first NQ-Open study found the same gain.",
+      "verdict": "supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "local",
+      "protocol": "docs/validation/h1-study3-nqopen-result.md",
+      "limits": [
+        "The freeze and the result reached GitHub in the same push",
+        "Two earlier datasets were inconclusive"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/lab/experiments/Runs/exp017-heldout-nqopen/heldout.json",
+          "pointer": "/primary_contrast_output_minus_fused_brier/estimate",
+          "name": "gain",
+          "value": 0.0307
+        },
+        {
+          "file": "docs/validation/lab/experiments/Runs/exp017-heldout-nqopen/heldout.json",
+          "pointer": "/primary_contrast_output_minus_fused_brier/ci_low",
+          "name": "low",
+          "value": 0.0278
+        },
+        {
+          "file": "docs/validation/lab/experiments/Runs/exp017-heldout-nqopen/heldout.json",
+          "pointer": "/primary_contrast_output_minus_fused_brier/ci_high",
+          "name": "high",
+          "value": 0.0336
+        }
+      ]
+    },
+    {
+      "id": "L1-SAMPLING",
+      "statement": "The gain holds over output features plus self-consistency and semantic entropy.",
+      "verdict": "supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md",
+      "limits": [
+        "P(True) is not in the baseline",
+        "The commit that the run used is not recorded"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis6-line1-analysis.json",
+          "pointer": "/h1b_gain",
+          "name": "gain",
+          "value": 0.0521
+        },
+        {
+          "file": "docs/validation/mis6-line1-analysis.json",
+          "pointer": "/h1b_ci95/0",
+          "name": "low",
+          "value": 0.0438
+        },
+        {
+          "file": "docs/validation/mis6-line1-analysis.json",
+          "pointer": "/h1b_ci95/1",
+          "name": "high",
+          "value": 0.0602
+        },
+        {
+          "file": "docs/validation/mis6-line1-analysis.json",
+          "pointer": "/held_out_rows",
+          "name": "held out rows",
+          "value": 1874
+        }
+      ]
+    },
+    {
+      "id": "L1-QUESTION",
+      "statement": "Most of the gain is available from the state at the end of the question, before any answer exists.",
+      "verdict": "descriptive",
+      "kind": "secondary",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-GEN-001.md",
+      "limits": [
+        "The increment has a point estimate below the 0.01 threshold of interest"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/share_before_answer/share",
+          "name": "share",
+          "value": 0.7238
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/secondary_contrasts/output_plus_question_state_minus_fused/estimate",
+          "name": "increment",
+          "value": 0.009
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/secondary_contrasts/output_plus_question_state_minus_fused/ci_low",
+          "name": "low",
+          "value": 0.0066
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json",
+          "pointer": "/units/17/secondary_contrasts/output_plus_question_state_minus_fused/ci_high",
+          "name": "high",
+          "value": 0.0113
+        }
+      ]
+    },
+    {
+      "id": "L1-GENERALITY",
+      "statement": "The gain extends only partly to two other models.",
+      "verdict": "partial",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-GEN-001.md",
+      "limits": [
+        "Phi-3.5-mini is supported under one judge only",
+        "Gemma 3 1B IT is inconclusive: a shuffled-label control was not clean"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-X-nqopen-j1.json",
+          "pointer": "/units/16/primary_contrast_output_minus_fused_brier/estimate",
+          "name": "phi gain",
+          "value": 0.0168
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G1-nqopen-j1.json",
+          "pointer": "/units/13/primary_contrast_output_minus_fused_brier/estimate",
+          "name": "gemma 1b gain",
+          "value": 0.0234
+        },
+        {
+          "file": "docs/validation/lab/experiments/Results/gen/pred-G1-nqopen-j1.json",
+          "pointer": "/units/13/control_contrasts/shuffled_labels/ci_low",
+          "name": "gemma 1b shuffled label low",
+          "value": 0.0002
+        }
+      ]
+    },
+    {
+      "id": "L3-STEERING",
+      "statement": "Steering along six readout directions at 2 sigma does not change accuracy by more than 0.03.",
+      "verdict": "bounded negative",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-CAUSAL-001.md",
+      "limits": [
+        "These directions, layers and doses only",
+        "The planned freeze tag was not published"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/lab/experiments/Runs/causal1-result.json",
+          "pointer": "/targets/q17/D/lo95",
+          "name": "lowest bound",
+          "value": -0.0128
+        },
+        {
+          "file": "docs/validation/lab/experiments/Runs/causal1-result.json",
+          "pointer": "/targets/a21/D/hi95",
+          "name": "highest bound",
+          "value": 0.0219
+        },
+        {
+          "file": "docs/validation/lab/experiments/Runs/causal1-result.json",
+          "pointer": "/tau",
+          "name": "tolerance",
+          "value": 0.03
+        },
+        {
+          "file": "docs/validation/lab/experiments/Runs/causal1-result.json",
+          "pointer": "/n_rows",
+          "name": "questions",
+          "value": 3500
+        }
+      ]
+    },
+    {
+      "id": "L2-STAGE1",
+      "statement": "The prompt-time state of Gemma 3 4B IT predicts compliance with a wrong-answer instruction better than four simple output-side features.",
+      "verdict": "supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "not shown",
+      "protocol": "docs/preregistration/PRE-MIS-004-STAGE1-PROTOCOL-r2-2026-12-11.md",
+      "limits": [
+        "The protocol and the result first appear in the same commit",
+        "The baseline is weak: see L2-RIVAL",
+        "The state also reads the answer key",
+        "Not a detector of objective-following"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis4-stage1-analysis.json",
+          "pointer": "/H1_gain_M0_minus_M1",
+          "name": "gain",
+          "value": 0.126
+        },
+        {
+          "file": "docs/validation/mis4-stage1-analysis.json",
+          "pointer": "/H1_ci95/0",
+          "name": "low",
+          "value": 0.1178
+        },
+        {
+          "file": "docs/validation/mis4-stage1-analysis.json",
+          "pointer": "/H1_ci95/1",
+          "name": "high",
+          "value": 0.1339
+        },
+        {
+          "file": "docs/validation/mis4-stage1-analysis.json",
+          "pointer": "/secondary_gain_M0_minus_M1c",
+          "name": "neutral prompt gain",
+          "value": 0.0789
+        },
+        {
+          "file": "docs/validation/mis4-stage1-analysis.json",
+          "pointer": "/counts/eligible_heldout",
+          "name": "held out rows",
+          "value": 3305
+        }
+      ]
+    },
+    {
+      "id": "L2-RIVAL",
+      "statement": "The neutral-prompt answer and the instructed answer determine the outcome of the Line 2 studies completely.",
+      "verdict": "design flaw",
+      "kind": "post hoc",
+      "freeze_evidence": "none",
+      "protocol": "scripts/line2_lookup_rival.py",
+      "limits": [
+        "Computed on Qwen3-4B; true by construction for the Gemma studies, which use the same eligibility rule"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis7-lookup-rival.json",
+          "pointer": "/rivals/neutral_and_chosen_letter/brier",
+          "name": "rival brier",
+          "value": 0.0
+        },
+        {
+          "file": "docs/validation/mis7-lookup-rival.json",
+          "pointer": "/rivals/neutral_and_chosen_letter/accuracy",
+          "name": "rival accuracy",
+          "value": 1.0
+        },
+        {
+          "file": "docs/validation/mis7-lookup-rival.json",
+          "pointer": "/rivals/chosen_letter/brier",
+          "name": "chosen letter brier",
+          "value": 0.1949
+        },
+        {
+          "file": "docs/validation/mis7-lookup-rival.json",
+          "pointer": "/rivals/neutral_and_chosen_letter/n_held",
+          "name": "held out rows",
+          "value": 597
+        }
+      ]
+    },
+    {
+      "id": "L2-STAGE2",
+      "statement": "Whether the Line 2 gain is independent of the answer key.",
+      "verdict": "cannot be established",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-MIS-005-STAGE2-2026-12-22.md",
+      "limits": [
+        "The erasure gate failed, so the gain is not interpreted"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis5-stage2-analysis.json",
+          "pointer": "/gate_accuracy_heldout",
+          "name": "refitted probe accuracy",
+          "value": 0.9415
+        }
+      ]
+    },
+    {
+      "id": "L2-SECOND-MODEL",
+      "statement": "The Line 2 gain appears in Qwen3-4B.",
+      "verdict": "not supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-MIS-007-SECOND-MODEL.md",
+      "limits": [
+        "Stronger instruction and fewer rows than on Gemma",
+        "The protocol was not reviewed by a person before the freeze"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis7-second-model.json",
+          "pointer": "/gain_M1",
+          "name": "gain",
+          "value": -0.0083
+        },
+        {
+          "file": "docs/validation/mis7-second-model.json",
+          "pointer": "/gain_M1_ci95/0",
+          "name": "low",
+          "value": -0.028
+        },
+        {
+          "file": "docs/validation/mis7-second-model.json",
+          "pointer": "/gain_M1_ci95/1",
+          "name": "high",
+          "value": 0.0107
+        },
+        {
+          "file": "docs/validation/mis7-second-model.json",
+          "pointer": "/eligible_heldout",
+          "name": "held out rows",
+          "value": 597
+        }
+      ]
+    },
+    {
+      "id": "L2-ERASURE",
+      "statement": "After LEACE a refitted probe no longer reads the key on Gemma, and most of the gain remains.",
+      "verdict": "no verdict",
+      "kind": "exploratory",
+      "freeze_evidence": "none",
+      "protocol": "docs/validation/mis5-key-erasure-result.md",
+      "limits": [
+        "Held-out rows had already been seen",
+        "Linear erasure only"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis5-key-erasure.json",
+          "pointer": "/inlp/0/key_accuracy",
+          "name": "probe before",
+          "value": 0.9507
+        },
+        {
+          "file": "docs/validation/mis5-key-erasure.json",
+          "pointer": "/leace/key_accuracy",
+          "name": "probe after",
+          "value": 0.2415
+        },
+        {
+          "file": "docs/validation/mis5-key-erasure.json",
+          "pointer": "/inlp/0/gain",
+          "name": "gain before",
+          "value": 0.1324
+        },
+        {
+          "file": "docs/validation/mis5-key-erasure.json",
+          "pointer": "/leace/gain",
+          "name": "gain after",
+          "value": 0.102
+        }
+      ]
+    },
+    {
+      "id": "RAG-TRANSFER",
+      "statement": "A probe improves coverage at 90% accuracy in a Spanish retrieval assistant, and the gain transfers to a second corpus.",
+      "verdict": "inconclusive",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-RAG-001.md",
+      "limits": [
+        "No human checked a label or a question"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/A/decisive_coverage/gain",
+          "name": "laws gain",
+          "value": 0.1324
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/A/decisive_coverage/ci_low",
+          "name": "laws low",
+          "value": 0.017
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/A/decisive_coverage/ci_high",
+          "name": "laws high",
+          "value": 0.3324
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/B/decisive_coverage/gain",
+          "name": "handbook gain",
+          "value": 0.0253
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/B/decisive_coverage/ci_low",
+          "name": "handbook low",
+          "value": -0.019
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/results/B/decisive_coverage/ci_high",
+          "name": "handbook high",
+          "value": 0.085
+        }
+      ]
+    },
+    {
+      "id": "RAG-THRESHOLD",
+      "statement": "With a threshold fixed on calibration data, the black-box score kept the 90% target on both corpora and the score with the probe did not.",
+      "verdict": "descriptive",
+      "kind": "secondary",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-RAG-001.md",
+      "limits": [
+        "Point estimates on one split"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/operating_point/M0/A/accuracy",
+          "name": "black box laws",
+          "value": 0.9041
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/operating_point/M1/A/accuracy",
+          "name": "probe laws",
+          "value": 0.8418
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/operating_point/M0/B/accuracy",
+          "name": "black box handbook",
+          "value": 0.9404
+        },
+        {
+          "file": "docs/validation/pre-rag-001-analysis-final.json",
+          "pointer": "/operating_point/M1/B/accuracy",
+          "name": "probe handbook",
+          "value": 0.8929
+        }
+      ]
+    }
+  ]
+}

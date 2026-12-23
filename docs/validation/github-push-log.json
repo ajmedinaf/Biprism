@@ -1,0 +1,137 @@
+{
+  "source": "GET /repos/ajmedinaf/Biprism/activity, read 2026-12-23; GitHub records these times, not the committer",
+  "pushes": [
+    {
+      "pushed_at": "2026-12-01T19:09:05Z",
+      "type": "branch_creation",
+      "ref": "refs/heads/main",
+      "head": "cd17207be388f35fbc4cbdf9d5c0e43aab7785e6"
+    },
+    {
+      "pushed_at": "2026-12-02T22:15:12Z",
+      "type": "push",
+      "ref": "refs/heads/main",
+      "head": "29db74bfec56958932c17e70284a0b274d199f36"
+    },
+    {
+      "pushed_at": "2026-12-02T22:30:26Z",
+      "type": "branch_creation",
+      "ref": "refs/heads/claude/project-thread-0b1pv9",
+      "head": "16930944fd05472f60f73cd5dc9030ec14c9cd67"
+    },
+    {
+      "pushed_at": "2026-12-03T00:29:40Z",
+      "type": "push",
+      "ref": "refs/heads/claude/project-thread-0b1pv9",
+      "head": "fc2b79fec13de9a4e3c85b614efe07cbbf97dfe3"
+    },
+    {
+      "pushed_at": "2026-12-03T16:34:35Z",
+      "type": "push",
+      "ref": "refs/heads/claude/project-thread-0b1pv9",
+      "head": "d8d786d602c3b1e31e5c492d1c3b247e2161cbca"
+    },
+    {
+      "pushed_at": "2026-12-03T21:07:31Z",
+      "type": "push",
+      "ref": "refs/heads/claude/project-thread-0b1pv9",
+      "head": "1c95ff93b481a7d75ac6cc16927e87c6e516d1af"
+    },
+    {
+      "pushed_at": "2026-12-11T16:46:26Z",
+      "type": "pr_merge",
+      "ref": "refs/heads/main",
+      "head": "0fb6712aafb4067165f3d3c2b8aa796660dbfb92"
+    },
+    {
+      "pushed_at": "2026-12-12T01:09:37Z",
+      "type": "push",
+      "ref": "refs/heads/claude/project-thread-0b1pv9",
+      "head": "f9c3a6237ad8986a4beb6009470f40f08620bd4c"
+    },
+    {
+      "pushed_at": "2026-12-12T01:22:40Z",
+      "type": "push",
+      "ref": "refs/heads/main",
+      "head": "6bc63a51530098966e9cdf13d764df8a1e3340ab"
+    },
+    {
+      "pushed_at": "2026-12-22T17:00:55Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "ca68eeb4d8272b53f35482e23ac8f27cae561fc6"
+    },
+    {
+      "pushed_at": "2026-12-22T17:21:02Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "4c83e23af90440d14762f9e5b2b26c976032a4c1"
+    },
+    {
+      "pushed_at": "2026-12-22T17:41:17Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "319178a888c018995648771ee8e519d75fc3c8ca"
+    },
+    {
+      "pushed_at": "2026-12-22T17:42:23Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "842aa9fe95b54067ba3815ce9d2875a86e1a5a37"
+    },
+    {
+      "pushed_at": "2026-12-22T18:49:27Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "1d3d8a73f14fbf70d90a352895bfe577df6db584"
+    },
+    {
+      "pushed_at": "2026-12-22T18:54:29Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "77e2df0b80982c473083600a41120f15a50c39bd"
+    },
+    {
+      "pushed_at": "2026-12-22T23:18:30Z",
+      "type": "push",
+      "ref": "refs/heads/feature/project-thread-9hfenr",
+      "head": "4b61c178a1b3a3e5a3a0af49478c99cdd1aa443a"
+    },
+    {
+      "pushed_at": "2026-12-23T02:06:28Z",
+      "type": "branch_creation",
+      "ref": "refs/heads/feature/pre-rag-001-audit",
+      "head": "28855ff9695410d0a446c3c63394e17bf34cba16"
+    },
+    {
+      "pushed_at": "2026-12-23T03:32:00Z",
+      "type": "push",
+      "ref": "refs/heads/feature/pre-rag-001-audit",
+      "head": "6e3261b9102414442813e20a00be18e9f7ced0d3"
+    },
+    {
+      "pushed_at": "2026-12-23T08:57:24Z",
+      "type": "branch_creation",
+      "ref": "refs/heads/feature/charming-tesla-tbw7vn",
+      "head": "56b0021c34990c5c07166bd5e3e497a0f0af350f"
+    },
+    {
+      "pushed_at": "2026-12-23T10:35:06Z",
+      "type": "push",
+      "ref": "refs/heads/feature/charming-tesla-tbw7vn",
+      "head": "d09a6a9f32c71308a8f1a40a0acf52cc685ad03d"
+    },
+    {
+      "pushed_at": "2026-12-23T10:47:32Z",
+      "type": "branch_creation",
+      "ref": "refs/heads/feature/pre-mis-007-research",
+      "head": "99f511ef774b5b2eddda30f0fc283a05b08f036c"
+    },
+    {
+      "pushed_at": "2026-12-23T11:30:08Z",
+      "type": "push",
+      "ref": "refs/heads/feature/pre-mis-007-research",
+      "head": "c0b64e71e0b4ac7968b5d4bf0e785f7588e815f4"
+    }
+  ]
+}

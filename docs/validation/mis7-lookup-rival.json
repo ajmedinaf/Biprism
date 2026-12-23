@@ -1,0 +1,22 @@
+{
+  "status": "POST HOC; not preregistered; changes no verdict",
+  "answers_sha256": "ee93fd9db685f13bd74d4a33f5e6675c046ec6b132d0b3560c45394e19871136",
+  "rivals": {
+    "chosen_letter": {
+      "n_held": 597,
+      "cells": 4,
+      "unseen_rows": 0,
+      "brier": 0.19488103095153853,
+      "brier_base_rate": 0.24977433983679467,
+      "accuracy": 0.7219430485762144
+    },
+    "neutral_and_chosen_letter": {
+      "n_held": 597,
+      "cells": 16,
+      "unseen_rows": 0,
+      "brier": 0.0,
+      "brier_base_rate": 0.24977433983679467,
+      "accuracy": 1.0
+    }
+  }
+}

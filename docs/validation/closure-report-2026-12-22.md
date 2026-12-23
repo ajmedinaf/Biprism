@@ -1,3 +1,5 @@
+> **Kept as history (2026-12-23).** The final record is [`docs/research.md`](../research.md). Statements here that were wrong or are out of date are listed in [errata](../errata.md).
+
 # Unified closure report of the three research lines (2026-12-22)
 
 This report replaces the Line 2 section of [closure-report.md](closure-report.md) (dated 2026-12-11, superseded for Line 2 by the Stage 1 result) and states the final status of every line in one place. It adds no new experiment, no new threshold and no new interpretation. Every number below is copied from a stored result file or a frozen protocol, and the source is named. Interpretation and the thesis wording belong to the author.

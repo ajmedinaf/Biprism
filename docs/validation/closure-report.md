@@ -1,3 +1,5 @@
+> **Kept as history (2026-12-23).** The final record is [`docs/research.md`](../research.md). Statements here that were wrong or are out of date are listed in [errata](../errata.md).
+
 > **Line 2 superseded 2026-12-12 by the Stage 1 result (supported under the frozen rule); see docs/research.md section 4 and the README.**
 
 # Closure report of the three research lines (2026-12-11)

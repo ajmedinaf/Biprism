@@ -5,6 +5,8 @@ Modes:
   Ladder and write the run directory (write-once).
 - ``--smoke-batch``: compare ``batch_size=1`` with ``batch_size=N`` on real padded prompts and
   write ``smoke-batch.json``. It does not run the ladder.
+- ``biprism <stage> ...``: one stage of a RAG study (see ``biprism.rag.cli``).
+- ``biprism audit ...``: reliability audit of a RAG assistant (see ``biprism.audit.cli``).
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from typing import Any
 
 import numpy as np
 
+from biprism.rag import COMMANDS as STAGED
 from biprism.runner.config import RunnerError, load_config
 from biprism.runner.data import load_rows
 from biprism.runner.ladder import run_ladder
@@ -69,6 +72,15 @@ def main(
     argv: list[str] | None = None,
     backend_factory: Callable[[Any, argparse.Namespace], Any] | None = None,
 ) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in STAGED:
+        from biprism.rag.cli import main as staged_main
+
+        return staged_main(argv)
+    if argv and argv[0] == "audit":
+        from biprism.audit.cli import main as audit_main
+
+        return audit_main(argv[1:])
     parser = argparse.ArgumentParser(prog="python -m biprism.runner")
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)

@@ -35,6 +35,7 @@ class RunnerConfig:
     max_control_gain: float
     causal_alphas: tuple[float, float]
     config_sha256: str
+    causal_enabled: bool = True
 
 
 _SECTIONS: dict[str, dict[str, type | tuple]] = {
@@ -74,11 +75,13 @@ def parse_config(text: str, config_sha256: str) -> RunnerConfig:
         raise RunnerError(f"invalid TOML: {error}") from error
     if raw.get("schema_version") != SCHEMA_VERSION:
         raise RunnerError(f"schema_version must be {SCHEMA_VERSION}")
-    allowed = set(_SECTIONS) | {"schema_version"}
+    allowed = set(_SECTIONS) | {"schema_version", "causal"}
     if set(raw) - allowed:
         raise RunnerError(f"unknown top-level keys: {sorted(set(raw) - allowed)}")
     for name, spec in _SECTIONS.items():
         _check_section(name, raw.get(name), spec)
+    if "causal" in raw:  # optional: a study without a causal protocol switches the rung off
+        _check_section("causal", raw["causal"], {"enabled": bool})
 
     data_sha = raw["data"]["sha256"]
     if not _HEX64.match(data_sha):
@@ -111,6 +114,7 @@ def parse_config(text: str, config_sha256: str) -> RunnerConfig:
         max_control_gain=float(thr["max_control_gain"]),
         causal_alphas=(float(alphas[0]), float(alphas[1])),
         config_sha256=config_sha256,
+        causal_enabled=raw.get("causal", {}).get("enabled", True),
     )
 
 

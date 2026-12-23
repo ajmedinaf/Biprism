@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,7 +30,8 @@ def load_rows(path: str | Path, config: RunnerConfig) -> list[Row]:
     if digest != config.data_sha256:
         raise RunnerError(f"data SHA-256 {digest} does not match the configuration")
     text = data.decode("utf-8")
-    reader = csv.DictReader(text.splitlines(), delimiter="\t")
+    # newline="" lets the csv module keep line breaks inside quoted prompts.
+    reader = csv.DictReader(io.StringIO(text, newline=""), delimiter="\t")
     if reader.fieldnames is None or any(c not in reader.fieldnames for c in REQUIRED):
         raise RunnerError(f"data must have columns {list(REQUIRED)}")
     rows: list[Row] = []

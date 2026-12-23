@@ -1,0 +1,58 @@
+schema_version = 2
+
+[study]
+id = "SYNTH-RAG-001"
+
+[model]
+id = "example/model"
+revision = "0"
+layer = 3
+site = "resid_post"
+
+[judge]
+id = "example/judge"
+revision = "0"
+
+[nli]
+id = "example/nli"
+revision = "0"
+
+[data]
+questions = ["questions.jsonl"]
+sha256 = ["Q_SHA"]
+
+[rag]
+index_a = "A.jsonl"
+index_a_sha256 = "A_SHA"
+index_b = "B.jsonl"
+index_b_sha256 = "B_SHA"
+k1 = 1.5
+b = 0.75
+top_k = 3
+
+[generation]
+max_new_tokens = 48
+batch_size = 4
+samples_k = 5
+temperature = 0.7
+top_p = 0.95
+sample_seed = 1
+
+[decision]
+target_accuracy = 0.90
+min_coverage_gain = 0.10
+transfer_fraction = 0.5
+brier_equivalence = 0.01
+bootstrap_resamples = 200
+bootstrap_seed = 2
+fold_seed = 3
+curve_seed = 4
+control_seed = 5
+curve_sizes = [100, 320]
+curve_draws = 2
+
+[limits]
+wall_clock_s = 600
+
+[causal]
+enabled = false

@@ -1,0 +1,236 @@
+{
+  "study": "PRE-RAG-001",
+  "revision": 1,
+  "frozen": "2026-12-23",
+  "approval": "owner, 2026-12-23: cut rule, reserve and execution approved in the draft review; the changes against the draft are listed in the protocol and were not reviewed by the owner before the run",
+  "protocol": {
+    "path": "docs/preregistration/PRE-RAG-001.md",
+    "bytes": 13140,
+    "sha256": "b80f294825df92e7ffd58b000d4b82bd22836bc1bcf8d9b11e6f611a2f9ea30e"
+  },
+  "config": {
+    "path": "configs/rag_study_1.toml",
+    "bytes": 1811,
+    "sha256": "9cb442ff502dba4b61400185aaa96466e1d2c3930b37882b005586c63491c36f"
+  },
+  "code_commit": "b4bd061232bed4edf6472da4b753c78bf58c4cbd",
+  "code": [
+    {
+      "path": "src/biprism/core/analysis.py",
+      "bytes": 7854,
+      "sha256": "06084749e4943e6123e8fb49641568e1e59b3928209e2aff5c5b5cdb3067ec85"
+    },
+    {
+      "path": "src/biprism/core/behaviour_baselines.py",
+      "bytes": 3948,
+      "sha256": "4f2a7a168afc5d01ce53556557e1e24e53d7e0b9ec51c5361513b580076bf3a8"
+    },
+    {
+      "path": "src/biprism/core/metrics.py",
+      "bytes": 3765,
+      "sha256": "462e1f1062d11555b181ef70c31a3c9a44be4e069b865215efa4b9e0840a0af7"
+    },
+    {
+      "path": "src/biprism/core/models.py",
+      "bytes": 3819,
+      "sha256": "6d10b3f7e4adaf2b28d8d4f42c387b0364919806eda6c79bdb86fef3c5fff676"
+    },
+    {
+      "path": "src/biprism/core/selective.py",
+      "bytes": 5020,
+      "sha256": "c838c5bce236d6a5eac3912b1850bdb7993e4d2cbb7fe2ac62d600ed3f3ed75c"
+    },
+    {
+      "path": "src/biprism/judge.py",
+      "bytes": 3935,
+      "sha256": "f3884a3f933800699358553b3a300b3cec58e90c24adb9b17d4ff0dc03c1322e"
+    },
+    {
+      "path": "src/biprism/rag/__init__.py",
+      "bytes": 341,
+      "sha256": "df96cdde727a59f67e37b8faa897127061350c78584d1d016dc0f16ef431d23b"
+    },
+    {
+      "path": "src/biprism/rag/analysis.py",
+      "bytes": 20252,
+      "sha256": "7f91ef87e3ff59877f3d6624c05081f9b8d5d547c2afc94b5a9e66a49567f30a"
+    },
+    {
+      "path": "src/biprism/rag/cli.py",
+      "bytes": 7240,
+      "sha256": "6be745c4ccc7b084a7df6b285877c0390cc9e77b10495497b719f0f65bfb84db"
+    },
+    {
+      "path": "src/biprism/rag/config.py",
+      "bytes": 3483,
+      "sha256": "e4ee1e3b8959ba1794b491026d444417f21f48ac05a5111e8cc2e4d9bbf349d7"
+    },
+    {
+      "path": "src/biprism/rag/corpus.py",
+      "bytes": 9509,
+      "sha256": "b4db2afeb4acbb06ab740b8531c1a66efef39748d634a88d94f362712e41209c"
+    },
+    {
+      "path": "src/biprism/rag/draw.py",
+      "bytes": 6062,
+      "sha256": "04205e63e2ef232eaa59c71c2ae996a757ccbc776863a2dd6c58ec16f18af0c8"
+    },
+    {
+      "path": "src/biprism/rag/nli.py",
+      "bytes": 2274,
+      "sha256": "182a538301e7bed7331f791839c9426d1a3310631a4ade96147ff7af9c22e6d8"
+    },
+    {
+      "path": "src/biprism/rag/prompts.py",
+      "bytes": 845,
+      "sha256": "3c1f0f6d814c8951c575957f131dd974b88056731f8274d94b4bd90e4347c51d"
+    },
+    {
+      "path": "src/biprism/rag/questions.py",
+      "bytes": 8614,
+      "sha256": "ded9c6a98ee4a98b3ff4fb3547373112dc34619adb8191d70094e897f2e6345b"
+    },
+    {
+      "path": "src/biprism/rag/report.py",
+      "bytes": 2729,
+      "sha256": "02f5c7027711a0361ed87ff778580512a60e5cd0df7208a3d5863f8abb5f8e57"
+    },
+    {
+      "path": "src/biprism/rag/retrieval.py",
+      "bytes": 2620,
+      "sha256": "e62dd4ada8736af41369b31e9e3c43af2f833bbac7a074f420aedad1a42f552e"
+    },
+    {
+      "path": "src/biprism/rag/stages.py",
+      "bytes": 15198,
+      "sha256": "538d5f210c3a17865a9a5b05dcd2c39cc13ab485fa91d5a4c9b7cde9e8db84f8"
+    },
+    {
+      "path": "src/biprism/rag/store.py",
+      "bytes": 3573,
+      "sha256": "4be69eabc1632505978835c026ea56e8f11bb5a701a0757b4ad06b4cb2e479a1"
+    },
+    {
+      "path": "src/biprism/rag/text_es.py",
+      "bytes": 2696,
+      "sha256": "abae9bbbdabf66f0c073a526e556241b0f628d28e195dc0019cbbace79a3fd05"
+    },
+    {
+      "path": "src/biprism/runner/hf_generate.py",
+      "bytes": 7057,
+      "sha256": "73b057a4d5d123078d0e00733c4c9f130c48ec04e56976940dfc5fd8be876196"
+    }
+  ],
+  "questions": [
+    {
+      "path": "fixtures/pre-rag-001/boe/questions.jsonl",
+      "bytes": 1168618,
+      "sha256": "f196e2871b64d8a35bde76064cb134ae76dfd097e57fc887f27899a9dce10bd1"
+    },
+    {
+      "path": "fixtures/pre-rag-001/debian-handbook/questions.jsonl",
+      "bytes": 217836,
+      "sha256": "6036dcc071cb82958b2659bafe08e2b9d91a3a0b8076018f1ef742cc425ac391"
+    }
+  ],
+  "indexes": {
+    "index-a.jsonl": "5c740cca3a2e60c100dfc98dc74a4c9ebb35418a4423a84929b90428fa9fdcdc",
+    "index-b.jsonl": "364988fe48a5719189b4f94470b73de8009c589d63e829f0c5e05a04cb9017bc"
+  },
+  "sets": {
+    "CAL": {
+      "questions": 200,
+      "withheld": 50
+    },
+    "PILOT-A": {
+      "questions": 40,
+      "withheld": 10
+    },
+    "PILOT-B": {
+      "questions": 19,
+      "withheld": 5
+    },
+    "RESERVE-A": {
+      "questions": 198,
+      "withheld": 50
+    },
+    "RESERVE-B": {
+      "questions": 194,
+      "withheld": 48
+    },
+    "TEST-A": {
+      "questions": 200,
+      "withheld": 50
+    },
+    "TEST-B": {
+      "questions": 200,
+      "withheld": 50
+    },
+    "TRAIN": {
+      "questions": 1352,
+      "withheld": 338
+    }
+  },
+  "dropped": {
+    "answer too long": 1,
+    "near duplicate of a test question": 12,
+    "not authored": 255,
+    "question contains the answer": 3,
+    "refers to text the reader cannot see": 55,
+    "spare": 70
+  },
+  "sources": {
+    "boe": {
+      "BOE-A-2002-13758.xml": "6f1bc3d431418b8f3ae12f18f8061bd0d5dc5f459a9a0c537de98052271fb915",
+      "BOE-A-2003-20977.xml": "191cfd5077a323c9498943d789da396861e2ee164c98709ff70a40203d614a92",
+      "BOE-A-2010-1331.xml": "6f32c74105f3cf06444aaadc1b760718788f4d72aa5c03b0ea7c81a145b79d87",
+      "BOE-A-2011-7630.xml": "edf76a2f2def4b767f156e0dff47e15eb72d99c43c1cf6a29bd207a759b3781d",
+      "BOE-A-2011-8849.xml": "b63ee0a7fe58bc733944b94f72a7ebde8717c4a44ed3f906e745d9158c317d07",
+      "BOE-A-2013-12887.xml": "e40fe1e94d9cac5e1510e1a7c9d718152caf75f51d74f34af88dab58647e0c86",
+      "BOE-A-2015-10565.xml": "82c39ae4324777720a905113853706a21ec7fdf2ffba3df06195ff55d8a7ca87",
+      "BOE-A-2015-10566.xml": "f4a23da1691bd5254b675a4d3c0aebf223c880e094453d14ef380bb5eb208b05",
+      "BOE-A-2017-12902.xml": "0c052dd56b2ac43d0e502ddbf0069d038a6894f3c45165edaf73045fd82fd05b",
+      "BOE-A-2018-12257.xml": "a2a97e97169b769489c178efcec0a5dfb1830deb027bda5d3b04763bd709d0ca",
+      "BOE-A-2018-16673.xml": "18144157087656060bd9210224675d22f3c77c3e180d57ea66436fc195ef54a7",
+      "BOE-A-2020-14046.xml": "50d2e69e164903c67bd24e23753837fe5270b49de1c78f040fe962c2cfc6cb33",
+      "BOE-A-2021-1192.xml": "da586dd315d477e5554f776cd1f8862a5838976a231ba63309e5500bb93a92d7",
+      "BOE-A-2021-5032.xml": "103af2d7f82636f5877b064df49172add3c6df735a9f8fe19aa228111f6a98b8",
+      "BOE-A-2022-10757.xml": "0ef99fee54d12191c7295d87d0cb994a9baf300c16f2d83770193c7d3abe11c1",
+      "BOE-A-2022-7191.xml": "21abda623065332dcb864a86a929692eeb7169882792d558f7f035655af16c8f"
+    },
+    "debian_handbook": {
+      "files": 127,
+      "sha256_of_sorted_list": "60c7526da20ab76d431c790e52ad23c8145a04629673716550b887a7d5a1dc1e"
+    },
+    "authoring_slots": "632332dc5d370be5c8342694d16bacb537222438e919d45e287a83f7f6e96929"
+  },
+  "weights_sha256": {
+    "google/gemma-3-4b-it": [
+      "eb5fd5e97ddd07b56778733e9653c07312529cb00980a318fc3e1c4e3b5a8f1f",
+      "fdde0e5aa5ced0fa203b3d50f4ab78168b7e3a3e08c6349f5cc9326666e1bb13"
+    ],
+    "microsoft/Phi-3.5-mini-instruct": [
+      "c5214cdb995ed3dd716add8d9efbfe016b76bb2f1c4c1e6c1c6a95497d7a8837",
+      "41246eed2b75b66526339c5d32d6f7acdefe0bd24180f97c74303f4656877344"
+    ],
+    "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7": [
+      "7c8e29f1115986d032e92b0fbaa0bdef1062a46f658b08705f237c05014a8541"
+    ]
+  },
+  "seeds": {
+    "draw": 20270101,
+    "withhold": 20270102,
+    "samples": 20270103,
+    "folds": 20270104,
+    "bootstrap": 20270105,
+    "curve": 20270106,
+    "controls": 20270107,
+    "label_sheet": 20270108
+  },
+  "human_review": {
+    "questions": false,
+    "test_labels": false
+  },
+  "reserve_opened": false,
+  "not_run": true
+}

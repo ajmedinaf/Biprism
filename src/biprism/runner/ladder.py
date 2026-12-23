@@ -6,7 +6,8 @@ and report, is written by ``manifest.write_run`` and ``report.render_markdown``.
 
 Statuses: ``passed`` (criterion met), ``not_passed`` (ran, criterion not met), ``error``
 (the rung raised). A rung that is not ``passed`` stops the ladder: later rungs depend on it,
-and the stop is recorded. Nothing is retried.
+and the stop is recorded. Nothing is retried. With ``[causal] enabled = false`` the causal rung
+is recorded as ``not_applicable`` and does not stop the ladder.
 """
 
 from __future__ import annotations
@@ -42,6 +43,11 @@ def run_ladder(config: RunnerConfig, rungs: Mapping[str, Rung]) -> dict[str, Any
         raise KeyError(f"missing rung callables: {missing}")
     record: dict[str, Any] = {"rungs": [], "stopped_at": None}
     for name in RUNGS:
+        if name == "causal" and not config.causal_enabled:
+            record["rungs"].append(
+                {"rung": name, "status": "not_applicable", "result": None, "error": None}
+            )
+            continue
         try:
             result = dict(rungs[name](config))
             status = _judge(name, result, config)

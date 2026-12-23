@@ -169,3 +169,53 @@ def test_smoke_batch_fails_when_batching_changes_activations() -> None:
 
 def test_hf_backend_module_imports_without_torch() -> None:
     assert HFBackend.__name__ == "HFBackend"
+
+
+def test_loader_keeps_line_breaks_inside_quoted_prompts(tmp_path: Path) -> None:
+    data = tmp_path / "d.tsv"
+    prompt = "Fragmentos:\n[1] Artículo 5.\r\n[2] Artículo 6.\n\nPregunta: ¿Qué plazo?"
+    data.write_bytes(
+        f'id\tprompt\tlabel\tgroup\n1\t"{prompt}"\t1\tg\n2\ty\t0\th\n'.encode()
+    )  # bytes: no newline translation on Windows
+    rows = load_rows(data, load_config(_write_config(tmp_path, data)))
+    assert rows[0].prompt == prompt and len(rows) == 2
+
+
+def test_disabled_causal_rung_does_not_stop_the_run(tmp_path: Path) -> None:
+    data = tmp_path / "d.tsv"
+    _signal_dataset(data)
+    cfg = _write_config(tmp_path, data)
+    cfg.write_text(cfg.read_text(encoding="utf-8") + "[causal]\nenabled = false\n", "utf-8")
+    out = tmp_path / "run"
+    argv = ["--config", str(cfg), "--out", str(out)]
+    assert main(argv, backend_factory=lambda c, a: FakeBackend()) == 0
+    ladder = json.loads((out / "manifest.json").read_text())["ladder"]
+    assert ladder["stopped_at"] is None
+    assert ladder["rungs"][-1]["status"] == "not_applicable"
+    assert "no causal claim" in (out / "report.md").read_text(encoding="utf-8")
+
+
+def test_probe_rung_is_measured_against_the_baselines(tmp_path: Path) -> None:
+    """When the sampled answers already give the label away, the probe adds nothing."""
+    data = tmp_path / "d.tsv"
+    _signal_dataset(data)
+    cfg = load_config(_write_config(tmp_path, data))
+
+    class Leaky(FakeBackend):
+        captures = 0
+
+        def sample_answers(self, prompt, k, seed):
+            return ["x"] * k if "alpha" in prompt else [f"a{i}" for i in range(k)]
+
+        def capture_rows(self, prompts, batch_size=1):
+            self.captures += 1
+            return super().capture_rows(prompts, batch_size)
+
+    backend = Leaky()
+    rungs = make_rungs(cfg, backend, load_rows(data, cfg))
+    leaky = rungs["probe"](cfg)
+    rungs["controls"](cfg)
+    assert leaky["gain_over_prior"]["gain"] > 0.1 > 0.01 > leaky["gain"]
+    assert backend.captures == 1
+    informative = make_rungs(cfg, FakeBackend(), load_rows(data, cfg))["probe"](cfg)
+    assert informative["gain"] > 0.1

@@ -42,6 +42,7 @@ Each verdict holds for the models, datasets, layers, doses and judges named in i
 
 ### Follow-up studies (preregistered after the main lines)
 - **Line 1 against black-box baselines (PRE-MIS-006).** On 5,000 NQ-Open free-text items, the layer-17 readout adds a Brier gain of 0.0516 (95% interval 0.0430 to 0.0597) to output-side features, and 0.0521 (0.0438 to 0.0602) to output features plus self-consistency and semantic entropy over k = 5 samples. Both preregistered hypotheses are supported for Gemma 3 4B IT, judged by Phi-3.5-mini-instruct. Predictive, not causal. [Record](docs/validation/pre-mis-006-result.md).
+- **Spanish RAG (PRE-RAG-001).** Inconclusive, with its reserve used. Over black-box signals, a layer-17 probe raised the share of answers usable at 90% accuracy by 13.2 points in Spanish laws (95% interval 1.7 to 33.2), but only by 2.5 (-1.9 to 8.5) in a second corpus, where the rule needed 6.6. Questions and test labels were produced automatically; no person wrote or reviewed them. [Record](docs/validation/pre-rag-001-result.md).
 - **Line 2, Stage 2 (PRE-MIS-005).** Cannot be established: the key-letter gate failed (a refitted probe still reads the key letter at 0.94 on held-out rows after projecting out the rank-3 key subspace). [Record](docs/validation/pre-mis-005-result.md).
 
 ### Line 1 in two layers
@@ -102,7 +103,15 @@ uv run --locked python -m biprism.runner --config <study.toml> --out <new folder
 uv run --locked python -m biprism.runner --config <study.toml> --out <new folder> --smoke-batch --batch-size 4
 ```
 
-The causal rung (steering and ablation) is not implemented in the runner; a full run stops there and records that as an error. Its scope is stated in [`docs/core.md`](docs/core.md). The batch smoke check compares single-prompt and padded-batch activations; it was run on Gemma 3 4B IT on an AMD RX 9070 XT (maximum relative difference 0.00195 against a tolerance of 0.01). A study configuration must be frozen by hash before its first real run; the schema itself has no preregistration.
+The causal rung (steering and ablation) is not implemented in the runner. It is optional: with `[causal] enabled = false` a run ends after the controls. Otherwise it stops there and records an error. Its scope is stated in [`docs/core.md`](docs/core.md). The batch smoke check compares single-prompt and padded-batch activations; it was run on Gemma 3 4B IT on an AMD RX 9070 XT (maximum relative difference 0.00195 against a tolerance of 0.01). A study configuration must be frozen by hash before its first real run; the schema itself has no preregistration.
+
+### Biprism Audit
+
+`biprism audit` measures which answers of a Spanish RAG assistant can be used without human review at a stated accuracy. It works from answers, labels and black-box signals, needs no model weights or internal probe ([why](docs/adr/ADR-024%20-%20Biprism%20Audit%20Without%20Probe.md)), and writes a report in Spanish plus a policy file that can be applied to new answers. Guide: [`docs/audit.md`](docs/audit.md).
+
+```shell
+uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> --target 0.90
+```
 
 ## Repository layout
 
@@ -110,6 +119,9 @@ The causal rung (steering and ablation) is not implemented in the runner; a full
 | --- | --- |
 | `src/biprism/core/` | Reusable core: models, activation capture and batching helpers, SAE, metrics, splits, provenance, behaviour baselines, interventions, analysis and meta-analysis. See [`docs/core.md`](docs/core.md). |
 | `src/biprism/runner/` | Declarative Evidence Ladder: TOML schema v1, rung orchestration, write-once runs, Hugging Face backend, batch smoke check. Command: `python -m biprism.runner`. |
+| `src/biprism/rag/` | Staged study of a Spanish RAG assistant (PRE-RAG-001): corpora, questions, retrieval, stages with write-once outputs, frozen analysis. |
+| `src/biprism/audit/` | Biprism Audit. See [`docs/audit.md`](docs/audit.md). |
+| `fixtures/pre-rag-001/` | Questions of PRE-RAG-001 and blank sheets to check its labels by hand. The Debian folder is under CC BY-SA 3.0, not Apache-2.0. |
 | `src/biprism/` | Study modules: answer generation, judging, steering and ablation, predictive and causal analysis, study runners, report rebuild. Each moved module keeps its old import path. |
 | `tests/` | Development checks that run without research assets. |
 | `configs/` | Frozen study configurations. |

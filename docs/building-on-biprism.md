@@ -31,12 +31,12 @@ print(lookup_rival(facts, wrong, facts, wrong)["brier"])  # 0.0: no probe is nee
 
 ## Studies worth doing next
 
-In order of value for their cost. None has been run, and none is preregistered.
+In order of value for their cost. None has been run, and none is preregistered. The first one has a relative that was run: PRE-REL-002 ([record](validation/pre-rel-002-result.md)).
 
-### 1. The state against P(True)
+### 1. The state of Gemma against P(True)
 
-- **Gap.** `L1-SAMPLING` lacks the rival that did best in the retrieval study.
-- **Design.** Fresh NQ-Open rows, baseline with token probabilities, P(True), self-consistency and semantic entropy, and the same threshold.
+- **Gap.** `L1-SAMPLING` lacks the rival that did best in the retrieval study. On Qwen3-4B and TriviaQA a baseline with P(True) left the state only 0.0042 (`R2-PTRUE`), but the gain was small there even without P(True), so Gemma is still open.
+- **Design.** Gemma 3 4B IT on TriviaQA, with the protocol and code of PRE-REL-002, or on fresh NQ-Open rows. A fixed rule failed its label gate on NQ-Open, so plan human labels there.
 - **It would change** the main claim: if the gain disappears, the readout is a costly copy of a question that anyone can ask the model.
 - **First step.** The laboratory rows of PRE-MIS-006 can give a descriptive answer (`biprism.mis6_scores`, see the [runbook](validation/laboratory-runbook.md)).
 

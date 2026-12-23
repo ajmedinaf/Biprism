@@ -530,6 +530,80 @@ def second_model(ax, first, second) -> None:
     note(ax, "threshold 0.01", (0.01, 1.35), (0.04, 1.35))
 
 
+def figure_ptrue() -> None:
+    """PRE-REL-002: the state against a baseline that includes P(True)."""
+    study = load(VAL / "pre-rel-002-analysis.json")
+    extra = load(VAL / "pre-rel-002-exploratory.json")["baselines"]["output_sampling"]
+    contrasts, scores = study["contrasts"], study["scores"]
+    fig = plt.figure(figsize=(7.4, 3.6))
+    ax = fig.add_axes((0.175, 0.15, 0.3, 0.6))
+
+    def gain(name):
+        d = contrasts[name]["brier_gain"]
+        return d["estimate"], *d["ci95"]
+
+    rows = [
+        (0.0, "Question state", gain("primary"), TEAL),
+        (0.8, "Answer state", gain("answer_state"), MUTED),
+        (2.0, "Shuffled labels", gain("control_shuffled"), MUTED),
+        (2.8, "Random features", gain("control_random"), MUTED),
+        (4.0, "Question state,\nno P(True)*", (extra["gain"], *extra["gain_ci95"]), AMBER),
+    ]
+    ax.axvline(0, color=AXIS, lw=0.8)
+    ax.axvline(0.01, color=INK, lw=0.8, ls=(0, (2, 2)))
+    for y, _, (value, low, high), color in rows:
+        if high - low > 0.001:
+            interval(ax, y, value, low, high, color)
+        else:  # the interval is narrower than the marker
+            ax.plot(value, y, "o", ms=6, color=color, mec="white", mew=1.0, zorder=4)
+    value = rows[0][2][0]
+    ax.text(value, -0.36, signed(value), ha="center", fontsize=8)
+    rows_axis(ax, [r[0] for r in rows], [r[1] for r in rows])
+    ax.set_ylim(4.6, -0.9)
+    ax.set_xlim(-0.002, 0.0165)
+    ax.set_xticks([0, 0.005, 0.01, 0.015], ["0", "0.005", "0.010", "0.015"])
+    ax.set_xlabel("Brier gain over the baseline")
+    note(ax, "threshold\n0.01", (0.01, 2.4), (0.0118, 2.4))
+    head(
+        fig,
+        0.02,
+        0.92,
+        "a",
+        "The state adds little",
+        "baseline: output, sampling, P(True). 95% intervals",
+        "* exploratory, after the verdict",
+    )
+
+    ax = fig.add_axes((0.665, 0.15, 0.3, 0.6))
+    bars = [
+        (0.0, "Sampling", "sampling", MUTED),
+        (0.8, "State", "S", TEAL),
+        (1.6, "Output features", "output", MUTED),
+        (2.4, "P(True)", "ptrue", AMBER),
+        (3.6, "Baseline", "B", MUTED),
+        (4.4, "Baseline + state", "B+S", TEAL),
+    ]
+    for y, _, name, color in bars:
+        value = scores[name]["brier"]
+        ax.barh(y, value, height=0.52, color=color)
+        ax.text(value + 0.004, y, f"{value:.4f}", va="center", fontsize=8)
+    rows_axis(ax, [b[0] for b in bars], [b[1] for b in bars])
+    ax.set_ylim(4.95, -0.55)
+    ax.set_xlim(0, 0.225)
+    ax.set_xticks([0, 0.1, 0.2], ["0", "0.1", "0.2"])
+    ax.set_xlabel("Brier score, lower is better")
+    head(
+        fig,
+        0.52,
+        0.92,
+        "b",
+        "P(True) alone beats the state alone",
+        f"Qwen3-4B, TriviaQA, {study['counts']['test']['rows']:,} test rows",
+        "top: one signal each. Bottom: together",
+    )
+    save(fig, "fig5-ptrue")
+
+
 def main() -> None:
     figure_protocol()
     figure_hero()
@@ -538,6 +612,7 @@ def main() -> None:
         figure_erasure()
     if (VAL / "mis7-second-model.json").exists():
         figure_judge()
+    figure_ptrue()
 
 
 if __name__ == "__main__":

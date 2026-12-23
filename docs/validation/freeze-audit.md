@@ -1,6 +1,6 @@
 # Freeze audit
 
-Written on 2026-12-23. A preregistration is worth as much as the proof that it came first. Commit dates are set by the machine that commits, so they prove little to a third party. GitHub records when each push arrives. This page uses those times, copied to [`github-push-log.json`](github-push-log.json) from the repository's activity log.
+Written on 2026-12-23, with PRE-REL-002 added on the same day after its run. A preregistration is worth as much as the proof that it came first. Commit dates are set by the machine that commits, so they prove little to a third party. GitHub records when each push arrives. This page uses those times, copied to [`github-push-log.json`](github-push-log.json) from the repository's activity log.
 
 **Grades.** *Server*: GitHub received the protocol before it received the result. *Local*: only the order of local commits and tags supports the freeze. *Not shown*: protocol and result first appear together.
 
@@ -17,6 +17,7 @@ Even a *server* grade does not prove that a run had not started before the push.
 | PRE-MIS-006 | 2026-12-22 17:21, amendment 17:41 | 2026-12-22 23:18 | **Server**. Run time 3 h 22 min |
 | PRE-RAG-001 | 2026-12-23 02:06 | 2026-12-23 03:32 | **Server**. The total run time is not recorded here |
 | PRE-MIS-007 | 2026-12-23 08:57 | 2026-12-23 10:35 | **Server**. The questions were drawn after the push |
+| PRE-REL-002 | 2026-12-23 17:00:35 | 2026-12-23 21:21 | **Server**. The questions were drawn 5 seconds after the push. Generation time 4 h 11 min. A fix of the file reader was pushed at 21:13, before any score |
 
 ## What follows
 

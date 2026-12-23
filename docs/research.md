@@ -1,6 +1,6 @@
 # Biprism: final record of the study
 
-Status: **closed on 2026-12-23** ([decision](adr/ADR-025%20-%20Study%20Closure.md)). The verdicts on this page are final. Corrections go to [errata](errata.md). New experiments are new studies: see [building on Biprism](building-on-biprism.md).
+Status: **closed on 2026-12-23** ([decision](adr/ADR-025%20-%20Study%20Closure.md)). The verdicts on this page are final. Corrections go to [errata](errata.md). New experiments are new studies: see [building on Biprism](building-on-biprism.md). One has been run since, and it has [its own section](#after-the-closure-the-state-against-ptrue).
 
 Biprism asked what a linear readout of a small language model's internal state is worth as a warning that an answer is wrong. It tested four things separately: whether the readout predicts errors beyond the output, whether the model uses that signal, whether the readout measures what its name says, and whether the benefit transfers.
 
@@ -21,7 +21,7 @@ Each claim has an identifier. [`claims.json`](claims.json) holds the same claims
 
 `L1-FIRST`, supported, freeze shown by local dates only. The study before it gave 0.0307 (0.0278 to 0.0336).
 
-`L1-SAMPLING`, supported, freeze shown by server. Over output features plus self-consistency and semantic entropy, the gain is 0.0521 (0.0438 to 0.0602) with 1,874 held-out answers. P(True) is not in that baseline. It was the best single black-box signal in the retrieval study, so this is the most important open rival.
+`L1-SAMPLING`, supported, freeze shown by server. Over output features plus self-consistency and semantic entropy, the gain is 0.0521 (0.0438 to 0.0602) with 1,874 held-out answers. P(True) is not in that baseline. It was the best single black-box signal in the retrieval study, so this is the most important open rival on Gemma. A follow-up on another model and dataset is reported [below](#after-the-closure-the-state-against-ptrue).
 
 `L1-QUESTION`, descriptive. The state at the end of the question, before any answer exists, already gives 72% of the gain. The increment beyond it is 0.0090 (0.0066 to 0.0113), with a point estimate below the threshold of interest. The readout mostly says that the model is unlikely to know the answer.
 
@@ -41,7 +41,7 @@ The judge model in that study accepted 57 of 149 wrong answers (38%), measured a
 
 ### Correction across studies
 
-The studies ran in sequence, so a chance success becomes more likely. A post hoc Holm correction over all 23 confirmatory contrasts with an interval ([`multiplicity.json`](validation/multiplicity.json)) leaves the main results standing: `L1-GAIN`, `L1-FIRST`, `L1-SAMPLING`, all six directions of `L3-STEERING`, and Phi-3.5-mini on NQ-Open. One secondary result does not survive it: Phi-3.5-mini on TruthfulQA, which was supported on its own. The verdicts under each rule do not change.
+The studies ran in sequence, so a chance success becomes more likely. A post hoc Holm correction over all 23 confirmatory contrasts of the closed study with an interval ([`multiplicity.json`](validation/multiplicity.json)) leaves the main results standing: `L1-GAIN`, `L1-FIRST`, `L1-SAMPLING`, all six directions of `L3-STEERING`, and Phi-3.5-mini on NQ-Open. One secondary result does not survive it: Phi-3.5-mini on TruthfulQA, which was supported on its own. The verdicts under each rule do not change.
 
 ## Secondary result: a case study in what a probe measures
 
@@ -59,17 +59,33 @@ Line 2 told the model to choose a wrong option and asked whether its state predi
 
 Two earlier attempts are on record. PRE-MIS-002 was inconclusive. PRE-MIS-001 was not evaluated because its manipulation gate failed.
 
+## After the closure: the state against P(True)
+
+PRE-REL-002 is a new study with its own protocol, freeze and rule ([record](validation/pre-rel-002-result.md)). It changes no verdict above. Qwen3-4B answered 4,320 questions of TriviaQA. A fixed rule scored the answers, so no judge model is involved. The baseline has output features, self-consistency, semantic entropy, P(True) and question length.
+
+`R2-PTRUE`, not supported, freeze shown by server. Adding the layer-18 state at the end of the question gives a gain of 0.0042 (0.0020 to 0.0065). The rule needed an estimate of at least 0.01. The gain is above zero and too small to be useful by the size set in advance. The stricter rule of Line 1 would not have been met either. Both controls were clean, and 0.81% of the answers were truncated.
+
+![Panel a: the gain of the state over the full baseline is above zero and below the threshold of 0.01. Panel b: P(True) alone has a lower Brier score than the state alone, and the full baseline is close to the baseline with the state.](figures/fig5-ptrue.svg)
+
+P(True) alone, with a Brier score of 0.1524, beats the state alone, with 0.1791. With a threshold fixed on calibration data for the 90% target, the baseline accepted 19.6% at 92.1% accuracy, and 22.9% at 91.8% accuracy with the state: 3.3 points (2.2 to 4.4) more.
+
+`R2-ANSWER`, descriptive. The state after the answer gives 0.0090 (0.0058 to 0.0121). The state before it already gives 47% (24% to 72%) of that.
+
+`R2-ABSORBED`, exploratory, no verdict. Without P(True) in the baseline the gain is 0.0091 (0.0055 to 0.0126). So P(True) removes about half of it, but does not explain alone why the gain is far below the one on Gemma. The model, the dataset, the outcome rule and the layer also differ.
+
+This design follows three failed pilots on another dataset, NQ-Open, where the fixed rule and the author disagreed too often, or the model was rarely right. They are [on record](preregistration/PRE-REL-001-DRAFT.md).
+
 ## What the study establishes
 
 For one small model on short factual questions, the internal state holds predictive information about errors that output features and sampling scores miss. Most of it is present before the answer. Moving the state along the tested directions does not change accuracy by a margin set in advance. The value of the probe in a second corpus, and of the Line 2 readout in a second model, was not shown.
 
 ## What it does not establish
 
-- That a probe beats every cheap signal. P(True) was not tested as a rival on NQ-Open.
+- That a probe beats every cheap signal. P(True) was not tested as a rival on Gemma or on NQ-Open. In the follow-up on Qwen3-4B, a baseline with P(True) left the state a gain below the useful size.
 - That the readout is, or is not, used by the model in some other direction, layer or component.
 - Anything about spontaneous deception, intent, hidden goals or the safety of a model.
 - Accuracy verified by people at scale. The author made the human checks, on small samples, and supervised the study. In the retrieval study a language model assigned the labels.
-- Independent confirmation. No outside group has reviewed or reproduced this work. AI agents wrote much of the code and text and ran the last study.
+- Independent confirmation. No outside group has reviewed or reproduced this work. AI agents wrote much of the code and text and ran the last two studies.
 
 ## Check it
 

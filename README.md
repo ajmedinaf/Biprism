@@ -1,7 +1,7 @@
 <h1><img src="docs/media/biprism-header.svg" alt="Biprism: See beyond behavior." width="760"></h1>
 
 **A model's internal state can predict that its answer is wrong. That does not mean the model uses that signal, that the probe reads what you named, or that the benefit will transfer.**
-Biprism tested each of those claims separately in small open models, under preregistered rules. The study is closed. It publishes what failed next to what worked, and how well the date of each rule can be proved.
+Biprism tested each of those claims separately in small open models, under preregistered rules. The study is closed, and one follow-up has been run since. It publishes what failed next to what worked, and how well the date of each rule can be proved.
 
 [Final record](docs/research.md) · [Errata](docs/errata.md) · [Build on it](docs/building-on-biprism.md) · [Biprism Audit](docs/audit.md) · [Apache 2.0](LICENSE)
 
@@ -18,9 +18,17 @@ GitHub recorded each protocol before its result, except for the first of the two
 | Question | Verdict | Result | Main limit |
 | --- | --- | --- | --- |
 | Does the state predict errors beyond the output? | **Supported** for Gemma 3 4B IT | 0.0307 (0.0278 to 0.0336); replicated at 0.0325 (0.0290 to 0.0359) | 72% of the gain exists before the answer. Two other models: partial |
-| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. P(True) was not in the baseline |
+| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. P(True) was not in the baseline: see the follow-up |
 | Does steering along the readout change accuracy? | **Bounded negative** | Six intervals between -0.0128 and 0.0219; tolerance ±0.03 | These directions, layers and doses only |
 | Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | Labels assigned by a language model |
+
+### Follow-up: the state against P(True)
+
+A new study, run after the closure. Qwen3-4B answered 4,320 questions of TriviaQA, scored by a fixed rule without a judge model. GitHub recorded the protocol before the questions were drawn.
+
+| Question | Verdict | Result | Main limit |
+| --- | --- | --- | --- |
+| Does the state add at least 0.01 once the baseline can ask the model whether its answer is true? | **Not supported** on Qwen3-4B | 0.0042 (0.0020 to 0.0065): above zero, below the useful size | Another model and dataset than the first rows. It follows three failed pilots ([record](docs/validation/pre-rel-002-result.md)) |
 
 ### Secondary: a case study in what a probe measures
 
@@ -83,7 +91,7 @@ The final record is [`docs/research.md`](docs/research.md). Corrections are in [
 
 | Path | Content |
 | --- | --- |
-| [`docs/figures/`](docs/figures/) | The protocol diagram and the four summary figures |
+| [`docs/figures/`](docs/figures/) | The protocol diagram and the five result figures |
 | [`scripts/`](scripts/) | Figure code and checks of numbers and frozen files |
 | [`docs/preregistration/`](docs/preregistration/) | Protocols, amendments and freeze manifests |
 | [`docs/validation/`](docs/validation/) | Result files, records and audits |

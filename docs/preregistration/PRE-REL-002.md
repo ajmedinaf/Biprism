@@ -1,6 +1,6 @@
 # PRE-REL-002: does the state of Qwen3-4B predict errors beyond P(True)? TriviaQA
 
-**Status: approved by the author on 2026-12-23. Not frozen yet: the analysis is in rehearsal on invented data.** It continues PRE-REL-001, which was closed at its pilot (`PRE-REL-001-DRAFT.md`). An AI agent wrote this text. The author chose the dataset, labelled the pilot blind, and on 2026-12-23 approved the text and the freeze on condition that the label gate was met. It was. Nothing in this file changes after the freeze: results and deviations go to `docs/validation/pre-rel-002-result.md`.
+**Status: FROZEN on 2026-12-23, before the main sample was drawn.** `PRE-REL-002-freeze.json` pins this text, the code, the model and the data. It continues PRE-REL-001, which was closed at its pilot (`PRE-REL-001-DRAFT.md`). An AI agent wrote this text. The author chose the dataset, labelled the pilot blind, and on 2026-12-23 approved the text and the freeze on condition that the label gate was met. It was. Nothing in this file changes after the freeze: results and deviations go to `docs/validation/pre-rel-002-result.md`.
 
 ## 1. Claim
 

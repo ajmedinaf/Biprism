@@ -45,6 +45,7 @@ N_ITEMS = 4320
 SHARD_SIZE = 480
 CAP_SECONDS = 21_600
 PILOT_ITEMS = 120
+PILOT_MAX_HOURS = 5  # 4 until the pilot; raised by the author before the freeze
 PILOT_SEED = 31416000
 DRAW_SEED = 31416001
 SAMPLE_SEED = 31416003
@@ -390,7 +391,7 @@ def pilot_gates(records: list[dict], summary: dict) -> dict:
     truncated = float(np.mean([r["truncated"] for r in records]))
     return {
         "P1_hours_projected": round(hours, 2),
-        "P1_pass": hours <= 4,
+        "P1_pass": hours <= PILOT_MAX_HOURS,
         "P3_pass": best <= 0.98,
         "P4_pass": 0.10 <= float(np.mean(y)) <= 0.90,
         "truncated_share": round(truncated, 3),

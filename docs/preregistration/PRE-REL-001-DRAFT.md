@@ -100,7 +100,7 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 
 | Gate | Pass | If it fails |
 | --- | --- | --- |
-| P1 Time | Projected total of at most 4 h | Reduce nothing silently: return to the author |
+| P1 Time | Projected total of at most 5 h (4 h until the pilot; see the adjustment below) | Reduce nothing silently: return to the author |
 | P2 Rule | The author labels the 120 answers blind to the rule. Agreement of at least 0.85 and kappa of at least 0.60 on decided rows. Errors are reported by class | Change the prompt or the rule, and repeat on new used questions |
 | P3 Trivial rival | No table of discrete observable facts gives an accuracy above 0.98 (`lookup_rival`) | Redesign |
 | P4 Both outcomes | Between 10% and 90% correct | Redesign |
@@ -110,11 +110,13 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 
 | Gate | Result |
 | --- | --- |
-| P1 Time | **Not met: 4.62 h projected against 4 h.** The projection counts the first batch, which took 186 s with a cold start. The other four took 48 to 75 s, 2.74 s per question. Counting one cold start per shard gives about 3.7 h, but that formula was written after seeing the result. The author decides |
+| P1 Time | **Not met under the original limit: 4.62 h projected against 4 h.** Met under the adjusted limit of 5 h. The projection counts the first batch, which took 186 s with a cold start. The other four took 48 to 75 s, 2.74 s per question. Counting one cold start per shard gives about 3.7 h, but that formula was written after seeing the result. It was not used |
 | P2 Rule | Pending: the author's blind labels |
 | P3 Trivial rival | Met |
 | P4 Both outcomes | Met. The share is withheld until the labels are in |
 | P5 Approval | Pending |
+
+**Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 
 Truncated answers: 2.5%, under the limit of R2. The state after the answer needs no extra forward pass, so it stays in the design.
 
@@ -139,9 +141,9 @@ Truncated answers: 2.5%, under the limit of R2. The state after the answer needs
 | P(True) | 12 s | 12 s |
 | **Total, 180 batches** | **about 2.3 h** | **about 3.6 h** |
 
-The rates were measured on this machine type in PRE-MIS-007 (0.62 s per step for 24 rows). The step for 120 rows, 1.5 s, is an extrapolation; P1 measures it.
+The rates were measured on this machine type in PRE-MIS-007 (0.62 s per step for 24 rows). The step for 120 rows, 1.5 s, is an extrapolation. The pilot measured 2.7 s per question after the first batch, or 3.3 h for the whole sample before loads and cold starts. This is near the worst case of the table.
 
-- The run is cut into **9 shards of 480 questions**, 15 to 24 minutes each, written once. An interrupted shard is discarded and repeated with the same seeds. Finished shards are never repeated. This is the only restart allowed, and each one is recorded.
+- The run is cut into **9 shards of 480 questions**, 15 to 24 minutes each by the estimate above and about 25 minutes at the pilot's speed, written once. An interrupted shard is discarded and repeated with the same seeds. Finished shards are never repeated. This is the only restart allowed, and each one is recorded.
 - Total cap: 6 h of generation. Over the cap, the study stops and is reported as `cannot be established`.
 - Nobody computes accuracy or a gain between shards.
 

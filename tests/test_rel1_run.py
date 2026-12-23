@@ -1,7 +1,6 @@
 """PRE-REL-001 generation on a tiny random model. No download, no GPU."""
 
 import csv
-import json
 
 import numpy as np
 import pytest
@@ -110,12 +109,12 @@ def test_sheet_is_blind_and_audit_reads_it(tmp_path) -> None:
     rows = {
         f"q{i}": {"question": f"question {i}", "possible_answers": '["x", "y"]'} for i in range(10)
     }
-    r.write_sheet(records, rows, tmp_path / "s.csv")
+    r.write_sheet(records, rows, tmp_path / "s.csv", 5)
     with (tmp_path / "s.csv").open(encoding="utf-8-sig", newline="") as handle:
         sheet = list(csv.DictReader(handle))
     assert tuple(sheet[0]) == r.SHEET_COLUMNS and all(not s["etiqueta"] for s in sheet)
     with pytest.raises(SystemExit):
-        r.audit(records, tmp_path / "s.csv")
+        r.audit(records, tmp_path / "s.csv", 5)
     for s in sheet:
         s["etiqueta"] = "c" if int(s["respuesta"][1:]) % 2 == 0 else "i"
     sheet[0]["etiqueta"] = "a"
@@ -123,7 +122,7 @@ def test_sheet_is_blind_and_audit_reads_it(tmp_path) -> None:
         out = csv.DictWriter(handle, r.SHEET_COLUMNS)
         out.writeheader()
         out.writerows(sheet)
-    result = r.audit(records, tmp_path / "t.csv")
+    result = r.audit(records, tmp_path / "t.csv", 5)
     assert result["agreement"] == 1 and result["ambiguous"] == 1 and result["P2_pass"]
 
 
@@ -131,4 +130,28 @@ def test_question_types() -> None:
     assert r.question_type("who sang it") == "who"
     assert r.question_type("in how many states") == "how many"
     assert r.question_type("whose name") == "other"
-    json.dumps(r.QUESTION_TYPES)
+    assert r.question_type("how many people who voted") == "how many"
+
+
+@pytest.mark.parametrize(
+    ("question", "answer", "gold", "expected"),
+    [
+        ("when was he appointed", "1775", ["June 15, 1775"], True),
+        ("where is it attached", "the uterus", ["wall of the uterus"], True),
+        ("who won", "It was Ada Lovelace.", ["Ada Lovelace"], True),
+        ("who won", "Smith", ["Ada Smithson"], False),  # whole words only
+        ("when did it end", "177", ["1775"], False),
+        ("when did it end", "15", ["June 15, 1775"], False),  # loose digits
+        ("when did it end", "June", ["June 15, 1775"], False),  # a month alone
+        ("when did it end", "June 15", ["June 15, 1775"], False),
+        ("who won", "the", ["the Beatles"], False),
+        ("who won", "", ["the Beatles"], False),
+        ("where is it", "in the north", ["in the north of Spain"], False),
+        ("how many live there", "million", ["3 million"], False),
+        ("how many live there", "2010", ["12 in 2010"], False),
+        ("how many live there", "3 million people", ["3 million"], True),
+        ("who won", "I do not know", ["I do not know him"], False),
+    ],
+)
+def test_outcome_rule(question, answer, gold, expected) -> None:
+    assert r.is_correct(question, answer, gold) is expected

@@ -1,7 +1,7 @@
 """PRE-REL-001: generation for Qwen3-4B with every black-box signal and two internal states.
 
-    python -m biprism.rel1_run pilot --lab-root .            # 120 used questions, before the freeze
-    python -m biprism.rel1_run audit --lab-root . --sheet labelled.csv
+    python -m biprism.rel1_run pilot --lab-root . --round 2  # 120 used questions, before the freeze
+    python -m biprism.rel1_run audit --lab-root . --round 2 --sheet labelled.csv
     python -m biprism.rel1_run draw  --lab-root .            # refuses without the freeze manifest
     python -m biprism.rel1_run shard --lab-root . --index 0  # refuses without the freeze manifest
 
@@ -17,6 +17,7 @@ import copy
 import csv
 import hashlib
 import json
+import re
 import subprocess
 import time
 from datetime import UTC, datetime
@@ -30,7 +31,7 @@ from biprism.core.behaviour_baselines import (
     self_consistency,
     semantic_entropy,
 )
-from biprism.core.grading import grade_popqa, is_abstention
+from biprism.core.grading import contains, grade_popqa, is_abstention, normalize
 from biprism.core.ptrue import build_prompt
 from biprism.core.rivals import lookup_rival
 from biprism.mis7_second_model import DATASET_FILE, DATASET_SHA256, load_qwen, repo_ids
@@ -46,7 +47,7 @@ SHARD_SIZE = 480
 CAP_SECONDS = 21_600
 PILOT_ITEMS = 120
 PILOT_MAX_HOURS = 5  # 4 until the pilot; raised by the author before the freeze
-PILOT_SEED = 31416000
+PILOT_SEEDS = {1: 31416000, 2: 31416007}
 DRAW_SEED = 31416001
 SAMPLE_SEED = 31416003
 FEATURES = (
@@ -57,17 +58,59 @@ FEATURES = (
     "mean_margin",
     "first_token_logprob",
 )
-QUESTION_TYPES = ("who", "when", "where", "how many", "other")
+QUESTION_TYPES = ("how many", "who", "when", "where")  # the first that appears; others are left out
+# Words that never make a partial answer correct on their own.
+WEAK_WORDS = frozenset(
+    """about after also around before between during from into over since than that their them then
+    there these they this those until were what when where which while with within
+    january february march april june july august september october november december
+    monday tuesday wednesday thursday friday saturday sunday
+    zero three four five seven eight nine eleven twelve twenty thirty forty fifty hundred thousand
+    million billion dozen first second third fourth fifth
+    year years month months week weeks days hour hours minute minutes season century early late
+    north south east west northern southern eastern western city state county country area region
+    king queen president lord lady saint""".split()
+)
 FREEZE = Path("docs") / "preregistration" / "PRE-REL-001-freeze.json"
 IDS = Path("experiments") / "Splits" / "rel1-ids.json"
 PREVIOUS_IDS = Path("experiments") / "Splits" / "mis7-ids.json"
 RUN_DIR = Path("experiments") / "Runs" / "rel1-qwen3-4b"
-PILOT_DIR = Path("experiments") / "Runs" / "rel1-pilot"
+PILOT_DIRS = {
+    1: Path("experiments") / "Runs" / "rel1-pilot",
+    2: Path("experiments") / "Runs" / "rel1-pilot-2",
+}
+
+
+def answer_in_gold(answer: str, aliases: list[str]) -> bool:
+    """True when the whole answer is a whole-word part of a gold alias and says something.
+
+    It needs a year (1000 to 2099) or a word of four letters or more that is not in ``WEAK_WORDS``. So
+    an article, a loose digit, a month or a unit is never enough.
+    """
+    norm = normalize(answer)
+    words = norm.split()
+    strong = any(
+        re.fullmatch(r"1\d{3}|20\d{2}", w) or (len(w) >= 4 and w.isalpha() and w not in WEAK_WORDS)
+        for w in words
+    )
+    return strong and any(contains(normalize(a), answer) for a in aliases)
+
+
+def is_correct(question: str, answer: str, aliases: list[str]) -> bool:
+    """The outcome rule: a gold alias in the answer, or the answer in a gold alias.
+
+    The second way is closed to "how many" questions: part of a quantity is another quantity.
+    """
+    if is_abstention(answer):
+        return False
+    if grade_popqa(answer, aliases) == "correct":
+        return True
+    return question_type(question) != "how many" and answer_in_gold(answer, aliases)
 
 
 def question_type(question: str) -> str:
     text = f" {question.lower()} "
-    for kind in QUESTION_TYPES[:-1]:
+    for kind in QUESTION_TYPES:
         if f" {kind} " in text:
             return kind
     return "other"
@@ -268,7 +311,7 @@ def answer_batch(loaded, batch: list[tuple[int, dict]]) -> tuple[list[dict], np.
                 "empty": empty,
                 "truncated": not rows[i]["ended"],
                 "abstained": is_abstention(texts[i]),
-                "correct": grade_popqa(texts[i], gold) == "correct",
+                "correct": is_correct(row["question"], texts[i], gold),
             }
         )
     stacked = np.stack(states)
@@ -296,17 +339,28 @@ def _usable(rows: dict[str, dict]) -> set[str]:
     return set(usable_ids(list(rows.values()))[0])
 
 
-def pilot_ids(lab_root: Path, rows: dict[str, dict]) -> list[str]:
-    """Questions that earlier studies already used, so the main draw loses nothing."""
-    used = sorted(repo_ids(lab_root / "docs") & _usable(rows))
-    rng = np.random.default_rng(PILOT_SEED)
-    return [str(i) for i in rng.choice(used, size=PILOT_ITEMS, replace=False)]
+def pilot_ids(lab_root: Path, rows: dict[str, dict], number: int) -> list[str]:
+    """Questions that earlier studies already used, so the main draw loses nothing.
+
+    Round 1 took every question type. Round 2 takes the four types and nothing of round 1.
+    """
+    used = repo_ids(lab_root / "docs") & _usable(rows)
+    if number == 2:
+        used = _in_scope(used, rows) - set(pilot_ids(lab_root, rows, 1))
+    rng = np.random.default_rng(PILOT_SEEDS[number])
+    return [str(i) for i in rng.choice(sorted(used), size=PILOT_ITEMS, replace=False)]
+
+
+def _in_scope(ids: set[str], rows: dict[str, dict]) -> set[str]:
+    return {i for i in ids if question_type(rows[i]["question"]) in QUESTION_TYPES}
 
 
 def draw_ids(lab_root: Path, rows: dict[str, dict]) -> list[str]:
     previous = json.loads((lab_root / PREVIOUS_IDS).read_text(encoding="utf-8"))["ids"]
-    out = repo_ids(lab_root / "docs") | set(previous) | set(pilot_ids(lab_root, rows))
-    free = sorted(_usable(rows) - out)
+    out = repo_ids(lab_root / "docs") | set(previous)
+    for number in PILOT_SEEDS:
+        out |= set(pilot_ids(lab_root, rows, number))
+    free = sorted(_in_scope(_usable(rows) - out, rows))
     rng = np.random.default_rng(DRAW_SEED)
     return [str(i) for i in rng.choice(free, size=N_ITEMS, replace=False)]
 
@@ -402,9 +456,9 @@ def pilot_gates(records: list[dict], summary: dict) -> dict:
 SHEET_COLUMNS = ("fila", "pregunta", "referencia", "respuesta", "etiqueta", "nota")
 
 
-def write_sheet(records: list[dict], rows: dict[str, dict], path: Path) -> None:
+def write_sheet(records: list[dict], rows: dict[str, dict], path: Path, seed: int) -> None:
     """Blank sheet in random order, with nothing that reveals the rule's decision."""
-    order = np.random.default_rng(PILOT_SEED).permutation(len(records))
+    order = np.random.default_rng(seed).permutation(len(records))
     with path.open("x", encoding="utf-8-sig", newline="") as handle:
         out = csv.writer(handle)
         out.writerow(SHEET_COLUMNS)
@@ -414,9 +468,9 @@ def write_sheet(records: list[dict], rows: dict[str, dict], path: Path) -> None:
             out.writerow([n, row["question"], gold, records[i]["answer"], "", ""])
 
 
-def audit(records: list[dict], sheet: Path) -> dict:
+def audit(records: list[dict], sheet: Path, seed: int) -> dict:
     """Gate P2: the rule against the author's labels (c, i or a), with errors by class."""
-    order = np.random.default_rng(PILOT_SEED).permutation(len(records))
+    order = np.random.default_rng(seed).permutation(len(records))
     with sheet.open(encoding="utf-8-sig", newline="") as handle:
         labels = {int(r["fila"]): r["etiqueta"].strip().lower() for r in csv.DictReader(handle)}
     if set(labels) != set(range(1, len(records) + 1)) or set(labels.values()) - {"c", "i", "a"}:
@@ -443,6 +497,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("pilot", "audit", "draw", "shard"))
     parser.add_argument("--lab-root", required=True, type=Path)
+    parser.add_argument("--round", type=int, choices=tuple(PILOT_SEEDS), default=2)
     parser.add_argument("--sheet", type=Path)
     parser.add_argument("--index", type=int)
     args = parser.parse_args(argv)
@@ -450,18 +505,22 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "audit":
         if args.sheet is None:
             parser.error("audit needs --sheet")
-        print(json.dumps(audit(load_records(root / PILOT_DIR), args.sheet), indent=2))
+        records = load_records(root / PILOT_DIRS[args.round])
+        print(json.dumps(audit(records, args.sheet, PILOT_SEEDS[args.round]), indent=2))
         return 0
     if args.command != "pilot":
         require_freeze(root)
     rows = _table(root)
     if args.command == "pilot":
-        summary = generate(root, rows, pilot_ids(root, rows), 0, root / PILOT_DIR)
-        records = load_records(root / PILOT_DIR)
+        if args.round == 1:
+            raise SystemExit("round 1 is closed: its rule and question types were replaced")
+        folder = root / PILOT_DIRS[args.round]
+        summary = generate(root, rows, pilot_ids(root, rows, args.round), 0, folder)
+        records = load_records(folder)
         gates = pilot_gates(records, summary)
         text = json.dumps({**gates, "run": summary}, indent=2) + "\n"
-        (root / PILOT_DIR / "gates.json").write_text(text, encoding="utf-8")
-        write_sheet(records, rows, root / PILOT_DIR / "sheet.csv")
+        (folder / "gates.json").write_text(text, encoding="utf-8")
+        write_sheet(records, rows, folder / "sheet.csv", PILOT_SEEDS[args.round])
         print(text)
     elif args.command == "draw":
         path = root / IDS

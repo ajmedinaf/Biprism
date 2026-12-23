@@ -27,7 +27,7 @@ def _study(signal: float, monkeypatch, n: int = 1200, dim: int = 12):
             "self_consistency": float(rng.random()),
             "semantic_entropy": float(rng.random()),
             "question_tokens": 9,
-            "question_type": "who" if i % 2 else "other",
+            "question_type": "who" if i % 2 else "when",
             "n_gold": 1 + i % 3,
             "correct": not wrong[i],
             "truncated": False,

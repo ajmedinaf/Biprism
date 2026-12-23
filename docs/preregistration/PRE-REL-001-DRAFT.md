@@ -8,19 +8,20 @@
 
 **Why.** It addresses three gaps of the closed study: P(True) was never a rival on NQ-Open, the labels of Line 1 came from a judge model, and no person read the previous Qwen protocol before its freeze. It is a new study and changes no verdict of the old ones.
 
-**Sentence that success allows.** "On NQ-Open questions of who, when, where and how many, with short answers scored by a fixed rule, the layer-18 state of Qwen3-4B at the last prompt token adds predictive information about errors to output features, sampling scores and P(True)."
+**Sentence that success allows.** "On NQ-Open questions that ask who, with short answers scored by a fixed rule, the layer-18 state of Qwen3-4B at the last prompt token adds predictive information about errors to output features, sampling scores and P(True)."
 
 **Not allowed.** That the model uses the state, that the readout detects truth, or anything about other models, layers, tasks or intent.
 
 ## 2. Outcome: a fixed rule, no judge
 
 - Prompt: `Answer with only the answer, in as few words as possible.\n\n{question}`.
-- Only questions that contain "how many", "who", "when" or "where" are used. The first of these that appears, in that order, is the type.
+- Only **"who" questions** are used: those that contain the word "who" and not "how many".
 - An answer is **correct** in one of two ways, after normalisation (`biprism.rel1_run.is_correct`):
   1. A gold alias appears in the answer as a whole-word span.
-  2. The whole answer appears in a gold alias as a whole-word span. The answer must then have a year (1000 to 2099) or a word of at least four letters that is not a month, weekday, number word, unit, compass point, title or function word (`WEAK_WORDS`). So an article, a loose digit or "June" is never enough. This way is closed to "how many" questions.
+  2. The whole answer appears in a gold alias as a whole-word span. The answer must then have a year (1000 to 2099) or a word of at least four letters that is not a month, weekday, number word, unit, compass point, title or function word (`WEAK_WORDS`). So an article, a loose digit or "June" is never enough.
 - Every other answer is **incorrect**. An abstention counts as incorrect, and its share is reported.
-- The second way accepts answers that are less precise than the gold answer, such as a year for a full date. It can also accept a first name alone. The audit reports such errors.
+- The second way can accept a first name alone. The audit reports such errors.
+- The code of the rule is the one of the second pilot. The parts about dates and quantities have no effect on most "who" questions.
 - The rule has errors: gold lists are short and sometimes outdated. On 33 earlier Gemma rows with sentence answers it agreed with the author on 0.818 (kappa 0.560). Short answers should help, and gate P2 checks it before the freeze.
 - Letter options were considered, because their scoring is exact. They were rejected: Qwen is right on about nine in ten of them, and choosing an option is recognition, not the task of Line 1.
 
@@ -34,7 +35,7 @@
 | Output features | The six of `biprism.answers.output_features`: tokens, mean and minimum log-probability, entropy, margin, first-token log-probability |
 | Sampling | 5 samples, temperature 0.7, top-p 0.95. Self-consistency and semantic entropy, with normalised equality |
 | **P(True)** | Yes-minus-No logit after the greedy answer (`biprism.core.ptrue`, prompt `ptrue-1`) |
-| Question facts | Question length and type (how many, who, when, where) |
+| Question facts | Question length in tokens |
 | **State** | Layer 18 of 36 at the last prompt token, before any answer |
 | State after the answer | Layer 18 at the last answer token, from the same generation steps. Secondary only |
 
@@ -51,7 +52,7 @@ All fitting and every penalty use development rows only.
 
 ## 5. Sample
 
-4,320 new NQ-Open questions of the four types. Repeated questions, every id named under `docs/`, the PRE-MIS-007 draw and the ids of both pilots are excluded. This leaves 54,895 candidates. The PRE-MIS-004, 005 and 006 draws are kept in the laboratory, so a few questions may have been seen by Gemma, never by Qwen in a study.
+4,320 new NQ-Open "who" questions. Repeated questions, every id named under `docs/`, the PRE-MIS-007 draw and the ids of every pilot are excluded. This leaves 29,841 candidates. The PRE-MIS-004, 005 and 006 draws are kept in the laboratory, so a few questions may have been seen by Gemma, never by Qwen in a study.
 
 | Part | Share of groups | Expected rows | Use |
 | --- | --- | --- | --- |
@@ -157,7 +158,9 @@ By question type, both pilots together, with the rule of section 2. This was com
 | Where | 26 | 0.692 | 0.385 | 8 of 13 | 0 of 13 |
 | How many | 8 | 1.000 | 1.000 | 0 of 1 | 0 of 7 |
 
-Dates and places can be right at several levels of detail, and names rarely can. A change to "who" questions only waits for the author. It would need a third pilot.
+Dates and places can be right at several levels of detail, and names rarely can. The author accepted a change to "who" questions only on 2026-12-23, with the same rule and limits.
+
+**Third pilot.** 120 other used "who" questions, seed 31416008. The scope and the seed were pushed before any answer was generated. Result: pending. If P2 fails again, this rule is not tried again on NQ-Open.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 
@@ -199,7 +202,7 @@ The rates were measured on this machine type in PRE-MIS-007 (0.62 s per step for
 
 ## 11. Limits known now
 
-- One 4B model, one dataset, one layer, one prompt, four question types.
+- One 4B model, one dataset, one layer, one prompt, "who" questions only. The type was chosen because the rule works on it, so the result says nothing about dates, places or quantities.
 - The rule marks some right answers as wrong. This noise lowers every score, and a state that predicts which questions have poor gold lists would look better than it is. As a sensitivity check, the analysis is repeated with the number of gold aliases in B.
 - Semantic entropy uses normalised equality, not an entailment model.
 - The author is both supervisor and only human labeller.

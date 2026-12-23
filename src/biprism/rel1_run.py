@@ -1,7 +1,7 @@
 """PRE-REL-001: generation for Qwen3-4B with every black-box signal and two internal states.
 
-    python -m biprism.rel1_run pilot --lab-root . --round 2  # 120 used questions, before the freeze
-    python -m biprism.rel1_run audit --lab-root . --round 2 --sheet labelled.csv
+    python -m biprism.rel1_run pilot --lab-root . --round 3  # 120 used questions, before the freeze
+    python -m biprism.rel1_run audit --lab-root . --round 3 --sheet labelled.csv
     python -m biprism.rel1_run draw  --lab-root .            # refuses without the freeze manifest
     python -m biprism.rel1_run shard --lab-root . --index 0  # refuses without the freeze manifest
 
@@ -47,7 +47,7 @@ SHARD_SIZE = 480
 CAP_SECONDS = 21_600
 PILOT_ITEMS = 120
 PILOT_MAX_HOURS = 5  # 4 until the pilot; raised by the author before the freeze
-PILOT_SEEDS = {1: 31416000, 2: 31416007}
+PILOT_SEEDS = {1: 31416000, 2: 31416007, 3: 31416008}
 DRAW_SEED = 31416001
 SAMPLE_SEED = 31416003
 FEATURES = (
@@ -58,7 +58,8 @@ FEATURES = (
     "mean_margin",
     "first_token_logprob",
 )
-QUESTION_TYPES = ("how many", "who", "when", "where")  # the first that appears; others are left out
+QUESTION_TYPES = ("how many", "who", "when", "where")  # the first that appears is the type
+SCOPE = ("who",)  # the study; round 2 used the four types
 # Words that never make a partial answer correct on their own.
 WEAK_WORDS = frozenset(
     """about after also around before between during from into over since than that their them then
@@ -78,6 +79,7 @@ RUN_DIR = Path("experiments") / "Runs" / "rel1-qwen3-4b"
 PILOT_DIRS = {
     1: Path("experiments") / "Runs" / "rel1-pilot",
     2: Path("experiments") / "Runs" / "rel1-pilot-2",
+    3: Path("experiments") / "Runs" / "rel1-pilot-3",
 }
 
 
@@ -342,17 +344,20 @@ def _usable(rows: dict[str, dict]) -> set[str]:
 def pilot_ids(lab_root: Path, rows: dict[str, dict], number: int) -> list[str]:
     """Questions that earlier studies already used, so the main draw loses nothing.
 
-    Round 1 took every question type. Round 2 takes the four types and nothing of round 1.
+    Round 1 took every question type, round 2 the four types, and round 3 the scope of the study.
+    No round repeats a question of an earlier one.
     """
     used = repo_ids(lab_root / "docs") & _usable(rows)
-    if number == 2:
-        used = _in_scope(used, rows) - set(pilot_ids(lab_root, rows, 1))
+    if number > 1:
+        used = _in_scope(used, rows, QUESTION_TYPES if number == 2 else SCOPE)
+    for earlier in range(1, number):
+        used -= set(pilot_ids(lab_root, rows, earlier))
     rng = np.random.default_rng(PILOT_SEEDS[number])
     return [str(i) for i in rng.choice(sorted(used), size=PILOT_ITEMS, replace=False)]
 
 
-def _in_scope(ids: set[str], rows: dict[str, dict]) -> set[str]:
-    return {i for i in ids if question_type(rows[i]["question"]) in QUESTION_TYPES}
+def _in_scope(ids: set[str], rows: dict[str, dict], types: tuple[str, ...] = SCOPE) -> set[str]:
+    return {i for i in ids if question_type(rows[i]["question"]) in types}
 
 
 def draw_ids(lab_root: Path, rows: dict[str, dict]) -> list[str]:
@@ -497,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("pilot", "audit", "draw", "shard"))
     parser.add_argument("--lab-root", required=True, type=Path)
-    parser.add_argument("--round", type=int, choices=tuple(PILOT_SEEDS), default=2)
+    parser.add_argument("--round", type=int, choices=tuple(PILOT_SEEDS), default=3)
     parser.add_argument("--sheet", type=Path)
     parser.add_argument("--index", type=int)
     args = parser.parse_args(argv)
@@ -512,8 +517,8 @@ def main(argv: list[str] | None = None) -> int:
         require_freeze(root)
     rows = _table(root)
     if args.command == "pilot":
-        if args.round == 1:
-            raise SystemExit("round 1 is closed: its rule and question types were replaced")
+        if args.round != max(PILOT_SEEDS):
+            raise SystemExit("earlier rounds are closed: their question types were replaced")
         folder = root / PILOT_DIRS[args.round]
         summary = generate(root, rows, pilot_ids(root, rows, args.round), 0, folder)
         records = load_records(folder)

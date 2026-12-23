@@ -24,7 +24,6 @@ from biprism.core.selective import risk_coverage, threshold_at_accuracy, wilson_
 from biprism.rel1_run import (
     FEATURES,
     N_ITEMS,
-    QUESTION_TYPES,
     RUN_DIR,
     SAMPLES,
     SHARD_SIZE,
@@ -87,13 +86,7 @@ def build(records: list[dict], states: np.ndarray) -> dict:
     output = np.array([[r["features"][f] for f in FEATURES] for r in records])
     sampling = np.array([[r["self_consistency"], r["semantic_entropy"]] for r in records])
     ptrue = np.array([[r["ptrue_logit"]] for r in records])
-    question = np.array(
-        [
-            [r["question_tokens"], *(r["question_type"] == t for t in QUESTION_TYPES[:-1])]
-            for r in records
-        ],
-        dtype=float,
-    )
+    question = np.array([[r["question_tokens"]] for r in records], dtype=float)
     return {
         "row_ids": [r["row_id"] for r in records],
         "groups": np.array([r["group"] for r in records]),

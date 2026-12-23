@@ -55,6 +55,8 @@ uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> -
 
 ## How to read the evidence
 
+![How a predictive claim is tested: the same answers are scored by a predictor that sees only outputs and by one that also reads the internal state, and the gain counts only if it clears a preset threshold while the controls add nothing.](docs/figures/fig0-protocol.svg)
+
 - **Protocols are frozen, then followed.** Changes are dated amendments made before the affected step. Hashes are in the freeze manifests and in [`pinned-artifacts.json`](docs/validation/pinned-artifacts.json).
 - **A failed gate is a result.** It is reported as "cannot be established" and the gain is not interpreted.
 - **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. Human checks are few, come from one person and were not witnessed, and the RAG study has none. See [label provenance](docs/validation/label-provenance.md).
@@ -66,7 +68,7 @@ The full narrative is in [`docs/research.md`](docs/research.md) and the [closure
 
 | Path | Content |
 | --- | --- |
-| [`docs/figures/`](docs/figures/) | The four summary figures |
+| [`docs/figures/`](docs/figures/) | The protocol diagram and the four summary figures |
 | [`scripts/`](scripts/) | Figure code and number check |
 | [`docs/preregistration/`](docs/preregistration/) | Protocols, amendments and freeze manifests |
 | [`docs/validation/`](docs/validation/) | Result files, records and audits |

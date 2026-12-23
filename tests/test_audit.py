@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -163,6 +164,10 @@ class FakeBackend:
     def sample(self, prompt, k, seed, limit, temperature, top_p):
         return ["Un mes.", "un mes"] + ["Dos meses."] * (k - 2)
 
+    def p_true(self, prompts, yes, no):
+        self.asked = [*getattr(self, "asked", []), *prompts]
+        return [1.5] * len(prompts)
+
 
 def test_collect_keeps_retriever_signals_and_skips_abstentions():
     questions = [
@@ -175,6 +180,34 @@ def test_collect_keeps_retriever_signals_and_skips_abstentions():
     assert b["abstained"] and b["signals"] == {}
     with pytest.raises(RunnerError, match="no signal"):
         collect(questions, FakeBackend({"generate"}), 0, 32, 1)
+
+
+def test_collect_records_p_true_of_the_emitted_answers():
+    backend = FakeBackend({"generate", "logprobs"})
+    questions = [{"id": "a", "prompt": "plazo {x}"}, {"id": "b", "prompt": "nada"}]
+    a, b = collect(questions, backend, 0, 32, 1)
+    assert a["signals"] == {"mean_logprob": -0.1, "p_true": 1.5}
+    assert b["signals"] == {}
+    # One question, for the emitted answer only, with the original prompt and the answer in view.
+    assert len(backend.asked) == 1
+    assert "plazo {x}" in backend.asked[0] and "Un mes." in backend.asked[0]
+
+
+def test_collect_leaves_p_true_out_when_it_is_off_or_there_are_no_logprobs():
+    questions = [{"id": "a", "prompt": "plazo"}]
+    for capabilities, p_true in (({"generate", "logprobs"}, False), ({"generate"}, True)):
+        backend = FakeBackend(capabilities)
+        (a,) = collect(questions, backend, 2, 32, 1, p_true=p_true)
+        assert "p_true" not in a["signals"] and not hasattr(backend, "asked")
+
+
+def test_a_server_that_refuses_p_true_gets_a_useful_error():
+    class Refuses(FakeBackend):
+        def p_true(self, prompts, yes, no):
+            raise RunnerError("endpoint returned HTTP 400")
+
+    with pytest.raises(RunnerError, match="HTTP 400.*--no-p-true"):
+        collect([{"id": "a", "prompt": "plazo"}], Refuses({"generate", "logprobs"}), 0, 32, 1)
 
 
 def test_a_failing_endpoint_keeps_the_records_already_collected(tmp_path, monkeypatch, capsys):
@@ -207,7 +240,8 @@ def test_the_whole_audit_against_a_local_http_endpoint(tmp_path, monkeypatch):
     class Assistant(BaseHTTPRequestHandler):
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            number = int(body["messages"][0]["content"].split()[-1])
+            content = body["messages"][0]["content"]
+            number = int(re.search(r"pregunta (\d+)", content)[1])
             wrong = number % 4 == 0
             text = "Dos meses." if wrong else "Un mes."
             if body.get("temperature") and wrong:
@@ -215,6 +249,10 @@ def test_the_whole_audit_against_a_local_http_endpoint(tmp_path, monkeypatch):
             # A few confident errors keep the two classes from being perfectly separable.
             low = -2.0 if wrong and number % 16 else -0.1 - (number % 7) / 50
             token = {"token": "x", "logprob": low, "top_logprobs": [{"token": "x", "logprob": low}]}
+            if body.get("top_logprobs") == 20:  # P(True)
+                sure = -0.7 - (number % 5) / 50
+                top = [{"token": "Sí", "logprob": sure}, {"token": "No", "logprob": -0.7}]
+                text, token = "Sí", {"token": "Sí", "logprob": sure, "top_logprobs": top}
             choice = {"message": {"content": text}, "finish_reason": "stop"}
             if body.get("logprobs"):
                 choice["logprobs"] = {"content": [token]}
@@ -239,6 +277,11 @@ def test_the_whole_audit_against_a_local_http_endpoint(tmp_path, monkeypatch):
         command += ["--model", "m", "--samples", "3", "--out", paths["records"]]
         assert main(command) == 0
         assert main(command) == 1  # never replaced
+        first = read_jsonl(paths["records"])[1]
+        assert first["signals"]["p_true"] == pytest.approx(-0.02)
+        off = [*command[:-1], str(tmp_path / "off"), "--no-p-true"]
+        assert main(off) == 0
+        assert "p_true" not in read_jsonl(tmp_path / "off")[1]["signals"]
     finally:
         server.shutdown()
         server.server_close()

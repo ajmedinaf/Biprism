@@ -17,4 +17,4 @@ An audit before publication found that Biprism was not ready to close. The previ
 
 ## Consequences
 
-Closed means that the record is complete, consistent and checkable. It does not mean that the findings were confirmed by others. There has been no outside review, reproduction or full human audit of labels.
+Closed means that the record is complete, consistent and checkable. It does not mean that the findings were confirmed by others. There has been no outside review, reproduction or full human audit of labels. The author made the human labels of the study and supervised it.

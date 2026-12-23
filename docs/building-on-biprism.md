@@ -42,7 +42,7 @@ In order of value for their cost. None has been run, and none is preregistered.
 
 ### 2. Human labels for the retrieval study
 
-- **Gap.** No person checked a label.
+- **Gap.** A language model assigned the labels.
 - **Design.** Two people label the 666 test and reserve answers that the analysis used, without seeing the machine labels, with the blank sheets in `fixtures/pre-rag-001/`. Report agreement, then the same analysis.
 - **It would change** how much the retrieval result and the judge's error rate can be trusted. It needs no GPU.
 

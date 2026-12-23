@@ -404,7 +404,7 @@
       "freeze_evidence": "server",
       "protocol": "docs/preregistration/PRE-RAG-001.md",
       "limits": [
-        "No human checked a label or a question"
+        "A language model assigned the labels and wrote the questions"
       ],
       "evidence": [
         {

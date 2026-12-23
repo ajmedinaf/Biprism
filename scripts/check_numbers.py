@@ -128,6 +128,8 @@ def claims() -> list[str]:
             add(ci(qwen[f"gain_{name}"], *qwen[f"gain_{name}_ci95"]))
         add(f"AUROC {qwen['scores']['M0']['auroc']:.3f} to {qwen['scores']['M1']['auroc']:.3f}")
         add(f"{qwen['exploratory_key_probe']['heldout_accuracy']:.3f}")
+    multiple = load("multiplicity.json")
+    add(f"{multiple['contrasts_in_family']} confirmatory contrasts")
     rival = load("mis7-lookup-rival.json")["rivals"]["neutral_and_chosen_letter"]
     right = round(rival["accuracy"] * rival["n_held"])
     add(f"{right} of {rival['n_held']} held-out")
@@ -184,6 +186,9 @@ CONSTANTS: list[tuple[str, str, str]] = [
     ("the 90% target", PRE + "PRE-RAG-001.md", "accuracy of at least 90%"),
     ("goes below 0.30", PRE + "PRE-MIS-007-SECOND-MODEL.md", "0.30 or less"),
     ("at most 3 ", "src/biprism/key_erasure.py", "at most three directions"),
+    ("about 40 rows", "docs/validation/label-provenance.md", "about 40 rows"),
+    ("150 answers", "docs/validation/label-provenance.md", "150 of 150 agree"),
+    ("one set of 40 labels", "docs/validation/label-provenance.md", "40 labels"),
     ("4B parameters", PRE + "PRE-GEN-001.md", "Gemma 3 4B"),
 ]
 

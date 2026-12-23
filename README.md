@@ -20,7 +20,7 @@ GitHub recorded each protocol before its result, except for the first of the two
 | Does the state predict errors beyond the output? | **Supported** for Gemma 3 4B IT | 0.0307 (0.0278 to 0.0336); replicated at 0.0325 (0.0290 to 0.0359) | 72% of the gain exists before the answer. Two other models: partial |
 | And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. P(True) was not in the baseline |
 | Does steering along the readout change accuracy? | **Bounded negative** | Six intervals between -0.0128 and 0.0219; tolerance ±0.03 | These directions, layers and doses only |
-| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | No human labels |
+| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | Labels assigned by a language model |
 
 ### Secondary: a case study in what a probe measures
 
@@ -70,7 +70,7 @@ uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> -
 - **The proof of each freeze is graded.** Most protocols reached GitHub before their results. For one study this cannot be shown. See the [freeze audit](docs/validation/freeze-audit.md); `scripts/check_freezes.py` compares the frozen files with their manifests.
 - **Claims are machine-readable.** [`docs/claims.json`](docs/claims.json) gives each verdict with its limits and the stored value behind it.
 - **A failed gate is a result.** It is reported as "cannot be established" and the gain is not interpreted.
-- **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. Human checks are few, come from one person and were not witnessed, and the RAG study has none. See [label provenance](docs/validation/label-provenance.md).
+- **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. The author made the human checks, which are small, and supervised the whole study. In the RAG study a language model assigned the labels. See [label provenance](docs/validation/label-provenance.md).
 - **AI agents did much of the work.** They wrote code, RAG questions and labels, and drafts. The records say where.
 
 The final record is [`docs/research.md`](docs/research.md). Corrections are in [errata](docs/errata.md).

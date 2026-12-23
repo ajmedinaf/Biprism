@@ -197,3 +197,37 @@ def make_hook(mode: str, d: np.ndarray | None, magnitude: float, mean_projection
         return (new, *output[1:]) if is_tuple else new
 
     return hook
+
+
+def apply_rows(
+    hidden: Any,
+    attention_mask: Any,
+    mode: str,
+    d: np.ndarray | None,
+    magnitude: float,
+    mean_projection: float,
+) -> np.ndarray:
+    """Apply ``noop``, ``steer`` or ``ablate`` to real tokens of a padded batch only.
+
+    ``hidden`` is ``[batch, seq, hidden]`` and ``attention_mask`` is ``[batch, seq]``.
+    Padding positions are returned unchanged. Each row is transformed independently, so
+    a batch gives the same result as running its rows one at a time.
+    """
+    h = np.array(hidden, dtype=np.float32, copy=True)
+    keep = np.asarray(attention_mask, dtype=bool)
+    if h.ndim != 3 or keep.shape != h.shape[:2]:
+        raise InterveneError(f"shape mismatch: hidden {h.shape}, mask {keep.shape}")
+    if mode == "noop":
+        return h
+    if d is None:
+        raise InterveneError("a direction is required")
+    unit = np.asarray(d, dtype=np.float32)
+    real = h[keep]  # [n_real, hidden]
+    if mode == "steer":
+        out = steer(real, unit, magnitude)
+    elif mode == "ablate":
+        out = ablate(real, unit, mean_projection)
+    else:
+        raise InterveneError(f"unknown mode {mode!r}")
+    h[keep] = out.astype(np.float32)
+    return h

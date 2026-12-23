@@ -1,6 +1,6 @@
 # biprism.core: public API and boundary
 
-Status: stage 2 design. The API below is what exists in `biprism.core` after PR #3 (merged at `1128ee5`). The batching and declarative-runner sections are a design proposal and are not implemented.
+Status: the API below is what exists in `biprism.core` after PR #3 (merged at `1128ee5`). Batching helpers and the `biprism.runner` package are implemented on the stage 2 branch with CPU and synthetic tests only; no GPU run has been done. The runner has no CLI; it is a library that takes model and sampler callables.
 
 ## Boundary
 
@@ -31,16 +31,21 @@ Status: stage 2 design. The API below is what exists in `biprism.core` after PR 
 
 `grading` contains dataset-specific graders. They are kept in the core because the approved plan lists it as dataset-agnostic utilities. Moving the graders into a study layer is an option for a later review.
 
-## Batching (design, not implemented)
+## Batching (implemented: pure numpy helpers)
+
+Added in `biprism.core.capture`: `pad_batch`, `readout_positions`, `unpad_rows`. Added in `biprism.core.intervene`: `apply_rows`, which applies `noop`, `steer` or `ablate` to real tokens only. `make_hook` and `ActivationRecorder` are unchanged, so existing single-prompt runs are unaffected.
 
 Goal: support batches in `capture` and `intervene` while keeping `batch_size = 1` byte-identical to today.
 
 - `ActivationRecorder` gains an optional `batch_size` (default 1). With 1, the code path is the current one.
 - Padding side and attention masks are taken from the tokenizer and stored in `CaptureMeta`, so the readout position (last real token) is computed per row, not at a fixed index.
 - Equivalence test: for a fixed set of prompts, batch sizes 1 and k must give identical arrays up to a tolerance that is stated in advance, and the readout indices must match.
-- No change to frozen studies: their configs keep `batch_size = 1`.
+- Tests (`tests/test_batching.py`): padded batches equal per-row results for both padding sides and all modes; padding positions are unchanged; invalid inputs are refused.
+- Not covered by these tests: the model forward pass with a real padded batch. That needs a model and is for a later GPU-gated step.
 
-## Declarative runner, Evidence Ladder (design, not implemented)
+## Declarative runner, Evidence Ladder (`biprism.runner`)
+
+Implemented: TOML schema v1 (`config.py`, strict: unknown keys and wrong types are refused), the four-rung orchestrator with injected callables (`ladder.py`), a write-once manifest (`manifest.py`) and a Markdown report (`report.py`). Tests run on synthetic results only.
 
 Input: a TOML file naming a Hugging Face model and revision, the layer, the dataset file and its SHA-256, the baselines, and the controls.
 
@@ -54,7 +59,7 @@ Single command, fixed order of rungs:
 
 Rules carried over from the protocols: the runner refuses to overwrite a finished run; a rung that fails stops the ladder and is recorded; no metric or threshold is chosen after results are seen. Each rung's pass criterion comes from the TOML file and is hashed with it.
 
-## Open questions for review
+## Decisions (approved 2026-12-23)
 
-1. Should the declarative runner live in `biprism.core` or in a separate `biprism.runner` layer that uses the core?
-2. Should the TOML schema be frozen with a preregistration before its first real run?
+1. The runner lives in `biprism.runner`, a layer that uses `biprism.core`. `biprism.core` stays a library of primitives, with no CLI or orchestration.
+2. The TOML schema has no preregistration of its own. It carries `schema_version = 1` in code and is tested in CI. Each concrete study file is frozen by SHA-256 in its manifest before its first GPU run.

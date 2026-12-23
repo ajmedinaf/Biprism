@@ -1,0 +1,23 @@
+# Synthetic example for schema v1. Not a study; values are placeholders for tests.
+schema_version = 1
+
+[study]
+id = "SYNTH-RUNNER-001"
+
+[model]
+id = "example/model"
+revision = "0000000000000000000000000000000000000000"
+layer = 17
+site = "resid_post"
+
+[data]
+path = "data/synthetic.tsv"
+sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+[baselines]
+k = 5
+
+[thresholds]
+min_gain = 0.01
+max_control_gain = 0.02
+causal_alphas = [-2.0, 2.0]

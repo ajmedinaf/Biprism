@@ -144,3 +144,58 @@ def load_capture(directory: str | Path, prompt_id: str) -> tuple[CaptureMeta, di
         meta.hidden_size,
     )
     return meta, arrays
+
+
+# ---------------------------------------------------------------------------
+# Batching helpers (pure numpy). With one row they reduce to the single-prompt path.
+# ---------------------------------------------------------------------------
+
+
+def pad_batch(
+    token_id_rows: list[list[int]], pad_id: int, padding_side: str = "right"
+) -> tuple[list[list[int]], list[list[int]]]:
+    """Pad token rows to a common length and return ``(input_ids, attention_mask)``."""
+    if padding_side not in ("left", "right"):
+        raise CaptureError(f"padding_side must be 'left' or 'right', got {padding_side!r}")
+    if not token_id_rows or any(len(row) == 0 for row in token_id_rows):
+        raise CaptureError("every row needs at least one token")
+    width = max(len(row) for row in token_id_rows)
+    ids: list[list[int]] = []
+    mask: list[list[int]] = []
+    for row in token_id_rows:
+        fill = width - len(row)
+        if padding_side == "right":
+            ids.append(list(row) + [pad_id] * fill)
+            mask.append([1] * len(row) + [0] * fill)
+        else:
+            ids.append([pad_id] * fill + list(row))
+            mask.append([0] * fill + [1] * len(row))
+    return ids, mask
+
+
+def readout_positions(attention_mask: list[list[int]]) -> list[int]:
+    """Index of the last real (mask 1) token in each row, for left or right padding."""
+    positions: list[int] = []
+    for row in attention_mask:
+        real = [i for i, m in enumerate(row) if m == 1]
+        if not real:
+            raise CaptureError("a row has no real tokens")
+        positions.append(real[-1])
+    return positions
+
+
+def unpad_rows(activation: Any, attention_mask: list[list[int]]) -> list[Any]:
+    """Split a ``[batch, seq, hidden]`` activation into per-row ``[n_real, hidden]`` arrays."""
+    np = _numpy()
+    array = np.asarray(activation)
+    if array.ndim != 3 or array.shape[0] != len(attention_mask):
+        raise CaptureError(
+            f"activation shape {array.shape} does not match {len(attention_mask)} rows"
+        )
+    rows: list[Any] = []
+    for i, row in enumerate(attention_mask):
+        if len(row) != array.shape[1]:
+            raise CaptureError("attention mask width does not match the sequence length")
+        keep = np.asarray(row, dtype=bool)
+        rows.append(array[i][keep].copy())
+    return rows

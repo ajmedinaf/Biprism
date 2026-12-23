@@ -211,7 +211,7 @@ def fit(rows: list[dict], target: float, eval_share: float, seed: int) -> dict[s
 
     single = {}
     for i, name in enumerate(names):
-        sign = 1.0 if np.corrcoef(X[:, i], y)[0, 1] >= 0 or X[:, i].std() == 0 else -1.0
+        sign = -1.0 if X[y == 1, i].mean() < X[y == 0, i].mean() else 1.0
         values = sign * _matrix(ev, [name])[:, 0]
         ranks = np.unique(values, return_inverse=True)[1] / max(len(values) - 1, 1)
         single[name] = {

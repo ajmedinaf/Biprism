@@ -59,9 +59,17 @@ Single command, fixed order of rungs:
 
 Rules carried over from the protocols: the runner refuses to overwrite a finished run; a rung that fails stops the ladder and is recorded; no metric or threshold is chosen after results are seen. Each rung's pass criterion comes from the TOML file and is hashed with it.
 
+## Staged RAG studies (`biprism.rag`)
+
+Schema v2 describes a study with retrieval. Each stage is a separate command with write-once outputs and the hashes of its inputs, so a model is in memory only during its own stage:
+
+`prepare` → `generate` → `sample` → `judge` → `consistency` → `sheet` and `label` → `analyze` (`batching` is an optional check of padded batches).
+
+Backends declare their capabilities. `HFGenerator` has the weights and gives hidden states. `EndpointGenerator` is black-box: it gives text and, when the server returns them, log-probabilities. `biprism.core.selective` holds the risk-coverage curve and coverage at a target accuracy.
+
 ## Out of scope: causal rung
 
-The ladder's causal rung (steering at ±2σ, mean ablation and orthogonal controls) is **not implemented** in `biprism.runner`. A causal criterion needs a preregistered target metric, an effect threshold and controls before any run. Choosing those in code now would define a protocol without a preregistration, which the project does not allow. The runner therefore records the rung as an error. Implementing it is a separate step with its own protocol. The primitives it would use (`steer`, `ablate`, `apply_rows`, `decide_causal`) are already in `biprism.core.intervene`.
+The ladder's causal rung (steering at ±2σ, mean ablation and orthogonal controls) is **not implemented** in `biprism.runner`. A causal criterion needs a preregistered target metric, an effect threshold and controls before any run. Choosing those in code now would define a protocol without a preregistration, which the project does not allow. The rung is optional since the PRE-RAG-001 change: with `[causal] enabled = false` the ladder ends after the controls; otherwise the runner records the rung as an error. Implementing it is a separate step with its own protocol. The primitives it would use (`steer`, `ablate`, `apply_rows`, `decide_causal`) are already in `biprism.core.intervene`.
 
 ## Decisions (approved 2026-12-23)
 

@@ -15,7 +15,10 @@ Apache 2.0 was chosen for its express patent grant, which is common for research
 
 ## Scope and open points
 
-- The license covers the original code, tests and documentation in this repository. Third-party models, datasets and publications keep their own terms. Model weights and datasets are not distributed here.
+- The license covers the original code, tests and documentation in this repository. Third-party models, datasets and publications keep their own terms. Model weights are not distributed here.
+- `fixtures/pre-rag-001/boe/` holds short excerpts of consolidated laws. Fuente de los datos: Agencia Estatal Boletín Oficial del Estado. The consolidated texts are informative only.
+- `fixtures/pre-rag-001/debian-handbook/` holds excerpts and questions derived from *The Debian Administrator's Handbook* and is distributed under **CC BY-SA 3.0**, not Apache-2.0. Each folder has a README with its terms.
+- The two full corpora of PRE-RAG-001 are not distributed. `biprism.rag.corpus` downloads them from their public sources.
 - Not yet verified: whether any thesis or institutional (UAX) terms affect the rights holder or the choice of license. Confirm this with the tutor before relying on the license for redistribution.
 - The `LICENSE` text is the unmodified official Apache 2.0 text, including its generic appendix. No `NOTICE` file exists.
 

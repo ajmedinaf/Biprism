@@ -102,7 +102,15 @@ uv run --locked python -m biprism.runner --config <study.toml> --out <new folder
 uv run --locked python -m biprism.runner --config <study.toml> --out <new folder> --smoke-batch --batch-size 4
 ```
 
-The causal rung (steering and ablation) is not implemented in the runner; a full run stops there and records that as an error. Its scope is stated in [`docs/core.md`](docs/core.md). The batch smoke check compares single-prompt and padded-batch activations; it was run on Gemma 3 4B IT on an AMD RX 9070 XT (maximum relative difference 0.00195 against a tolerance of 0.01). A study configuration must be frozen by hash before its first real run; the schema itself has no preregistration.
+The causal rung (steering and ablation) is not implemented in the runner. It is optional: with `[causal] enabled = false` a run ends after the controls. Otherwise it stops there and records an error. Its scope is stated in [`docs/core.md`](docs/core.md). The batch smoke check compares single-prompt and padded-batch activations; it was run on Gemma 3 4B IT on an AMD RX 9070 XT (maximum relative difference 0.00195 against a tolerance of 0.01). A study configuration must be frozen by hash before its first real run; the schema itself has no preregistration.
+
+### Biprism Audit
+
+`biprism audit` measures which answers of a Spanish RAG assistant can be used without human review at a stated accuracy. It works from answers, labels and black-box signals, needs no model weights, and writes a report in Spanish plus a policy file that can be applied to new answers. Guide: [`docs/audit.md`](docs/audit.md).
+
+```shell
+uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> --target 0.90
+```
 
 ## Repository layout
 
@@ -110,6 +118,9 @@ The causal rung (steering and ablation) is not implemented in the runner; a full
 | --- | --- |
 | `src/biprism/core/` | Reusable core: models, activation capture and batching helpers, SAE, metrics, splits, provenance, behaviour baselines, interventions, analysis and meta-analysis. See [`docs/core.md`](docs/core.md). |
 | `src/biprism/runner/` | Declarative Evidence Ladder: TOML schema v1, rung orchestration, write-once runs, Hugging Face backend, batch smoke check. Command: `python -m biprism.runner`. |
+| `src/biprism/rag/` | Staged study of a Spanish RAG assistant (PRE-RAG-001): corpora, questions, retrieval, stages with write-once outputs, frozen analysis. |
+| `src/biprism/audit/` | Biprism Audit. See [`docs/audit.md`](docs/audit.md). |
+| `fixtures/pre-rag-001/` | Questions of PRE-RAG-001. The Debian folder is under CC BY-SA 3.0, not Apache-2.0. |
 | `src/biprism/` | Study modules: answer generation, judging, steering and ablation, predictive and causal analysis, study runners, report rebuild. Each moved module keeps its old import path. |
 | `tests/` | Development checks that run without research assets. |
 | `configs/` | Frozen study configurations. |

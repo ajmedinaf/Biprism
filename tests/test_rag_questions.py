@@ -8,7 +8,7 @@ import pytest
 from biprism.rag.draw import withhold
 from biprism.rag.nli import answer_equivalence
 from biprism.rag.questions import answered_elsewhere, problem, read_authored, select
-from biprism.rag.store import read_jsonl
+from biprism.rag.store import read_jsonl, sha256
 from biprism.rag.text_es import normalize_es
 from biprism.runner.config import RunnerError
 
@@ -104,3 +104,11 @@ def test_frozen_questions_are_disjoint_and_anchored():
     assert all(0.24 <= sum(v) / len(v) <= 0.27 for v in share.values()), json.dumps(
         {k: sum(v) / len(v) for k, v in share.items()}
     )
+
+
+def test_frozen_files_match_the_manifest():
+    root = FIXTURES.parents[1]
+    path = root / "docs/preregistration/PRE-RAG-001-freeze.json"
+    frozen = json.loads(path.read_text(encoding="utf-8"))
+    for entry in (frozen["protocol"], frozen["config"], *frozen["code"], *frozen["questions"]):
+        assert sha256(root / entry["path"]) == entry["sha256"], entry["path"]

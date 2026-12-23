@@ -20,11 +20,21 @@ from biprism.runner.config import RunnerError
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would send the prompts and the key to a host that the user did not name."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def _post(url: str, payload: dict, headers: dict[str, str], timeout: float) -> dict:
     data = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - checked
+        with _OPENER.open(request, timeout=timeout) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as error:
         raise RunnerError(f"endpoint returned HTTP {error.code}") from error

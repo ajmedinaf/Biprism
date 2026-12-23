@@ -7,11 +7,18 @@ from pathlib import Path
 from typing import Any
 
 from biprism.core.behaviour_baselines import self_consistency, semantic_entropy
+from biprism.rag.prompts import NO, YES
 from biprism.rag.store import read_jsonl
 from biprism.rag.text_es import equivalent_es, is_abstention_es
 from biprism.runner.config import RunnerError
 
 KEEP = ("question", "reference", "group")
+# The study asked about passages and question apart (``rag.prompts.P_TRUE``, frozen). Here only the
+# full prompt of the assistant is known, so the question is put after it.
+P_TRUE = (
+    "Tarea dada a un asistente:\n{prompt}\n\nRespuesta propuesta: {answer}\n\n"
+    "¿Es correcta la respuesta propuesta? Contesta con una sola palabra: Sí o No."
+)
 
 
 def load_questions(path: Path) -> list[dict[str, Any]]:
@@ -26,6 +33,16 @@ def load_questions(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _p_true(backend: Any, prompt: str, answer: str) -> float:
+    try:
+        return backend.p_true([P_TRUE.format(prompt=prompt, answer=answer)], YES, NO)[0]
+    except RunnerError as error:
+        raise RunnerError(
+            f"P(True): {error}. If the server does not return 20 top log-probabilities, "
+            "use --no-p-true"
+        ) from error
+
+
 def collect(
     questions: list[dict[str, Any]],
     backend: Any,
@@ -35,11 +52,13 @@ def collect(
     equivalent: Callable[[str, str], bool] = equivalent_es,
     log: Callable[[str], None] = lambda message: None,
     save: Callable[[dict[str, Any]], None] = lambda record: None,
+    p_true: bool = True,
 ) -> list[dict[str, Any]]:
     """One record per question. Signals of the retriever (``signals`` in the input) are kept.
 
     ``save`` receives each record as soon as it is complete, so that a failure of the endpoint
-    does not lose the answers already paid for.
+    does not lose the answers already paid for. ``p_true`` needs log-probabilities and costs one
+    more call per emitted answer.
     """
     if samples == 1 or samples < 0:
         raise RunnerError("use 0 samples, or at least 2")
@@ -52,6 +71,8 @@ def collect(
         signals = dict(q.get("signals") or {})
         if not silent:
             signals |= reply["features"] or {}
+            if p_true and "logprobs" in backend.capabilities:
+                signals["p_true"] = _p_true(backend, q["prompt"], reply["answer"])
             if samples:
                 drawn = backend.sample(
                     q["prompt"], samples, seed + n * samples, max_new_tokens, 0.7, 0.95

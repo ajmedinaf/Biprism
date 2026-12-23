@@ -26,6 +26,12 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--samples", type=int, default=5)
     p.add_argument("--max-new-tokens", type=int, default=256)
     p.add_argument("--logprobs", action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument(
+        "--p-true",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="ask the model whether its answer is correct (needs log-probabilities)",
+    )
     p.add_argument("--nli-dir", type=Path, help="local entailment model that compares samples")
     p.add_argument("--device", default="cuda")
     p.add_argument("--seed", type=int, default=SEED)
@@ -78,6 +84,7 @@ def _collect(args: argparse.Namespace) -> None:
                 same,
                 log=print,
                 save=save,
+                p_true=args.p_true,
             )
     except RunnerError as error:
         if not args.out.stat().st_size:

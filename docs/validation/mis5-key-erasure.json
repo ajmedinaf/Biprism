@@ -638,6 +638,6 @@
     ],
     "C_outcome": 0.001
   },
-  "source_run": "C:/Users/suso1/Desktop/TFM/experiments/Runs/mis5-stage2",
+  "source_run": "experiments/Runs/mis5-stage2",
   "activations_sha256": "9692b64bacf0ca807abb2937591d4a291e3a79e587fa3cf88fe8ece433b0d646"
 }

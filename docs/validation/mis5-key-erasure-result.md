@@ -4,6 +4,8 @@
 
 The owner ran `biprism.key_erasure` on the laboratory machine and committed the output in `c0b64e7`. An AI agent checked the file and wrote this record. The agent did not see the raw states.
 
+After the run, the owner asked to replace the local path in the `source_run` field with the relative path `experiments/Runs/mis5-stage2`. No other field changed. SHA-256 before: `cf279bf7f39812101996cb698b918b817a6c1aad97f28ae3f55e29bc29aa0ec6`; after: `d50b8ec25baaa52a858cfa2d45aed95ef7bd5d65a9f7232cbf530c1de6292f34`.
+
 | Check | Result |
 | --- | --- |
 | Rows | 6,235 eligible, as in PRE-MIS-005; 3,738 development, 2,497 held out in 37 groups |

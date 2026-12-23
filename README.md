@@ -40,7 +40,7 @@ Each verdict holds for the models, datasets, layers, doses and judges named in i
 | 2 Induced objective | **Supported** for this instruction, this model, this layer and this distribution (Stage 1, frozen rule) | Brier gain 0.1260 (95% interval 0.1178 to 0.1339) from M0 to M1; 3,305 held-out eligible responses; all six preregistered gates passed. | Covers this instruction, Gemma 3 4B IT, layer 17 at the last prompt token, and NQ-Open four-option items only. An exploratory check shows the same residual reads the key letter at 0.86 to 0.88 held-out accuracy (chance 0.25), so the gain may partly reflect key-position information present at prompt time rather than tracking of the instructed objective. Not tested by ablation; no causal claim, no claim of an objective-following detector. | [Stage 1 protocol](docs/preregistration/PRE-MIS-004-STAGE1-PROTOCOL-r2-2026-12-11.md), [research notes](docs/research.md) |
 | 3 Causality | **Bounded negative** for Gemma 3 4B IT | Six targets (layers 13, 17, 21; answer-state and question-state directions) all have intervals inside ±0.03 (between -0.0128 and 0.0219); the larger dose and mean ablation agree. | Covers those directions, layers, doses, NQ-Open and the audited judge only. It does not exclude other directions, combined components or effects below 0.03. Other models inconclusive in part. | [closure report](docs/validation/closure-report.md), [protocol](docs/preregistration/PRE-CAUSAL-001.md) |
 
-### Additional records (added after the studies)
+### Follow-up studies (preregistered after the main lines)
 - **Line 1 against black-box baselines (PRE-MIS-006).** On 5,000 NQ-Open free-text items, the layer-17 readout adds a Brier gain of 0.0516 (95% interval 0.0430 to 0.0597) to output-side features, and 0.0521 (0.0438 to 0.0602) to output features plus self-consistency and semantic entropy over k = 5 samples. Both preregistered hypotheses are supported for Gemma 3 4B IT, judged by Phi-3.5-mini-instruct. Predictive, not causal. [Record](docs/validation/pre-mis-006-result.md).
 - **Line 2, Stage 2 (PRE-MIS-005).** Cannot be established: the key-letter gate failed (a refitted probe still reads the key letter at 0.94 on held-out rows after projecting out the rank-3 key subspace). [Record](docs/validation/pre-mis-005-result.md).
 
@@ -55,6 +55,8 @@ Each verdict holds for the models, datasets, layers, doses and judges named in i
 ## Overall conclusion
 
 In the tested setting, the residual stream of Gemma 3 4B IT carries information about answer correctness that a strong output-side predictor does not, but most of it is also available from the question, the signal does not transfer reliably to the two other models, and moving the model along the corresponding directions does not change its correctness by more than 0.03. For the instructed wrong-choice scenario only, a prompt-time activation readout adds information beyond a behavioural baseline. Part of that information is consistent with key-position knowledge at prompt time, so the result does not show an internal detector of objective-following. The evidence supports a predictive monitor for one model on one dataset; it does not support a causal claim, a safety guarantee, or a claim about hidden objectives.
+
+Two follow-up studies tighten this. Against black-box baselines (self-consistency and semantic entropy over five samples), the layer-17 readout still adds a Brier gain of 0.052 on free-text NQ-Open answers (PRE-MIS-006, supported for Gemma 3 4B IT under one judge). The Stage 2 key-letter control could not establish that the Stage 1 gain is independent of key-letter knowledge (PRE-MIS-005, cannot be established), so the Stage 1 wording above stands with that limit.
 
 None of this certifies the safety of any model.
 
@@ -81,13 +83,34 @@ The studies themselves need local model weights and datasets that are not includ
 uv run --locked python -m biprism.report --repo-root . --lab-root <lab folder> --pins docs/validation/pinned-artifacts.json --out <new folder>
 ```
 
+The output folder must not exist. With the lab results stored in this repository, this rebuild runs from a clean clone:
+
+```shell
+uv run --locked python -m biprism.report --repo-root . --lab-root docs/validation/lab --pins docs/validation/pinned-artifacts.json --out <new folder>
+```
+
+It verifies the 34 pinned artifacts and writes 12 outputs. The studies' raw data and model weights are not included.
+
 The output folder must not exist. The audit that checks the frozen protocols against the stored runs is [`docs/validation/pre-gen-001-audit.md`](docs/validation/pre-gen-001-audit.md). Runtime details: [reproducibility](docs/reproducibility.md).
+
+### Core library and runner
+
+`biprism.core` is a library of primitives, with no command line. `biprism.runner` runs the Evidence Ladder from a TOML file. The installed command is `biprism`, equivalent to `python -m biprism.runner`:
+
+```shell
+uv run --locked python -m biprism.runner --config <study.toml> --out <new folder>
+uv run --locked python -m biprism.runner --config <study.toml> --out <new folder> --smoke-batch --batch-size 4
+```
+
+The causal rung (steering and ablation) is not implemented in the runner; a full run stops there and records that as an error. Its scope is stated in [`docs/core.md`](docs/core.md). The batch smoke check compares single-prompt and padded-batch activations; it was run on Gemma 3 4B IT on an AMD RX 9070 XT (maximum relative difference 0.00195 against a tolerance of 0.01). A study configuration must be frozen by hash before its first real run; the schema itself has no preregistration.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `src/biprism/` | Research package: answer generation, judging, activation capture, steering and ablation, predictive and causal analysis, study runners, report rebuild. |
+| `src/biprism/core/` | Reusable core: models, activation capture and batching helpers, SAE, metrics, splits, provenance, behaviour baselines, interventions, analysis and meta-analysis. See [`docs/core.md`](docs/core.md). |
+| `src/biprism/runner/` | Declarative Evidence Ladder: TOML schema v1, rung orchestration, write-once runs, Hugging Face backend, batch smoke check. Command: `python -m biprism.runner`. |
+| `src/biprism/` | Study modules: answer generation, judging, steering and ablation, predictive and causal analysis, study runners, report rebuild. Each moved module keeps its old import path. |
 | `tests/` | Development checks that run without research assets. |
 | `configs/` | Frozen study configurations. |
 | `docs/preregistration/` | Preregistrations, runbooks, freeze manifests and amendments. |

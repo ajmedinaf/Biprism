@@ -15,6 +15,7 @@ Architecture and research decisions for Biprism, in numeric order. Files are nam
 | 022 | Missing mis4_stage0 Module | resolved (2026-12-22) |
 | 023 | Core and Study Boundary | accepted (2026-12-22) |
 | 024 | Biprism Audit Without Probe | applied (2026-12-23), for review by the owner |
+| 025 | Study Closure | applied (2026-12-23), for review by the owner |
 
 ## Note on the two ADR-021 files
 

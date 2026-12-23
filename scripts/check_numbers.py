@@ -1,4 +1,4 @@
-"""Check every number in the README, or in the files given, against docs/validation/.
+"""Check every number in the README and the final record, or in the files given, against docs/validation/.
 
     uv run --locked python scripts/check_numbers.py [file ...]
 
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VAL = ROOT / "docs" / "validation"
 LAB = "lab/experiments/"
-DOCUMENTS = ("README.md",)
+DOCUMENTS = ("README.md", "docs/research.md")
 
 
 def load(name: str):
@@ -128,6 +128,9 @@ def claims() -> list[str]:
             add(ci(qwen[f"gain_{name}"], *qwen[f"gain_{name}_ci95"]))
         add(f"AUROC {qwen['scores']['M0']['auroc']:.3f} to {qwen['scores']['M1']['auroc']:.3f}")
         add(f"{qwen['exploratory_key_probe']['heldout_accuracy']:.3f}")
+    rival = load("mis7-lookup-rival.json")["rivals"]["neutral_and_chosen_letter"]
+    right = round(rival["accuracy"] * rival["n_held"])
+    add(f"{right} of {rival['n_held']} held-out")
     curve = load("mis7-key-erasure.json")
     for p in (*curve["inlp"], curve["leace"], curve["random_control"][-1]):
         add(f"{p['key_accuracy']:.3f}")
@@ -238,6 +241,8 @@ def canonical(text: str) -> str:
     text = re.sub(r"\bH\d[a-z]?\b|\bM[01]c?\b|\bJ[01]\b|\bL2\b", "NAME", text)
     text = re.sub(r"SHA-256|Apache 2\.0|CC BY-SA 3\.0", "NAME", text)
     text = re.sub(r"(?m)^#+ \d+\. ", "", text)  # section numbers
+    text = re.sub(r"\b20\d\d-\d\d-\d\d\b", "DATE", text)
+    text = re.sub(r"\bLines? [1-3](?: and [1-3])?\b", "LINE", text)
     text = re.sub(r"\bpanel \d|(?<=[.a-z}] )[1-4]\.(?= [A-Z])", "PANEL", text)  # figure panels
     return re.sub(r"[ \t]+", " ", text)
 

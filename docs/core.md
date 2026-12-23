@@ -1,6 +1,6 @@
 # biprism.core: public API and boundary
 
-Status: the API below is what exists in `biprism.core` after PR #3 (merged at `1128ee5`). Batching helpers and the `biprism.runner` package are implemented on the stage 2 branch with CPU and synthetic tests only; no GPU run has been done. The runner has no CLI; it is a library that takes model and sampler callables.
+Status: this is the interface of version 0.1.0. The runner has a command line (`biprism --config`). Parts that were only tested on synthetic data are marked below.
 
 ## Boundary
 
@@ -20,6 +20,8 @@ Status: the API below is what exists in `biprism.core` after PR #3 (merged at `1
 | `splits` | `SplitError`, `assign_group`, `build_split`, `save_split`, `load_side` |
 | `provenance` | `ProvenanceError`, `sha256_file`, `new_run_id`, `git_state`, `package_versions`, `environment_info`, `RunManifest`, `create_run_dir`, `write_manifest`, `read_manifest` |
 | `text` | `tokens`, `Tfidf` |
+| `rivals` | `lookup_rival` |
+| `selective` | `risk_coverage`, `coverage_at_accuracy`, `threshold_at_accuracy`, `paired_coverage`, `wilson_lower` |
 | `behaviour_baselines` | `normalized_equivalence`, `Clustering`, `cluster_answers`, `self_consistency`, `semantic_entropy`, `entailment_equivalence` |
 | `ptrue` | `build_prompt`, `ptrue_scores` |
 | `config` | `ConfigError`, `CaptureConfig`, `load_capture_config` |

@@ -8,7 +8,7 @@ authors:
 version: "0.1.0"
 license: Apache-2.0
 repository-code: "https://github.com/ajmedinaf/Biprism"
-abstract: "Biprism is an independent, open-source research project on whether the internal states of a language model add reliability information beyond its outputs, and whether they are used causally. Everything here was preregistered, frozen with hashes before the evaluation data was seen, and evaluated once."
+abstract: "Biprism is an independent, open-source research project on whether the internal states of a language model add reliability information beyond its outputs, and whether they are used causally. It contains preregistered studies of small open models, their result files, a graded audit of the evidence for each freeze, and tools to audit question-answering assistants."
 keywords:
   - mechanistic interpretability
   - large language models

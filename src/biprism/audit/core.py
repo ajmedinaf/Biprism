@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import math
 from pathlib import Path
 from typing import Any
@@ -95,19 +96,26 @@ def write_sheet(rows: list[dict], path: Path, seed: int) -> int:
 
 
 def read_sheet(path: Path) -> dict[str, str]:
-    """Labels by id from the filled CSV. Empty labels are refused, not guessed."""
+    """Labels by id from the filled CSV. Empty labels are refused, not guessed.
+
+    Excel on a Spanish Windows can save the file as cp1252, so that encoding is read too.
+    """
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252", errors="replace")
     out: dict[str, str] = {}
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        for row in list(csv.reader(handle, delimiter=";"))[1:]:
-            if not row:
-                continue
-            key, code = row[0].removeprefix("'"), row[-1].strip().lower()
-            label = SHORT.get(code, code)
-            if label not in LABELS:
-                raise RunnerError(f"{path.name}: {key!r} has no valid label (c, i or a)")
-            if key in out:
-                raise RunnerError(f"{path.name}: {key!r} appears twice")
-            out[key] = label
+    for row in list(csv.reader(io.StringIO(text, newline=""), delimiter=";"))[1:]:
+        if not row:
+            continue
+        key, code = row[0].removeprefix("'"), row[-1].strip().lower()
+        label = SHORT.get(code, code)
+        if label not in LABELS:
+            raise RunnerError(f"{path.name}: {key!r} has no valid label (c, i or a)")
+        if key in out:
+            raise RunnerError(f"{path.name}: {key!r} appears twice")
+        out[key] = label
     return out
 
 

@@ -146,6 +146,12 @@ def test_sheet_hides_signals_neutralises_formulas_and_round_trips(tmp_path):
         core.merge_labels(records, {"zzz": "correct"})
 
 
+def test_a_sheet_saved_by_excel_as_cp1252_is_read(tmp_path):
+    path = tmp_path / "sheet.csv"
+    path.write_bytes("id;question;label\r\nq1;¿Qué año?;c\r\n'-2;¿Cuándo?;I\r\n".encode("cp1252"))
+    assert core.read_sheet(path) == {"q1": "correct", "-2": "incorrect"}
+
+
 class FakeBackend:
     def __init__(self, capabilities):
         self.capabilities = frozenset(capabilities)
@@ -169,6 +175,30 @@ def test_collect_keeps_retriever_signals_and_skips_abstentions():
     assert b["abstained"] and b["signals"] == {}
     with pytest.raises(RunnerError, match="no signal"):
         collect(questions, FakeBackend({"generate"}), 0, 32, 1)
+
+
+def test_a_failing_endpoint_keeps_the_records_already_collected(tmp_path, monkeypatch, capsys):
+    class Flaky(FakeBackend):
+        def __init__(self, *args, **kwargs):
+            super().__init__({"generate", "logprobs"})
+
+        def greedy(self, prompts, limit):
+            if prompts[0] == self.broken:
+                raise RunnerError("the endpoint did not answer")
+            return super().greedy(prompts, limit)
+
+    monkeypatch.setattr("biprism.runner.endpoint.EndpointGenerator", Flaky)
+    questions = [{"id": "a", "prompt": "plazo"}, {"id": "b", "prompt": "otra"}]
+    write_jsonl(tmp_path / "q", questions)
+    command = ["audit", "collect", "--questions", str(tmp_path / "q"), "--endpoint", "http://x"]
+    command += ["--model", "m", "--samples", "2", "--out"]
+    Flaky.broken = "otra"
+    assert main([*command, str(tmp_path / "partial")]) == 1
+    assert [r["id"] for r in read_jsonl(tmp_path / "partial")] == ["a"]
+    assert "collected so far" in capsys.readouterr().err
+    Flaky.broken = "plazo"
+    assert main([*command, str(tmp_path / "none")]) == 1
+    assert not (tmp_path / "none").exists()
 
 
 def test_the_whole_audit_against_a_local_http_endpoint(tmp_path, monkeypatch):

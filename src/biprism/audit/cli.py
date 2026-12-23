@@ -51,8 +51,6 @@ def _collect(args: argparse.Namespace) -> None:
     from biprism.rag.text_es import equivalent_es
     from biprism.runner.endpoint import EndpointGenerator
 
-    if args.out.exists():
-        raise RunnerError(f"{args.out} exists; it is not replaced")
     questions = load_questions(args.questions)
     same = equivalent_es
     if args.nli_dir:
@@ -60,10 +58,32 @@ def _collect(args: argparse.Namespace) -> None:
 
         same = answer_equivalence(load_relation(args.nli_dir, args.device))
     backend = EndpointGenerator(args.endpoint, args.model, logprobs=args.logprobs)
-    rows = collect(
-        questions, backend, args.samples, args.max_new_tokens, args.seed, same, log=print
-    )
-    write_jsonl(args.out, rows)
+    try:
+        handle = args.out.open("x", encoding="utf-8", newline="\n")
+    except FileExistsError as error:
+        raise RunnerError(f"{args.out} exists; it is not replaced") from error
+
+    def save(record: dict) -> None:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        handle.flush()
+
+    try:
+        with handle:
+            collect(
+                questions,
+                backend,
+                args.samples,
+                args.max_new_tokens,
+                args.seed,
+                same,
+                log=print,
+                save=save,
+            )
+    except RunnerError as error:
+        if not args.out.stat().st_size:
+            args.out.unlink()
+            raise
+        raise RunnerError(f"{error}. The records collected so far are in {args.out}") from error
 
 
 def _fit(args: argparse.Namespace) -> None:

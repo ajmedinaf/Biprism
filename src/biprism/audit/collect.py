@@ -34,8 +34,13 @@ def collect(
     seed: int,
     equivalent: Callable[[str, str], bool] = equivalent_es,
     log: Callable[[str], None] = lambda message: None,
+    save: Callable[[dict[str, Any]], None] = lambda record: None,
 ) -> list[dict[str, Any]]:
-    """One record per question. Signals of the retriever (``signals`` in the input) are kept."""
+    """One record per question. Signals of the retriever (``signals`` in the input) are kept.
+
+    ``save`` receives each record as soon as it is complete, so that a failure of the endpoint
+    does not lose the answers already paid for.
+    """
     if samples == 1 or samples < 0:
         raise RunnerError("use 0 samples, or at least 2")
     if samples == 0 and "logprobs" not in backend.capabilities:
@@ -63,6 +68,7 @@ def collect(
                 "label": None,
             }
         )
+        save(records[-1])
         if n % 25 == 0 or n == len(questions):
             log(f"{n}/{len(questions)}")
     return records

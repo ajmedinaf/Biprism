@@ -1,6 +1,6 @@
-# PRE-REL-002 (draft): does the state of Qwen3-4B predict errors beyond P(True)? TriviaQA
+# PRE-REL-002: does the state of Qwen3-4B predict errors beyond P(True)? TriviaQA
 
-**Status: DRAFT of 2026-12-23. Not frozen. The main sample is not drawn and the main run is not started.** It continues PRE-REL-001, which was closed at its pilot (`PRE-REL-001-DRAFT.md`). An AI agent wrote this text. On 2026-12-23 the author chose the dataset, and approved the pilot and the reuse of the code, controls, metrics and decision rule of PRE-REL-001. The author's approval of the final text (gate P5) is pending.
+**Status: approved by the author on 2026-12-23. Not frozen yet: the analysis is in rehearsal on invented data.** It continues PRE-REL-001, which was closed at its pilot (`PRE-REL-001-DRAFT.md`). An AI agent wrote this text. The author chose the dataset, labelled the pilot blind, and on 2026-12-23 approved the text and the freeze on condition that the label gate was met. It was. Nothing in this file changes after the freeze: results and deviations go to `docs/validation/pre-rel-002-result.md`.
 
 ## 1. Claim
 
@@ -123,12 +123,12 @@ Run on 2026-12-23, 15:07 to 15:14 UTC, commit `b7a6093`.
 | Gate | Result |
 | --- | --- |
 | P1 Time | Met: 4.54 h projected, peak memory 10.3 GB |
-| P2 Rule | Pending: the author's blind labels |
+| P2 Rule | **Met.** Agreement 0.975, kappa 0.946, 119 decided rows and 1 ambiguous. The rule missed 2 of 45 correct answers and accepted 1 of 74 incorrect ones |
 | P3 Trivial rival | Met |
-| P4 Both outcomes | Met. The share is withheld until the labels are in |
-| P5 Approval | Pending |
+| P4 Both outcomes | Met: the rule accepts 44 of 120 answers (36.7%) |
+| P5 Approval | Given by the author on 2026-12-23 |
 
-Truncated answers: none.
+Truncated answers: none. Labels: SHA-256 `245d0cd54a272ec4dc2393950758f53a9159c01aba722ee5fb10dca3e5cf5929`, kept in the laboratory.
 
 **After the run, before the test rows are analysed.**
 
@@ -139,7 +139,9 @@ Truncated answers: none.
 | R3 Classes | At least 200 correct and 200 incorrect test rows, and 200 of each in development |
 | R4 Numbers | No non-finite state or score |
 
-**Controls,** in place of the state: readout trained on shuffled labels, and random features of the same size. A control fails if its lower bound is above 0 and its estimate is above 0.001. Then the verdict is `cannot be established`. The second condition avoids the case of Gemma 3 1B IT, where a bound of 0.0002 decided the reading.
+**Controls,** in place of the state: readouts trained on shuffled labels (mean of 20 shuffles), and random features of the same size. A control fails if its lower bound is above 0 and its estimate is above 0.001. Then the verdict is `cannot be established`. The second condition avoids the case of Gemma 3 1B IT, where a bound of 0.0002 decided the reading.
+
+The mean of 20 shuffles replaces a single shuffle. The change was made before the freeze, after a rehearsal of the analysis on invented data. There, with a real signal, one shuffle lined up with the signal by chance, gave 0.0013 and voided a true effect. The limits did not change.
 
 ## 9. Compute
 
@@ -168,7 +170,7 @@ The rates were measured on this machine type in PRE-MIS-007 (0.62 s per step for
 
 - One 4B model, one dataset, one layer, one prompt, entity answers only.
 - TriviaQA has been public since 2017, so the model may have seen these questions in training. The result is about errors on such questions, not on unseen ones.
-- The rule makes errors in both directions. A state that predicts which questions have poor alias lists, or which quiz site they come from, would look better than it is. As a sensitivity check, the analysis is repeated with the number of aliases and the source site in B.
+- The rule makes errors in both directions. A state that predicts which questions have poor alias lists, or which quiz site they come from, would look better than it is. As a sensitivity check, the analysis is repeated with the logarithm of the number of aliases and the source site in B.
 - Semantic entropy uses normalised equality, not an entailment model.
 - The author is both supervisor and only human labeller.
 - This design follows three failed pilots on another dataset. The report must say so.

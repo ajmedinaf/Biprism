@@ -1,6 +1,6 @@
 # PRE-REL-001 (draft): does the state of Qwen3-4B predict errors beyond P(True)?
 
-**Status: CLOSED AT THE PILOT on 2026-12-23. Never frozen, never drawn, never run.** Three pilots of 120 used questions missed a gate: the first two missed the label gate (kappa 0.560 and 0.592, limit 0.60), and the third missed the outcome gate (9.2% correct, limit 10%). The gates worked as intended: no main result exists and none was seen. The design continues on another dataset in `PRE-REL-002-DRAFT.md`. The rest of this text is kept as it stood when the study was closed. An AI agent wrote it; the author approved the code, the pilots and each change, and labelled the first two pilots.
+**Status: CLOSED AT THE PILOT on 2026-12-23. Never frozen, never drawn, never run.** Three pilots of 120 used questions missed a gate: the first two missed the label gate (kappa 0.560 and 0.592, limit 0.60), and the third missed the outcome gate (9.2% correct, limit 10%). The gates worked as intended: no main result exists and none was seen. The design continues on another dataset in `PRE-REL-002.md`. The rest of this text is kept as it stood when the study was closed. An AI agent wrote it; the author approved the code, the pilots and each change, and labelled the first two pilots.
 
 ## 1. Claim
 

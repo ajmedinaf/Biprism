@@ -1,8 +1,8 @@
-"""PRE-REL-001: the single analysis. Numpy only.
+"""PRE-REL-002: the single analysis. Numpy only.
 
-    python -m biprism.rel1_analysis --lab-root . --out docs/validation
+    python -m biprism.rel2_analysis --lab-root . --out docs/validation
 
-Writes ``pre-rel-001-analysis.json`` and ``pre-rel-001-predictions.jsonl`` once. The outcome is an
+Writes ``pre-rel-002-analysis.json`` and ``pre-rel-002-predictions.jsonl`` once. The outcome is an
 incorrect answer. Everything is fitted on development groups, thresholds come from calibration
 groups, and test groups are scored once.
 """
@@ -21,28 +21,22 @@ from biprism.core.analysis import pick_l2
 from biprism.core.metrics import auroc, brier, ece
 from biprism.core.models import LogisticRidge, oof_predict
 from biprism.core.selective import risk_coverage, threshold_at_accuracy, wilson_lower
-from biprism.rel1_run import (
-    FEATURES,
-    N_ITEMS,
-    RUN_DIR,
-    SAMPLES,
-    SHARD_SIZE,
-    load_records,
-    require_freeze,
-)
+from biprism.rel1_run import FEATURES, N_ITEMS, SAMPLES, SHARD_SIZE, load_records
+from biprism.rel2_run import RUN_DIR, require_freeze
 
-SPLIT_SEED = 31416002
-BOOT_SEED = 31416004
-FOLD_SEED = 31416005
-CONTROL_SEED = 31416006
+SPLIT_SEED = 31417002
+BOOT_SEED = 31417004
+FOLD_SEED = 31417005
+CONTROL_SEED = 31417006
 RESAMPLES = 2000
+SHUFFLES = 20  # one shuffle can line up with a real signal by chance
 SHARES = (0.45, 0.15)  # development and calibration; the rest is test
 BASE_GRID = (0.1, 1.0, 10.0, 100.0, 1000.0)
 STATE_GRID = (100.0, 1000.0, 10_000.0, 100_000.0)
 USEFUL = 0.01
 CONTROL_MAX = 0.001
 CLASS_MIN = 200
-TRUNCATED_MAX = 0.10  # 0.05 until the second pilot; raised by the author before the freeze
+TRUNCATED_MAX = 0.10
 TARGETS = (0.5, 0.7, 0.9)
 MIN_ACCEPTED = 30
 METRICS = ("brier", "auroc", "ece")
@@ -57,8 +51,8 @@ PREDICTORS = (
     "S",
     "B+shuffled",
     "B+random",
-    "B+n_gold",
-    "B+n_gold+S",
+    "B+facts",
+    "B+facts+S",
 )
 CONTRASTS = {
     "primary": ("B", "B+S"),
@@ -67,7 +61,7 @@ CONTRASTS = {
     "ptrue_alone": ("ptrue", "B+S"),
     "control_shuffled": ("B", "B+shuffled"),
     "control_random": ("B", "B+random"),
-    "sensitivity_n_gold": ("B+n_gold", "B+n_gold+S"),
+    "sensitivity_facts": ("B+facts", "B+facts+S"),
 }
 
 
@@ -86,6 +80,7 @@ def build(records: list[dict], states: np.ndarray) -> dict:
     output = np.array([[r["features"][f] for f in FEATURES] for r in records])
     sampling = np.array([[r["self_consistency"], r["semantic_entropy"]] for r in records])
     ptrue = np.array([[r["ptrue_logit"]] for r in records])
+    sources = sorted({r["source"] for r in records})
     question = np.array([[r["question_tokens"]] for r in records], dtype=float)
     return {
         "row_ids": [r["row_id"] for r in records],
@@ -95,7 +90,10 @@ def build(records: list[dict], states: np.ndarray) -> dict:
         "sampling": sampling,
         "ptrue": ptrue,
         "B": np.hstack([output, sampling, ptrue, question]),
-        "n_gold": np.array([[r["n_gold"]] for r in records], dtype=float),
+        "facts": np.array(
+            [[np.log(r["n_gold"]), *(r["source"] == s for s in sources[1:])] for r in records],
+            dtype=float,
+        ),
         "S": states[:, 0].astype(np.float64),
         "A": states[:, 1].astype(np.float64),
     }
@@ -132,22 +130,28 @@ def predict(data: dict, part: np.ndarray) -> tuple[dict, dict]:
     out = {"base_rate": np.full(len(part), y.mean())}
     for name in ("ptrue", "sampling", "output", "B"):
         out[name] = plain(name, data[name])
-    wide = np.hstack([data["B"], data["n_gold"]])
-    out["B+n_gold"] = plain("B+n_gold", wide)
+    wide = np.hstack([data["B"], data["facts"]])
+    out["B+facts"] = plain("B+facts", wide)
     z_s, z_a = readout("S", data["S"]), readout("A", data["A"])
     out["S"] = 1 / (1 + np.exp(-z_s[:, 0]))
     out["B+S"] = fused(data["B"], z_s, penalties["B"])
     out["B+A"] = fused(data["B"], z_a, penalties["B"])
-    out["B+n_gold+S"] = fused(wide, z_s, penalties["B+n_gold"])
+    out["B+facts+S"] = fused(wide, z_s, penalties["B+facts"])
     rng = np.random.default_rng(CONTROL_SEED)
-    z = readout("shuffled", data["S"], rng.permutation(y), penalties["S"])
-    out["B+shuffled"] = fused(data["B"], z, penalties["B"])
+    shuffled = []
+    for _ in range(SHUFFLES):
+        z = readout("shuffled", data["S"], rng.permutation(y), penalties["S"])
+        shuffled.append(fused(data["B"], z, penalties["B"]))
+    out["B+shuffled"] = np.stack(shuffled)
     z = readout("random", rng.normal(size=data["S"].shape), y, penalties["S"])
     out["B+random"] = fused(data["B"], z, penalties["B"])
     return out, penalties
 
 
 def _metrics(y, p) -> list[float]:
+    """Brier, AUROC and ECE. For several shuffles, the mean of each metric over the shuffles."""
+    if p.ndim == 2:
+        return list(np.mean([_metrics(y, row) for row in p], axis=0))
     ranked = np.nan if np.ptp(p) == 0 or np.ptp(y) == 0 else auroc(y, p)
     return [brier(y, p), ranked, ece(y, p)]
 
@@ -187,8 +191,10 @@ def evaluate(data: dict, resamples: int = RESAMPLES) -> tuple[dict, dict, np.nda
     predictions, penalties = predict(data, part)
     test = part == "test"
     y, groups = data["y"][test], data["groups"][test]
-    p = {name: predictions[name][test] for name in PREDICTORS}
-    points = {n: operating_points(data["y"], predictions[n], part) for n in PREDICTORS}
+    p = {name: predictions[name][..., test] for name in PREDICTORS}
+    # Thresholds, curves and stored predictions of the shuffled control are those of its first shuffle.
+    single = {name: np.atleast_2d(predictions[name])[0] for name in PREDICTORS}
+    points = {n: operating_points(data["y"], single[n], part) for n in PREDICTORS}
     taken = {
         (name, t): 1.0 - p[name] >= (np.inf if v["threshold"] is None else v["threshold"])
         for name in ("B", "B+S")
@@ -203,12 +209,12 @@ def evaluate(data: dict, resamples: int = RESAMPLES) -> tuple[dict, dict, np.nda
     for b in range(resamples):
         idx = np.concatenate([members[g] for g in rng.integers(0, len(labels), len(labels))])
         for name in PREDICTORS:
-            boot[name][b] = _metrics(y[idx], p[name][idx])
+            boot[name][b] = _metrics(y[idx], p[name][..., idx])
         for t in cover:
             cover[t][b] = taken["B+S", t][idx].mean() - taken["B", t][idx].mean()
     scores = {}
     for name in PREDICTORS:
-        curve = risk_coverage(1.0 - y, 1.0 - p[name])
+        curve = risk_coverage(1.0 - y, 1.0 - single[name][test])
         accepted = np.array([c["accepted"] for c in curve])
         risk = np.array([1.0 - c["accuracy"] for c in curve])
         scores[name] = {
@@ -259,7 +265,7 @@ def evaluate(data: dict, resamples: int = RESAMPLES) -> tuple[dict, dict, np.nda
         "contrasts": contrasts,
         "share_before_answer": share,
     }
-    return result, predictions, part
+    return result, single, part
 
 
 def decide(contrasts: dict) -> dict:
@@ -330,7 +336,7 @@ def analyse(records: list[dict], states: np.ndarray, resamples: int = RESAMPLES)
         for k in ("dev", "cal", "test")
     }
     head = {
-        "study": "PRE-REL-001",
+        "study": "PRE-REL-002",
         "gates": passed,
         "counts": counts,
         "abstained": sum(r["abstained"] for r in records),
@@ -385,16 +391,17 @@ def main(argv: list[str] | None = None) -> int:
             "controls": CONTROL_SEED,
         },
         "resamples": RESAMPLES,
+        "shuffles": SHUFFLES,
         "shards": {
             f.name: json.loads((f / "summary.json").read_text(encoding="utf-8"))
             for f in folders
             if f.is_dir()
         },
     }
-    with (args.out / "pre-rel-001-analysis.json").open("x", encoding="utf-8") as handle:
+    with (args.out / "pre-rel-002-analysis.json").open("x", encoding="utf-8") as handle:
         handle.write(json.dumps(result, indent=2) + "\n")
     if rows:
-        with (args.out / "pre-rel-001-predictions.jsonl").open("x", encoding="utf-8") as handle:
+        with (args.out / "pre-rel-002-predictions.jsonl").open("x", encoding="utf-8") as handle:
             handle.writelines(json.dumps(r) + "\n" for r in rows)
     print(result["decision"])
     return 0

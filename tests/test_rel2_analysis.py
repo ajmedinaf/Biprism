@@ -1,17 +1,18 @@
-"""PRE-REL-001 analysis on synthetic data."""
+"""PRE-REL-002 analysis on synthetic data."""
 
 import json
 
 import numpy as np
 import pytest
 
-from biprism import rel1_analysis as a
+from biprism import rel2_analysis as a
 from biprism.core.metrics import brier
 
 
 def _study(signal: float, monkeypatch, n: int = 1200, dim: int = 12):
     monkeypatch.setattr(a, "N_ITEMS", n)
     monkeypatch.setattr(a, "CLASS_MIN", 50)
+    monkeypatch.setattr(a, "SHUFFLES", 3)
     rng = np.random.default_rng(1)
     hard, known = rng.normal(size=n), rng.normal(size=n)
     wrong = rng.random(n) < 1 / (1 + np.exp(-(1.5 * hard + 1.5 * known)))
@@ -29,6 +30,7 @@ def _study(signal: float, monkeypatch, n: int = 1200, dim: int = 12):
             "question_tokens": 9,
             "question_type": "who" if i % 2 else "when",
             "n_gold": 1 + i % 3,
+            "source": "xyz"[i % 3],
             "correct": not wrong[i],
             "truncated": False,
             "abstained": False,

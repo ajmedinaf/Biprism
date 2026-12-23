@@ -320,6 +320,7 @@ def answer_batch(
                 ),
                 "question_type": question_type(row["question"]),
                 "n_gold": len(gold),
+                "source": row.get("source"),
                 "empty": empty,
                 "truncated": not rows[i]["ended"],
                 "abstained": is_abstention(texts[i]),

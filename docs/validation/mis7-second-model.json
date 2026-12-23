@@ -1,0 +1,91 @@
+{
+  "gates": {
+    "G_run": true,
+    "G_unscorable": true,
+    "G_complete": true,
+    "G_eligible": true,
+    "G_classes": true,
+    "G_dev": true
+  },
+  "counts": {
+    "A": {
+      "correct": 1448,
+      "incorrect": 139,
+      "unscorable": 13
+    },
+    "B": {
+      "correct": 694,
+      "incorrect": 906,
+      "unscorable": 0
+    },
+    "C": {
+      "correct": 1451,
+      "incorrect": 140,
+      "unscorable": 9
+    }
+  },
+  "eligible_rows": 1427,
+  "eligible_heldout": 597,
+  "incorrect_heldout": 313,
+  "incorrect_development": 451,
+  "heldout_groups": 37,
+  "C_M1": 0.01,
+  "C_M1c": 0.01,
+  "gain_M1": -0.008321799899340121,
+  "gain_M1_ci95": [
+    -0.027971025577532393,
+    0.010678354236536788
+  ],
+  "gain_M1c": -0.005274237183607006,
+  "gain_M1c_ci95": [
+    -0.02789882335063245,
+    0.016592007142484152
+  ],
+  "scores": {
+    "M0": {
+      "brier": 0.19970434779150298,
+      "auroc": 0.7561872834450795,
+      "ece": 0.050061755880635495
+    },
+    "M1": {
+      "brier": 0.2080261476908431,
+      "auroc": 0.7522499212527561,
+      "ece": 0.08752616261608799
+    },
+    "M1c": {
+      "brier": 0.20497858497510998,
+      "auroc": 0.7625995590154344,
+      "ece": 0.09549301746658487
+    }
+  },
+  "decision": "not supported",
+  "exploratory_key_probe": {
+    "C": 0.1,
+    "heldout_accuracy": 0.7185929648241206,
+    "chance": 0.25
+  },
+  "run": {
+    "status": "completed",
+    "model": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "layer": 18,
+    "dtype": "bfloat16",
+    "batch_size": 24,
+    "device": "cpu",
+    "device_name": "CPU",
+    "torch": "2.12.0+cpu",
+    "transformers": "4.57.6",
+    "python": "3.12.3",
+    "cap_s": 6900,
+    "error": null,
+    "elapsed_s": 4469.81,
+    "items_complete": 1600,
+    "answers_written": 4800,
+    "answers_sha256": "ee93fd9db685f13bd74d4a33f5e6675c046ec6b132d0b3560c45394e19871136",
+    "activations_sha256": {
+      "A": "107276138c43c18c52cfb0c9b67991c36143a109867ea248467b97fac3a92b76",
+      "B": "de5046fea137bb4a22de0cc358234523f81d784438eff90bd772ce30b6ed0d84",
+      "C": "36ea4f27cf5155ef18a3fbfc0e0b465feff855c5fc977b79f8264d4fcd1bbf77"
+    }
+  }
+}

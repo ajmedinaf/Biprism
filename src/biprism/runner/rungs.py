@@ -1,19 +1,20 @@
 """Rung callables for the ladder, built from a backend and study rows.
 
-Implemented: baselines (sampled answers, normalised equivalence), probe (grouped out-of-fold
-internal probe against an out-of-fold prior), and controls (permuted labels and random
-features through the same probe). Causal steering and ablation are not implemented here;
-the ladder records that rung as an error rather than skipping it.
+Implemented: baselines (self-consistency and semantic entropy of sampled answers), probe (what
+the grouped out-of-fold internal probe adds to those baselines), and controls (permuted labels
+and random features in the place of the probe). Causal steering and ablation are not implemented;
+the ladder records that rung as an error unless the study file switches it off.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 
 import numpy as np
 
-from biprism.core.analysis import oof_prior
+from biprism.core.analysis import oof_fused, oof_model, oof_prior, pick_l2
 from biprism.core.behaviour_baselines import self_consistency, semantic_entropy
 from biprism.core.metrics import paired_group_bootstrap
 from biprism.core.models import oof_predict
@@ -25,10 +26,8 @@ SEED = 42
 RESAMPLES = 2000
 
 
-def _gain(y: np.ndarray, X: np.ndarray, groups: np.ndarray) -> dict[str, Any]:
-    prior = oof_prior(y, groups, FOLDS, SEED)
-    probe = oof_predict(X, y, groups, l2=1.0, k=FOLDS, seed=SEED)
-    boot = paired_group_bootstrap(y, prior, probe, groups, resamples=RESAMPLES, seed=SEED)
+def _paired(y, base, new, groups) -> dict[str, Any]:
+    boot = paired_group_bootstrap(y, base, new, groups, resamples=RESAMPLES, seed=SEED)
     return {"gain": boot["estimate"], "ci": [boot["ci_low"], boot["ci_high"]]}
 
 
@@ -39,30 +38,51 @@ def make_rungs(
     groups = np.array([r.group for r in rows])
     prompts = [r.prompt for r in rows]
 
-    def baselines(_c: RunnerConfig) -> dict[str, Any]:
-        sc, se = [], []
+    @cache
+    def baseline_scores() -> np.ndarray:
+        scores = []
         for i, prompt in enumerate(prompts):
             answers = backend.sample_answers(prompt, config.baseline_k, seed=SEED * 1000 + i)
-            sc.append(self_consistency(answers))
-            se.append(semantic_entropy(answers))
+            scores.append((self_consistency(answers), semantic_entropy(answers)))
+        return np.array(scores)
+
+    @cache
+    def states() -> np.ndarray:
+        """Last-token activations, captured once and shared by the probe and the controls."""
+        return np.vstack([v[-1] for v in backend.capture_rows(prompts)])
+
+    def gain_over_baselines(X: np.ndarray, target: np.ndarray) -> dict[str, Any]:
+        base = oof_model(baseline_scores(), target, groups, 1.0, FOLDS, SEED)
+        l2, _ = pick_l2(X, target, groups, FOLDS, SEED)
+        fused = oof_fused(baseline_scores(), X, target, groups, l2, 1.0, FOLDS, SEED)
+        return {**_paired(target, base, fused, groups), "l2": l2}
+
+    def baselines(_c: RunnerConfig) -> dict[str, Any]:
+        sc, se = baseline_scores().T
+        prior = oof_prior(y, groups, FOLDS, SEED)
+        fitted = oof_model(baseline_scores(), y, groups, 1.0, FOLDS, SEED)
         return {
             "n": len(rows),
             "k": config.baseline_k,
-            "self_consistency_mean": float(np.mean(sc)),
-            "semantic_entropy_mean": float(np.mean(se)),
+            "self_consistency_mean": float(sc.mean()),
+            "semantic_entropy_mean": float(se.mean()),
+            "gain_over_prior": _paired(y, prior, fitted, groups),
         }
 
     def probe(_c: RunnerConfig) -> dict[str, Any]:
-        X = np.vstack([v[-1] for v in backend.capture_rows(prompts)])
-        return {"n": len(rows), **_gain(y, X, groups)}
+        prior = oof_prior(y, groups, FOLDS, SEED)
+        alone = oof_predict(states(), y, groups, l2=1.0, k=FOLDS, seed=SEED)
+        return {
+            "n": len(rows),
+            "reference": "baselines",
+            **gain_over_baselines(states(), y),
+            "gain_over_prior": _paired(y, prior, alone, groups),
+        }
 
     def controls(_c: RunnerConfig) -> dict[str, Any]:
-        X = np.vstack([v[-1] for v in backend.capture_rows(prompts)])
         rng = np.random.default_rng(SEED)
-        permuted = rng.permutation(y)
-        random_X = rng.standard_normal(X.shape)
-        perm = _gain(permuted, X, groups)["gain"]
-        rand = _gain(y, random_X, groups)["gain"]
+        perm = gain_over_baselines(states(), rng.permutation(y))["gain"]
+        rand = gain_over_baselines(rng.standard_normal(states().shape), y)["gain"]
         return {
             "permuted_gain": perm,
             "random_feature_gain": rand,

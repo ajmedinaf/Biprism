@@ -24,6 +24,11 @@ def render_markdown(manifest: dict[str, Any]) -> str:
     lines.append("")
     if ladder["stopped_at"]:
         lines.append(f"The ladder stopped at **{ladder['stopped_at']}**; later rungs were not run.")
+    elif any(e["status"] == "not_applicable" for e in ladder["rungs"]):
+        lines.append(
+            "The enabled rungs ran and passed their recorded criteria. The causal rung is switched "
+            "off in the study file, so this run supports no causal claim."
+        )
     else:
         lines.append("All four evidence rungs ran and passed their recorded criteria.")
     errors = [e for e in ladder["rungs"] if e["status"] == "error"]

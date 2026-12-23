@@ -5,3 +5,4 @@ docs/validation/mis4-stage1-exploratory-keyprobe.json -text
 docs/validation/mis5-stage2-analysis.json -text
 docs/validation/mis6-line1-analysis.json -text
 docs/validation/lab/**/*.json -text
+docs/validation/pre-rag-001-*.json* -text

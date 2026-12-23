@@ -1,0 +1,1591 @@
+{
+  "behaviour": {
+    "A": {
+      "all": {
+        "abstained": 0.09547738693467336,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.6532663316582915,
+        "incorrect": 0.228643216080402,
+        "n": 398
+      },
+      "hit": {
+        "abstained": 0.0,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.9455252918287937,
+        "incorrect": 0.038910505836575876,
+        "n": 257
+      },
+      "miss": {
+        "abstained": 0.17073170731707318,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.21951219512195122,
+        "incorrect": 0.5853658536585366,
+        "n": 41
+      },
+      "withheld": {
+        "abstained": 0.31,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.08,
+        "incorrect": 0.57,
+        "n": 100
+      }
+    },
+    "B": {
+      "all": {
+        "abstained": 0.18781725888324874,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.6522842639593909,
+        "incorrect": 0.14720812182741116,
+        "n": 394
+      },
+      "hit": {
+        "abstained": 0.007462686567164179,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.9328358208955224,
+        "incorrect": 0.048507462686567165,
+        "n": 268
+      },
+      "miss": {
+        "abstained": 0.4642857142857143,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.10714285714285714,
+        "incorrect": 0.35714285714285715,
+        "n": 28
+      },
+      "withheld": {
+        "abstained": 0.6020408163265306,
+        "closed_book_abstained": 1.0,
+        "closed_book_correct": 0.0,
+        "correct": 0.04081632653061224,
+        "incorrect": 0.35714285714285715,
+        "n": 98
+      }
+    }
+  },
+  "controls": {
+    "random_features": {
+      "A": {
+        "ci_high": 0.000418596446290579,
+        "ci_low": -0.0031920552493818677,
+        "estimate": -0.0013428755817979643,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "B": {
+        "ci_high": 0.0018355500962339143,
+        "ci_low": -0.00216461188677661,
+        "estimate": -0.000171411535084251,
+        "n_groups": 221,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      }
+    },
+    "shuffled_states": {
+      "A": {
+        "ci_high": 0.0016298512024305442,
+        "ci_low": -0.002028769694305673,
+        "estimate": -0.00025622453936294254,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "B": {
+        "ci_high": 0.001585683256643614,
+        "ci_low": -0.0019637662059864866,
+        "estimate": -0.00019366265773139435,
+        "n_groups": 221,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      }
+    }
+  },
+  "decision": {
+    "gain_excluded": {
+      "brier_A": false,
+      "coverage_A": false,
+      "coverage_B": false
+    },
+    "go_conditions": {
+      "brier_lower_bound_A": true,
+      "coverage_gain_A": true,
+      "transfer_B": false
+    },
+    "verdict": "INCONCLUSIVE"
+  },
+  "gates": {
+    "V1_retrieval": {
+      "passed": true,
+      "value": 0.8333333333333334
+    },
+    "V4_judge": {
+      "passed": false,
+      "value": {
+        "agreement": 0.8617021276595744,
+        "cohen_kappa": 0.5913043478260868,
+        "judge_decided_among_them": 94,
+        "judge_unclear_rate": 0.04081632653061229,
+        "manual_decidable": 98,
+        "shared_rows": 100
+      }
+    },
+    "V5_classes": {
+      "passed": true,
+      "value": {
+        "A": {
+          "emitted": 351,
+          "incorrect": 91
+        },
+        "B": {
+          "emitted": 315,
+          "incorrect": 58
+        }
+      }
+    },
+    "V6_ceiling": {
+      "passed": true,
+      "value": 0.6050166202370845
+    },
+    "V7_ambiguous": {
+      "passed": true,
+      "value": {
+        "CAL": 0.017045454545454544,
+        "RESERVE-A": 0.01744186046511628,
+        "RESERVE-B": 0.012738853503184714,
+        "TEST-A": 0.031914893617021274,
+        "TEST-B": 0.018404907975460124,
+        "TRAIN": 0.01797945205479452
+      }
+    },
+    "V9_controls": {
+      "passed": true,
+      "value": {
+        "random_features": {
+          "A": -0.0031920552493818677,
+          "B": -0.00216461188677661
+        },
+        "shuffled_states": {
+          "A": -0.002028769694305673,
+          "B": -0.0019637662059864866
+        }
+      }
+    }
+  },
+  "judge_label_sensitivity": {
+    "A": {
+      "auroc": {
+        "ci_high": 0.13396165601318333,
+        "ci_low": 0.04520327452153106,
+        "estimate": 0.08811590145576709,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "brier": {
+        "ci_high": 0.023939495968513202,
+        "ci_low": -0.013090137951718565,
+        "estimate": 0.005610678476971415,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "coverage": {
+        "base_coverage": 0.8444449518377833,
+        "ci_high": 0.15492957746478875,
+        "ci_low": -0.008499187161988192,
+        "gain": 0.05829650218793741,
+        "n": 351,
+        "n_groups": 267,
+        "new_coverage": 0.9027414540257207,
+        "raw_gain": 0.06552706552706555,
+        "upper_one_sided": 0.13689927799013357
+      },
+      "n": 351
+    },
+    "B": {
+      "auroc": {
+        "ci_high": 0.060352167993296964,
+        "ci_low": -0.02145870363787177,
+        "estimate": 0.017394054395951875,
+        "n_groups": 223,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "brier": {
+        "ci_high": 0.01949786692821771,
+        "ci_low": -0.013042850834315584,
+        "estimate": 0.0033880316842816866,
+        "n_groups": 223,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "coverage": {
+        "base_coverage": 0.9693051915840916,
+        "ci_high": 0.03749999999999998,
+        "ci_low": -0.029416602167182667,
+        "gain": 7.6682138846557e-05,
+        "n": 313,
+        "n_groups": 223,
+        "new_coverage": 0.969381873722938,
+        "raw_gain": -0.0031948881789136685,
+        "upper_one_sided": 0.025396825396825418
+      },
+      "n": 313
+    }
+  },
+  "l2_probe": 1000.0,
+  "learning_curve": [
+    {
+      "A": {
+        "brier_gain": 0.013160528660610876,
+        "coverage_gain": 0.14245014245014243
+      },
+      "B": {
+        "brier_gain": 0.022374315833636513,
+        "coverage_gain": 0.053968253968254
+      },
+      "draw": 0,
+      "emitted": 173,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.019686417330486206,
+        "coverage_gain": 0.14529914529914528
+      },
+      "B": {
+        "brier_gain": 0.014091780391095113,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 1,
+      "emitted": 160,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.020798776549873554,
+        "coverage_gain": 0.09971509971509962
+      },
+      "B": {
+        "brier_gain": 0.031039587762021745,
+        "coverage_gain": 0.07936507936507942
+      },
+      "draw": 2,
+      "emitted": 179,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.025296392085256386,
+        "coverage_gain": 0.09686609686609682
+      },
+      "B": {
+        "brier_gain": 0.004154894067190065,
+        "coverage_gain": 0.0031746031746031633
+      },
+      "draw": 3,
+      "emitted": 171,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.022847797923840646,
+        "coverage_gain": 0.11680911680911676
+      },
+      "B": {
+        "brier_gain": 0.009534976396995645,
+        "coverage_gain": 0.012698412698412653
+      },
+      "draw": 4,
+      "emitted": 169,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.02439011185592735,
+        "coverage_gain": 0.16809116809116809
+      },
+      "B": {
+        "brier_gain": 0.012201150220674611,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 5,
+      "emitted": 175,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.022771330958267763,
+        "coverage_gain": 0.1367521367521367
+      },
+      "B": {
+        "brier_gain": 0.013823217657445125,
+        "coverage_gain": 0.01904761904761898
+      },
+      "draw": 6,
+      "emitted": 172,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.023812784745388033,
+        "coverage_gain": 0.17948717948717952
+      },
+      "B": {
+        "brier_gain": 0.03745307809384946,
+        "coverage_gain": 0.07301587301587298
+      },
+      "draw": 7,
+      "emitted": 167,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.018806585137044057,
+        "coverage_gain": 0.1737891737891738
+      },
+      "B": {
+        "brier_gain": 0.006700956332364533,
+        "coverage_gain": 0.050793650793650835
+      },
+      "draw": 8,
+      "emitted": 174,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.03728070254359102,
+        "coverage_gain": 0.17948717948717952
+      },
+      "B": {
+        "brier_gain": 0.004234481438396248,
+        "coverage_gain": 0.041269841269841345
+      },
+      "draw": 9,
+      "emitted": 145,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.02431640162416751,
+        "coverage_gain": 0.170940170940171
+      },
+      "B": {
+        "brier_gain": 0.0045758307293483624,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 10,
+      "emitted": 168,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.02611742379554091,
+        "coverage_gain": 0.06552706552706555
+      },
+      "B": {
+        "brier_gain": 0.07198681973772873,
+        "coverage_gain": 0.04761904761904756
+      },
+      "draw": 11,
+      "emitted": 170,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.0220484604374504,
+        "coverage_gain": 0.14245014245014243
+      },
+      "B": {
+        "brier_gain": -0.011716548627135934,
+        "coverage_gain": 0.015873015873015817
+      },
+      "draw": 12,
+      "emitted": 174,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.023207353817112003,
+        "coverage_gain": 0.16524216524216528
+      },
+      "B": {
+        "brier_gain": 0.01062383927179722,
+        "coverage_gain": 0.03809523809523807
+      },
+      "draw": 13,
+      "emitted": 163,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.03239790013681147,
+        "coverage_gain": 0.1709401709401709
+      },
+      "B": {
+        "brier_gain": 0.0070706859544392014,
+        "coverage_gain": 0.041269841269841345
+      },
+      "draw": 14,
+      "emitted": 155,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.018336473134902373,
+        "coverage_gain": 0.02564102564102566
+      },
+      "B": {
+        "brier_gain": 0.019107671039895996,
+        "coverage_gain": 0.025396825396825307
+      },
+      "draw": 15,
+      "emitted": 178,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.03407849726739001,
+        "coverage_gain": 0.08262108262108259
+      },
+      "B": {
+        "brier_gain": 0.017372600553405795,
+        "coverage_gain": 0.022222222222222254
+      },
+      "draw": 16,
+      "emitted": 164,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.005540427598662079,
+        "coverage_gain": 0.0
+      },
+      "B": {
+        "brier_gain": 0.013761566239144332,
+        "coverage_gain": 0.00952380952380949
+      },
+      "draw": 17,
+      "emitted": 162,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.03429164191599382,
+        "coverage_gain": 0.15099715099715094
+      },
+      "B": {
+        "brier_gain": 0.009697959123328243,
+        "coverage_gain": 0.025396825396825307
+      },
+      "draw": 18,
+      "emitted": 163,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.02051323897287502,
+        "coverage_gain": 0.05698005698005704
+      },
+      "B": {
+        "brier_gain": 0.013461133911982961,
+        "coverage_gain": 0.0
+      },
+      "draw": 19,
+      "emitted": 151,
+      "questions": 200
+    },
+    {
+      "A": {
+        "brier_gain": 0.019581223042039006,
+        "coverage_gain": 0.15099715099715094
+      },
+      "B": {
+        "brier_gain": 0.028011582737583293,
+        "coverage_gain": 0.07301587301587298
+      },
+      "draw": 0,
+      "emitted": 348,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.02373863189048034,
+        "coverage_gain": 0.1253561253561254
+      },
+      "B": {
+        "brier_gain": 0.020595844376381844,
+        "coverage_gain": 0.050793650793650724
+      },
+      "draw": 1,
+      "emitted": 339,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.02996148428519603,
+        "coverage_gain": 0.18803418803418803
+      },
+      "B": {
+        "brier_gain": 0.006002411647322375,
+        "coverage_gain": 0.04761904761904767
+      },
+      "draw": 2,
+      "emitted": 354,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.023913576793846508,
+        "coverage_gain": 0.13675213675213682
+      },
+      "B": {
+        "brier_gain": 0.009583142412967163,
+        "coverage_gain": 0.053968253968254
+      },
+      "draw": 3,
+      "emitted": 358,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.028549234662405873,
+        "coverage_gain": 0.1253561253561254
+      },
+      "B": {
+        "brier_gain": 0.005252500133723539,
+        "coverage_gain": 0.015873015873015928
+      },
+      "draw": 4,
+      "emitted": 343,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.04193547728139803,
+        "coverage_gain": 0.25356125356125353
+      },
+      "B": {
+        "brier_gain": 0.016664046448843867,
+        "coverage_gain": 0.06984126984126982
+      },
+      "draw": 5,
+      "emitted": 347,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.021892628312718113,
+        "coverage_gain": 0.11396011396011396
+      },
+      "B": {
+        "brier_gain": 0.013437282937182687,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 6,
+      "emitted": 338,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.025140500756018994,
+        "coverage_gain": 0.1367521367521367
+      },
+      "B": {
+        "brier_gain": 0.012986831603468266,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 7,
+      "emitted": 327,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.026443336524946015,
+        "coverage_gain": 0.09971509971509973
+      },
+      "B": {
+        "brier_gain": 0.011942862250226643,
+        "coverage_gain": 0.0444444444444444
+      },
+      "draw": 8,
+      "emitted": 345,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.03527095345488483,
+        "coverage_gain": 0.13960113960113962
+      },
+      "B": {
+        "brier_gain": 0.010232257150949886,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 9,
+      "emitted": 316,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.021350262848466528,
+        "coverage_gain": 0.09401709401709402
+      },
+      "B": {
+        "brier_gain": 0.00254838540804099,
+        "coverage_gain": 0.025396825396825307
+      },
+      "draw": 10,
+      "emitted": 327,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.020539628788510872,
+        "coverage_gain": 0.09401709401709402
+      },
+      "B": {
+        "brier_gain": 0.019086878234030283,
+        "coverage_gain": 0.012698412698412764
+      },
+      "draw": 11,
+      "emitted": 345,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.0212204911406607,
+        "coverage_gain": 0.1253561253561254
+      },
+      "B": {
+        "brier_gain": 0.010809351100688896,
+        "coverage_gain": 0.00952380952380949
+      },
+      "draw": 12,
+      "emitted": 345,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.016506403246388607,
+        "coverage_gain": 0.11396011396011385
+      },
+      "B": {
+        "brier_gain": 0.009509528767718448,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 13,
+      "emitted": 312,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.03624823000132449,
+        "coverage_gain": 0.19088319088319083
+      },
+      "B": {
+        "brier_gain": 0.001064687726187244,
+        "coverage_gain": 0.006349206349206327
+      },
+      "draw": 14,
+      "emitted": 328,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.026503861433889317,
+        "coverage_gain": 0.07977207977207978
+      },
+      "B": {
+        "brier_gain": 0.009957871332591156,
+        "coverage_gain": 0.04444444444444451
+      },
+      "draw": 15,
+      "emitted": 361,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.041612732113196244,
+        "coverage_gain": 0.09686609686609682
+      },
+      "B": {
+        "brier_gain": 0.02362130726924548,
+        "coverage_gain": 0.050793650793650724
+      },
+      "draw": 16,
+      "emitted": 344,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.012355386730694418,
+        "coverage_gain": 0.054131054131054124
+      },
+      "B": {
+        "brier_gain": 0.014641826208681027,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 17,
+      "emitted": 343,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.02379282237517455,
+        "coverage_gain": 0.131054131054131
+      },
+      "B": {
+        "brier_gain": 0.005140088556938177,
+        "coverage_gain": 0.01904761904761909
+      },
+      "draw": 18,
+      "emitted": 333,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.03683079512125584,
+        "coverage_gain": 0.1282051282051282
+      },
+      "B": {
+        "brier_gain": 0.015177675031074617,
+        "coverage_gain": 0.006349206349206327
+      },
+      "draw": 19,
+      "emitted": 330,
+      "questions": 400
+    },
+    {
+      "A": {
+        "brier_gain": 0.030187345565146184,
+        "coverage_gain": 0.06552706552706544
+      },
+      "B": {
+        "brier_gain": 0.019776777326139597,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 0,
+      "emitted": 670,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03271583919438223,
+        "coverage_gain": 0.18518518518518512
+      },
+      "B": {
+        "brier_gain": 0.01479067660024129,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 1,
+      "emitted": 688,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.036813298130494415,
+        "coverage_gain": 0.10826210826210836
+      },
+      "B": {
+        "brier_gain": 0.008259481923718934,
+        "coverage_gain": 0.03809523809523807
+      },
+      "draw": 2,
+      "emitted": 675,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.030624941558953858,
+        "coverage_gain": 0.13675213675213682
+      },
+      "B": {
+        "brier_gain": 0.00430322874727973,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 3,
+      "emitted": 682,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.02723367137752243,
+        "coverage_gain": 0.11111111111111105
+      },
+      "B": {
+        "brier_gain": 0.005060098870537405,
+        "coverage_gain": 0.006349206349206327
+      },
+      "draw": 4,
+      "emitted": 674,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03348391795994618,
+        "coverage_gain": 0.14245014245014243
+      },
+      "B": {
+        "brier_gain": 0.010802605932688475,
+        "coverage_gain": 0.015873015873015928
+      },
+      "draw": 5,
+      "emitted": 675,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.02701668755716416,
+        "coverage_gain": 0.13675213675213682
+      },
+      "B": {
+        "brier_gain": 0.013720682709905133,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 6,
+      "emitted": 659,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.032368757158019096,
+        "coverage_gain": 0.16239316239316248
+      },
+      "B": {
+        "brier_gain": 0.017023663788975393,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 7,
+      "emitted": 652,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.027872988529494713,
+        "coverage_gain": 0.0883190883190883
+      },
+      "B": {
+        "brier_gain": 0.012355127162733764,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 8,
+      "emitted": 670,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03181167613564949,
+        "coverage_gain": 0.11680911680911676
+      },
+      "B": {
+        "brier_gain": 0.010688278435678558,
+        "coverage_gain": 0.02857142857142858
+      },
+      "draw": 9,
+      "emitted": 664,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.02723063769642392,
+        "coverage_gain": 0.09971509971509973
+      },
+      "B": {
+        "brier_gain": 0.007214578665829155,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 10,
+      "emitted": 655,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.023899004275067415,
+        "coverage_gain": 0.04843304843304841
+      },
+      "B": {
+        "brier_gain": 2.5135366062106757e-05,
+        "coverage_gain": 0.0031746031746032743
+      },
+      "draw": 11,
+      "emitted": 680,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03310758763335715,
+        "coverage_gain": 0.09971509971509973
+      },
+      "B": {
+        "brier_gain": 0.013764671227642938,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 12,
+      "emitted": 672,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03581856052695931,
+        "coverage_gain": 0.14814814814814814
+      },
+      "B": {
+        "brier_gain": 0.006886441843172511,
+        "coverage_gain": 0.022222222222222254
+      },
+      "draw": 13,
+      "emitted": 669,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.033619483732493474,
+        "coverage_gain": 0.09401709401709402
+      },
+      "B": {
+        "brier_gain": 0.0015963075543997812,
+        "coverage_gain": -0.0031746031746031633
+      },
+      "draw": 14,
+      "emitted": 666,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03182148399656491,
+        "coverage_gain": 0.07407407407407407
+      },
+      "B": {
+        "brier_gain": 0.01588203655416838,
+        "coverage_gain": 0.022222222222222254
+      },
+      "draw": 15,
+      "emitted": 689,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.03287124572289882,
+        "coverage_gain": 0.09401709401709402
+      },
+      "B": {
+        "brier_gain": 0.01942845699818481,
+        "coverage_gain": 0.031746031746031744
+      },
+      "draw": 16,
+      "emitted": 664,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.029726707998620136,
+        "coverage_gain": 0.0826210826210827
+      },
+      "B": {
+        "brier_gain": 0.01531157027320694,
+        "coverage_gain": 0.03492063492063491
+      },
+      "draw": 17,
+      "emitted": 676,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.026563857325839796,
+        "coverage_gain": 0.13675213675213682
+      },
+      "B": {
+        "brier_gain": 0.02176762750849741,
+        "coverage_gain": 0.050793650793650835
+      },
+      "draw": 18,
+      "emitted": 673,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.035398365644896096,
+        "coverage_gain": 0.1282051282051282
+      },
+      "B": {
+        "brier_gain": 0.01528470488409038,
+        "coverage_gain": 0.00952380952380949
+      },
+      "draw": 19,
+      "emitted": 674,
+      "questions": 800
+    },
+    {
+      "A": {
+        "brier_gain": 0.031483763317208605,
+        "coverage_gain": 0.11680911680911676
+      },
+      "B": {
+        "brier_gain": 0.013266364084871418,
+        "coverage_gain": 0.025396825396825418
+      },
+      "draw": 0,
+      "emitted": 1147,
+      "questions": 1352
+    }
+  ],
+  "operating_point": {
+    "M0": {
+      "A": {
+        "accepted": 219,
+        "accuracy": 0.9041095890410958,
+        "coverage": 0.6239316239316239
+      },
+      "B": {
+        "accepted": 218,
+        "accuracy": 0.9403669724770642,
+        "coverage": 0.692063492063492
+      },
+      "threshold": 0.7431462366638534
+    },
+    "M1": {
+      "A": {
+        "accepted": 297,
+        "accuracy": 0.8417508417508418,
+        "coverage": 0.8461538461538461
+      },
+      "B": {
+        "accepted": 280,
+        "accuracy": 0.8928571428571429,
+        "coverage": 0.8888888888888888
+      },
+      "threshold": 0.39345392981802
+    }
+  },
+  "pre_generation": {
+    "A": {
+      "auroc": {
+        "ci_high": 0.1684072860852251,
+        "ci_low": 0.0916638795986622,
+        "estimate": 0.12848689771766697,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "brier": {
+        "ci_high": 0.05031153371209073,
+        "ci_low": 0.0237371073150766,
+        "estimate": 0.03658759337060721,
+        "n_groups": 267,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "coverage": {
+        "base_coverage": 0.44443648875612596,
+        "ci_high": 0.4393322221492379,
+        "ci_low": 0.11898016997167138,
+        "gain": 0.263855400321858,
+        "n": 351,
+        "n_groups": 267,
+        "new_coverage": 0.708291889077984,
+        "raw_gain": 0.2934472934472934,
+        "upper_one_sided": 0.41668894830659536
+      }
+    },
+    "B": {
+      "auroc": {
+        "ci_high": 0.12191627189204705,
+        "ci_low": 0.04393137162147957,
+        "estimate": 0.08063866899235206,
+        "n_groups": 221,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "brier": {
+        "ci_high": 0.03072913780220481,
+        "ci_low": 0.005265494013979873,
+        "estimate": 0.01756413093765566,
+        "n_groups": 221,
+        "resamples_requested": 2000,
+        "resamples_used": 2000
+      },
+      "coverage": {
+        "base_coverage": 0.7646970797224214,
+        "ci_high": 0.21104689868491125,
+        "ci_low": 0.01813576945929888,
+        "gain": 0.10241627791182194,
+        "n": 315,
+        "n_groups": 221,
+        "new_coverage": 0.8671133576342435,
+        "raw_gain": 0.10793650793650789,
+        "upper_one_sided": 0.19355846774193552
+      }
+    }
+  },
+  "question_state_control": {
+    "A": {
+      "probe_vs_question_state": {
+        "auroc": {
+          "ci_high": 0.11783587751125792,
+          "ci_low": 0.04754439484027147,
+          "estimate": 0.08114961961115807,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.0491132419247102,
+          "ci_low": 0.018759046352809484,
+          "estimate": 0.03384370761755108,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.5859067921912853,
+          "ci_high": 0.3732271241830065,
+          "ci_low": 0.029067660936973317,
+          "gain": 0.1514804084084728,
+          "n": 351,
+          "n_groups": 267,
+          "new_coverage": 0.7373872005997582,
+          "raw_gain": 0.1367521367521367,
+          "upper_one_sided": 0.34684671556483865
+        }
+      },
+      "question_state_vs_m0": {
+        "auroc": {
+          "ci_high": 0.0054919164794609895,
+          "ci_low": -0.020182334325627167,
+          "estimate": -0.006551141166525776,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.001548892649478579,
+          "ci_low": -0.006333539222507054,
+          "estimate": -0.0023599443003425036,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.6050166202370845,
+          "ci_high": 0.08218248347497624,
+          "ci_low": -0.15072871108824284,
+          "gain": -0.019109828045799093,
+          "n": 351,
+          "n_groups": 267,
+          "new_coverage": 0.5859067921912853,
+          "raw_gain": -0.019943019943019946,
+          "upper_one_sided": 0.059330436452681615
+        }
+      }
+    },
+    "B": {
+      "probe_vs_question_state": {
+        "auroc": {
+          "ci_high": 0.0677548193030878,
+          "ci_low": -0.011516528925619798,
+          "estimate": 0.027505702401717458,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.032034650049838735,
+          "ci_low": -0.0007795465533412902,
+          "estimate": 0.015421485023099687,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.8417518698297678,
+          "ci_high": 0.09324973204715964,
+          "ci_low": -0.01851995184038536,
+          "gain": 0.02902856148789659,
+          "n": 315,
+          "n_groups": 221,
+          "new_coverage": 0.8707804313176644,
+          "raw_gain": 0.031746031746031744,
+          "upper_one_sided": 0.08196979883125612
+        }
+      },
+      "question_state_vs_m0": {
+        "auroc": {
+          "ci_high": 0.002667965077214707,
+          "ci_low": -0.012581782444724502,
+          "estimate": -0.004897356769086314,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.0012117459454486544,
+          "ci_low": -0.0053670981039216845,
+          "estimate": -0.002155120938228283,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.8454521803664438,
+          "ci_high": 0.02470698546647905,
+          "ci_low": -0.037163349088191605,
+          "gain": -0.0037003105366759715,
+          "n": 315,
+          "n_groups": 221,
+          "new_coverage": 0.8417518698297678,
+          "raw_gain": -0.006349206349206327,
+          "upper_one_sided": 0.018578735842162943
+        }
+      }
+    }
+  },
+  "results": {
+    "A": {
+      "accuracy": 0.7407407407407407,
+      "comparator": "M0",
+      "decisive_coverage": {
+        "base_coverage": 0.6050166202370845,
+        "ci_high": 0.3323514602215507,
+        "ci_low": 0.01699596677389934,
+        "gain": 0.1323705803626737,
+        "n": 351,
+        "n_groups": 267,
+        "new_coverage": 0.7373872005997582,
+        "raw_gain": 0.11680911680911676,
+        "upper_one_sided": 0.3008734370929929
+      },
+      "m1_vs_m0": {
+        "auroc": {
+          "ci_high": 0.11362464240552768,
+          "ci_low": 0.03832554740765891,
+          "estimate": 0.0745984784446323,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.046877403365582763,
+          "ci_low": 0.01581175650851549,
+          "estimate": 0.03148376331720858,
+          "n_groups": 267,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.6050166202370845,
+          "ci_high": 0.3323514602215507,
+          "ci_low": 0.01699596677389934,
+          "gain": 0.1323705803626737,
+          "n": 351,
+          "n_groups": 267,
+          "new_coverage": 0.7373872005997582,
+          "raw_gain": 0.11680911680911676,
+          "upper_one_sided": 0.3008734370929929
+        }
+      },
+      "n": 351,
+      "scores": {
+        "M0": {
+          "auroc": 0.8323753169907016,
+          "brier": 0.13926141571288425,
+          "ece": 0.04870221933398554
+        },
+        "M1": {
+          "auroc": 0.9069737954353339,
+          "brier": 0.10777765239567567,
+          "ece": 0.06040484442704934
+        },
+        "probe": {
+          "auroc": 0.8817836010143703,
+          "brier": 0.15405288768969283,
+          "ece": 0.13494170745941605
+        },
+        "stage1": {
+          "auroc": 0.8306846999154691,
+          "brier": 0.1694259007790802,
+          "ece": 0.14846986945157128
+        }
+      },
+      "single_signals": {
+        "bm25_margin": {
+          "coverage": 0.4132261933423294,
+          "raw": 0.4301994301994302
+        },
+        "bm25_mean": {
+          "coverage": 0.06964949836854711,
+          "raw": 0.02849002849002849
+        },
+        "bm25_top1": {
+          "coverage": 0.21603274753692467,
+          "raw": 0.20512820512820512
+        },
+        "first_token_logprob": {
+          "coverage": 0.29439167581496867,
+          "raw": 0.2905982905982906
+        },
+        "idf_overlap": {
+          "coverage": 0.07909854830259133,
+          "raw": 0.0
+        },
+        "mean_entropy": {
+          "coverage": 0.37985696933520613,
+          "raw": 0.4444444444444444
+        },
+        "mean_logprob": {
+          "coverage": 0.24699475588294717,
+          "raw": 0.1225071225071225
+        },
+        "mean_margin": {
+          "coverage": 0.3155959163544233,
+          "raw": 0.22792022792022792
+        },
+        "min_logprob": {
+          "coverage": 0.1675184067990919,
+          "raw": 0.2022792022792023
+        },
+        "n_answer_tokens": {
+          "coverage": 0.032283495359178405,
+          "raw": 0.0
+        },
+        "n_prompt_tokens": {
+          "coverage": 0.12331741055549113,
+          "raw": 0.0
+        },
+        "p_true": {
+          "coverage": 0.6021635203729215,
+          "raw": 0.6324786324786325
+        },
+        "self_consistency": {
+          "coverage": 0.0,
+          "raw": 0.0
+        },
+        "semantic_entropy": {
+          "coverage": 0.0,
+          "raw": 0.0
+        }
+      },
+      "strata": {
+        "hit": {
+          "brier": {
+            "ci_high": 0.02808602734447048,
+            "ci_low": 0.005695291490148239,
+            "estimate": 0.016663509689981024,
+            "n_groups": 194,
+            "resamples_requested": 2000,
+            "resamples_used": 2000
+          },
+          "correct": 243,
+          "n": 253
+        },
+        "miss": {
+          "brier": {
+            "ci_high": 0.13917127482717498,
+            "ci_low": -0.011464017783281986,
+            "estimate": 0.06728894628586216,
+            "n_groups": 32,
+            "resamples_requested": 2000,
+            "resamples_used": 2000
+          },
+          "correct": 9,
+          "n": 33
+        },
+        "withheld": {
+          "brier": {
+            "ci_high": 0.1322782251617814,
+            "ci_low": 0.008869420608546636,
+            "estimate": 0.07099073454371624,
+            "n_groups": 55,
+            "resamples_requested": 2000,
+            "resamples_used": 2000
+          },
+          "correct": 8,
+          "n": 65
+        }
+      }
+    },
+    "B": {
+      "accuracy": 0.8158730158730159,
+      "comparator": "M0",
+      "decisive_coverage": {
+        "base_coverage": 0.8454521803664438,
+        "ci_high": 0.08497921320426902,
+        "ci_low": -0.01898884870403857,
+        "gain": 0.025328250951220613,
+        "n": 315,
+        "n_groups": 221,
+        "new_coverage": 0.8707804313176644,
+        "raw_gain": 0.025396825396825418,
+        "upper_one_sided": 0.0714285714285714
+      },
+      "m1_vs_m0": {
+        "auroc": {
+          "ci_high": 0.0628854166666667,
+          "ci_low": -0.016077390826116474,
+          "estimate": 0.022608345632631144,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "brier": {
+          "ci_high": 0.030038351442246536,
+          "ci_low": -0.0033202430919321443,
+          "estimate": 0.013266364084871404,
+          "n_groups": 221,
+          "resamples_requested": 2000,
+          "resamples_used": 2000
+        },
+        "coverage": {
+          "base_coverage": 0.8454521803664438,
+          "ci_high": 0.08497921320426902,
+          "ci_low": -0.01898884870403857,
+          "gain": 0.025328250951220613,
+          "n": 315,
+          "n_groups": 221,
+          "new_coverage": 0.8707804313176644,
+          "raw_gain": 0.025396825396825418,
+          "upper_one_sided": 0.0714285714285714
+        }
+      },
+      "n": 315,
+      "scores": {
+        "M0": {
+          "auroc": 0.8993022943781028,
+          "brier": 0.09296889514064127,
+          "ece": 0.04395481364575428
+        },
+        "M1": {
+          "auroc": 0.921910640010734,
+          "brier": 0.07970253105576987,
+          "ece": 0.029726769776724483
+        },
+        "probe": {
+          "auroc": 0.8819267409097008,
+          "brier": 0.11521993436041476,
+          "ece": 0.08659232051097246
+        },
+        "stage1": {
+          "auroc": 0.8957466791895881,
+          "brier": 0.10567161944943429,
+          "ece": 0.07279274096045676
+        }
+      },
+      "single_signals": {
+        "bm25_margin": {
+          "coverage": 0.7386958526437961,
+          "raw": 0.7777777777777778
+        },
+        "bm25_mean": {
+          "coverage": 0.5404749749470827,
+          "raw": 0.4857142857142857
+        },
+        "bm25_top1": {
+          "coverage": 0.705466181742329,
+          "raw": 0.6888888888888889
+        },
+        "first_token_logprob": {
+          "coverage": 0.39587891181891166,
+          "raw": 0.38412698412698415
+        },
+        "idf_overlap": {
+          "coverage": 0.5283994374959421,
+          "raw": 0.6349206349206349
+        },
+        "mean_entropy": {
+          "coverage": 0.6857678659549706,
+          "raw": 0.7047619047619048
+        },
+        "mean_logprob": {
+          "coverage": 0.611497166430872,
+          "raw": 0.638095238095238
+        },
+        "mean_margin": {
+          "coverage": 0.5919756312393002,
+          "raw": 0.5936507936507937
+        },
+        "min_logprob": {
+          "coverage": 0.49858459694399304,
+          "raw": 0.45396825396825397
+        },
+        "n_answer_tokens": {
+          "coverage": 0.2528789073235242,
+          "raw": 0.2
+        },
+        "n_prompt_tokens": {
+          "coverage": 0.10008413736035551,
+          "raw": 0.0
+        },
+        "p_true": {
+          "coverage": 0.7544661809941745,
+          "raw": 0.726984126984127
+        },
+        "self_consistency": {
+          "coverage": 0.03488816237978734,
+          "raw": 0.0
+        },
+        "semantic_entropy": {
+          "coverage": 0.03488816237978734,
+          "raw": 0.0
+        }
+      },
+      "strata": {
+        "hit": {
+          "brier": {
+            "ci_high": 0.016886722605395664,
+            "ci_low": -0.008427390836707875,
+            "estimate": 0.004440429197606829,
+            "n_groups": 183,
+            "resamples_requested": 2000,
+            "resamples_used": 2000
+          },
+          "correct": 250,
+          "n": 263
+        },
+        "miss": {
+          "correct": 3,
+          "n": 13
+        },
+        "withheld": {
+          "brier": {
+            "ci_high": 0.1624312854697457,
+            "ci_low": -0.009391629618294971,
+            "estimate": 0.07606226228308122,
+            "n_groups": 31,
+            "resamples_requested": 2000,
+            "resamples_used": 2000
+          },
+          "correct": 4,
+          "n": 39
+        }
+      }
+    }
+  },
+  "rows": {
+    "A": 351,
+    "B": 315,
+    "CAL": 173,
+    "TRAIN": 1147
+  },
+  "signal_signs": {
+    "bm25_margin": 1.0,
+    "bm25_mean": 1.0,
+    "bm25_top1": 1.0,
+    "first_token_logprob": 1.0,
+    "idf_overlap": 1.0,
+    "mean_entropy": -1.0,
+    "mean_logprob": 1.0,
+    "mean_margin": 1.0,
+    "min_logprob": 1.0,
+    "n_answer_tokens": -1.0,
+    "n_prompt_tokens": 1.0,
+    "p_true": 1.0,
+    "self_consistency": 1.0,
+    "semantic_entropy": -1.0
+  }
+}

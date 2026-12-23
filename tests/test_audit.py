@@ -256,3 +256,10 @@ def test_the_whole_audit_against_a_local_http_endpoint(tmp_path, monkeypatch):
     taken = [r for r in read_jsonl(paths["decisions"]) if r["decision"] == "accept"]
     good = sum(int(r["id"][1:]) % 4 != 0 for r in taken)
     assert len(taken) > 250 and good / len(taken) >= 0.9
+
+
+def test_report_states_the_split_seed(tmp_path):
+    from biprism.audit.report import markdown
+
+    result = core.fit(_load(tmp_path, _records()), 0.9, 0.5, 37)
+    assert "| Semilla del reparto | 37 |" in markdown(result)

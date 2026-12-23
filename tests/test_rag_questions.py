@@ -112,3 +112,13 @@ def test_frozen_files_match_the_manifest():
     frozen = json.loads(path.read_text(encoding="utf-8"))
     for entry in (frozen["protocol"], frozen["config"], *frozen["code"], *frozen["questions"]):
         assert sha256(root / entry["path"]) == entry["sha256"], entry["path"]
+
+
+def test_published_results_match_the_record():
+    folder = FIXTURES.parents[1] / "docs/validation"
+    record = (folder / "pre-rag-001-result.md").read_text(encoding="utf-8")
+    names = ("analysis-first.json", "analysis-final.json", "blind-labels.jsonl")
+    for name in names:
+        assert sha256(folder / f"pre-rag-001-{name}") in record, name
+    final = json.loads((folder / "pre-rag-001-analysis-final.json").read_text(encoding="utf-8"))
+    assert final["decision"]["verdict"] == "INCONCLUSIVE"

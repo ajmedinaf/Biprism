@@ -2,10 +2,12 @@
 
 Biprism Audit answers one question about a RAG assistant that works in Spanish: **which of its answers can be used without human review at a stated accuracy?** It works from answers and numeric signals, so it needs no model weights, GPU or access to the documents. The report is written in Spanish.
 
+**It has no internal probe.** PRE-RAG-001 tested one and did not meet its rule to be included ([result](validation/pre-rag-001-result.md)). On those data, black-box signals alone kept the 90% target in both corpora with a threshold fixed beforehand.
+
 ## What you need
 
 - **Questions** from real use, with the full prompt that the assistant would receive (instructions and retrieved passages).
-- **A person who labels each answer** as correct, incorrect or ambiguous. The sample must have at least 50 answers with 10 correct and 10 incorrect ones in each of its two parts. 300 or more labelled answers are advisable: with fewer, the usual result is `NOT_CONFIRMED`.
+- **A person who labels each answer** as correct, incorrect or ambiguous. Do not replace this person with a small judge model: in PRE-RAG-001 the judge accepted 38% of the wrong answers. The sample must have at least 50 answers with 10 correct and 10 incorrect ones in each of its two parts. 300 or more labelled answers are advisable: with fewer, the usual result is `NOT_CONFIRMED`.
 
 ## Steps
 
@@ -51,5 +53,6 @@ If you already log answers and signals, skip `collect` and write the records you
 
 - The result holds for the assistant, documents and kind of questions in the sample. A change of model, prompt, retriever or documents needs a new audit.
 - The target is the accuracy of the accepted answers as a set, not of each one.
+- With a few hundred answers the status depends on the random split. On the laws of PRE-RAG-001 (524 answers), 40 seeds gave 15 `CONFIRMED`, 20 `NOT_CONFIRMED` and 5 `BELOW_TARGET`. Fix the seed before looking and do not try others until one passes. The report shows the seed.
 - The Wilson bound treats answers as independent. With large groups the real uncertainty is wider.
 - It does not certify that an assistant is safe.

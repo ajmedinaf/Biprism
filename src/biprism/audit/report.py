@@ -29,6 +29,8 @@ LIMITS = [
     "Vale para el asistente, los documentos y el tipo de preguntas de esta muestra. Si cambia el "
     "modelo, el prompt, el buscador o los documentos, hay que repetir la auditoría.",
     "La calidad del resultado depende de la calidad de las etiquetas de correcto e incorrecto.",
+    "Con pocos cientos de respuestas, el estado cambia con la semilla del reparto. Hay que fijarla "
+    "antes de ver el resultado y no probar otras hasta que una pase.",
     "El acierto objetivo se refiere al conjunto de respuestas aceptadas, no a cada respuesta.",
     "No certifica la seguridad del asistente ni sustituye la revisión de decisiones sensibles.",
 ]
@@ -57,6 +59,7 @@ def _facts(r: dict[str, Any]) -> list[tuple[str, str]]:
         ("Abstenciones", f"{c['abstained']} de {c['questions']} preguntas"),
         ("Respuestas ambiguas, excluidas", str(c["ambiguous"])),
         ("Muestra", f"{c['calibration']} para calibrar, {c['evaluation']} para evaluar"),
+        ("Semilla del reparto", str(r["seed"])),
         ("AUROC", _num(e["auroc"])),
         ("Error de calibración (ECE)", _num(e["ece"])),
         ("Brier", _num(e["brier"])),

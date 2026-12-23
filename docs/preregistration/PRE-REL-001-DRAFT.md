@@ -106,6 +106,18 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 | P4 Both outcomes | Between 10% and 90% correct | Redesign |
 | P5 Approval | The author has read and approved this protocol | No freeze |
 
+**Pilot of 2026-12-23** (commit `08a7e71`, 120 used questions, 13:37 to 13:46 UTC):
+
+| Gate | Result |
+| --- | --- |
+| P1 Time | **Not met: 4.62 h projected against 4 h.** The projection counts the first batch, which took 186 s with a cold start. The other four took 48 to 75 s, 2.74 s per question. Counting one cold start per shard gives about 3.7 h, but that formula was written after seeing the result. The author decides |
+| P2 Rule | Pending: the author's blind labels |
+| P3 Trivial rival | Met |
+| P4 Both outcomes | Met. The share is withheld until the labels are in |
+| P5 Approval | Pending |
+
+Truncated answers: 2.5%, under the limit of R2. The state after the answer needs no extra forward pass, so it stays in the design.
+
 **After the run, before the test rows are analysed.**
 
 | Gate | Pass |

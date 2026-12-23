@@ -139,12 +139,25 @@ Two changes were explored on the same labels. These figures choose a proposal; t
 | Gate | Result |
 | --- | --- |
 | P1 Time | Met: 3.93 h projected |
-| P2 Rule | Pending: the author's blind labels |
+| P2 Rule | **Not met.** Agreement 0.871 (needs 0.85), kappa 0.592 (needs 0.60), 116 decided rows and 4 ambiguous |
 | P3 Trivial rival | Met |
-| P4 Both outcomes | Met. The share is withheld until the labels are in |
+| P4 Both outcomes | Met: the rule accepts 17 of 120 answers |
 | P5 Approval | Pending |
 
-Truncated answers: 4.2% (5 of 120), close to the 5% limit of R2.
+Truncated answers: 4.2% (5 of 120), close to the original 5% limit of R2. On 2026-12-23, before any freeze, the author raised that limit to 10%, because these answers can still be scored.
+
+The author labelled 28 answers correct, 88 incorrect and 4 ambiguous, without seeing the rule's decisions. The rule missed 13 of the 28 correct answers and accepted 2 of the 88 incorrect ones. Labels: SHA-256 `6b6bdca95a4031708e9c946e8a142d45c9c4fff5477d37b61c2351bde9a73385`, kept in the laboratory. The kappa is below the limit, so the study was not frozen.
+
+By question type, both pilots together, with the rule of section 2. This was computed after the labels, so it explains the failure and validates nothing.
+
+| Type | Decided rows | Agreement | Kappa | Correct answers missed | Incorrect accepted |
+| --- | --- | --- | --- | --- | --- |
+| Who | 110 | 0.973 | 0.903 | 2 of 19 | 1 of 91 |
+| When | 52 | 0.808 | 0.435 | 8 of 14 | 2 of 38 |
+| Where | 26 | 0.692 | 0.385 | 8 of 13 | 0 of 13 |
+| How many | 8 | 1.000 | 1.000 | 0 of 1 | 0 of 7 |
+
+Dates and places can be right at several levels of detail, and names rarely can. A change to "who" questions only waits for the author. It would need a third pilot.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 
@@ -155,7 +168,7 @@ Truncated answers: 2.5%, under the limit of R2. The state after the answer needs
 | Gate | Pass |
 | --- | --- |
 | R1 Complete | All 4,320 questions, 5 samples each |
-| R2 Truncation | At most 5% of greedy answers stopped by the token limit |
+| R2 Truncation | At most 10% of greedy answers stopped by the token limit (5% until the second pilot). The exact share is published |
 | R3 Classes | At least 200 correct and 200 incorrect test rows, and 200 of each in development |
 | R4 Numbers | No non-finite state or score |
 

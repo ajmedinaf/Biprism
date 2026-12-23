@@ -1,0 +1,239 @@
+"""Check every number in the paper, the forum post and the README against docs/validation/.
+
+    uv run --locked python paper/check_numbers.py
+
+A claim is a phrase whose numbers are formatted here from the stored result files, for example
+"0.1260 (0.1178 to 0.1339)". A constant is a phrase about the design, copied from a protocol. Every
+numeric token of a document must lie inside one of these phrases. A changed digit therefore leaves a
+token uncovered and the check fails, with the line. Standard library only, so it runs in CI.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VAL = ROOT / "docs" / "validation"
+LAB = "lab/experiments/"
+DOCUMENTS = ("paper/main.tex", "paper/alignment-forum-post.md", "README.md")
+
+
+def load(name: str):
+    return json.loads((VAL / name).read_text(encoding="utf-8"))
+
+
+def ci(estimate: float, low: float, high: float, digits: int = 4, scale: float = 1.0) -> str:
+    return "{:.{d}f} ({:.{d}f} to {:.{d}f})".format(
+        estimate * scale, low * scale, high * scale, d=digits
+    )
+
+
+def ci_of(d: dict, digits: int = 4, scale: float = 1.0) -> str:
+    low = d.get("ci_low", d.get("lo95"))
+    high = d.get("ci_high", d.get("hi95"))
+    return ci(d.get("estimate", d.get("gain")), low, high, digits, scale)
+
+
+def claims() -> list[str]:
+    """Phrases with numbers, all computed from the result files."""
+    out: list[str] = []
+    add = out.append
+
+    # Line 1
+    held = load(LAB + "Runs/exp017-heldout-nqopen/heldout.json")
+    add(ci_of(held["primary_contrast_output_minus_fused_brier"]))
+    add(f"{held['n_test']:,} rows")
+    gen = load(LAB + "Results/gen/pred-G4-nqopen-j1.json")
+    unit = gen["units"]["17"]
+    add(ci_of(unit["primary_contrast_output_minus_fused_brier"]))
+    add(ci_of(unit["secondary_contrasts"]["output_plus_question_state_minus_fused"]))
+    add(f"{100 * gen['share_before_answer']['share']:.0f}% of the gain")
+    for name in ("output", "output_plus_question_state", "internal", "fused"):
+        row = unit["table"][name]
+        add(f"{row['brier']:.4f}")
+        add(f"{row['brier']:.4f} | {row['auroc']:.3f}")
+    for model, layer in (("X", "16"), ("G1", "13")):
+        d = load(LAB + f"Results/gen/pred-{model}-nqopen-j1.json")["units"][layer]
+        add(ci_of(d["primary_contrast_output_minus_fused_brier"]))
+    six = load("mis6-line1-analysis.json")
+    for h in ("h1a", "h1b"):
+        add(ci(six[f"{h}_gain"], *six[f"{h}_ci95"]))
+    add(f"{six['held_out_rows']:,} held-out")
+
+    # Line 3
+    causal = load(LAB + "Runs/causal1-result.json")
+    d = [t["D"] for t in causal["targets"].values()]
+    changed = [v for t in causal["targets"].values() for v in t["text_change"].values()]
+    add(f"between {min(x['lo95'] for x in d):.4f} and {max(x['hi95'] for x in d):.4f}")
+    add(f"{100 * min(changed):.0f}% to {100 * max(changed):.0f}% of the answers")
+    add(f"{causal['n_rows']:,} questions")
+    add(f"±{causal['tau']}")
+
+    # Line 2, Gemma
+    one = load("mis4-stage1-analysis.json")
+    add(ci(one["H1_gain_M0_minus_M1"], *one["H1_ci95"]))
+    add(ci(one["secondary_gain_M0_minus_M1c"], *one["secondary_ci95"]))
+    add(f"{one['counts']['eligible_heldout']:,} held-out")
+    add(f"AUROC {one['auroc']['M0']:.3f} to {one['auroc']['M1']:.3f}")
+    probe = load("mis4-stage1-exploratory-keyprobe.json")["probe_residual_B"]["heldout_accuracy"]
+    add(f"{probe:.3f}")
+    five = load("mis5-stage2-analysis.json")
+    add(f"{five['gate_accuracy_heldout']:.4f}")
+    add(ci(five["gain_m1_projected"], *five["gain_m1_projected_ci95"]))
+
+    # Retrieval study
+    rag = load("pre-rag-001-analysis-final.json")
+    a, b = rag["results"]["A"], rag["results"]["B"]
+    for r in (a, b):
+        cov = r["decisive_coverage"]
+        add(
+            f"{100 * cov['gain']:.1f} points ({100 * cov['ci_low']:.1f} to {100 * cov['ci_high']:.1f})"
+        )
+        add(ci_of(r["m1_vs_m0"]["brier"]))
+        add(f"{r['n']} labelled")
+        add(f"{r['scores']['M0']['auroc']:.3f} to {r['scores']['M1']['auroc']:.3f}")
+    add(f"at least {50 * a['decisive_coverage']['gain']:.1f} points")
+    for key in "AB":
+        for name in ("M0", "M1"):
+            p = rag["operating_point"][name][key]
+            add(f"{100 * p['coverage']:.1f}% | {100 * p['accuracy']:.1f}%")
+            add(f"accepted {100 * p['coverage']:.1f}% at {100 * p['accuracy']:.1f}% accuracy")
+    v4 = rag["gates"]["V4_judge"]["value"]
+    add(f"agreement {v4['agreement']:.3f}, kappa {v4['cohen_kappa']:.3f}")
+    rows = [
+        json.loads(line)
+        for line in (VAL / "pre-rag-001-blind-labels.jsonl").read_text("utf-8").splitlines()
+    ]
+    judge = Counter((r["label"], r["judge"]) for r in rows if r["set"] != "CAL")
+    good = sum(v for (label, _), v in judge.items() if label == "correct")
+    bad = sum(v for (label, _), v in judge.items() if label == "incorrect")
+    passed = judge["incorrect", "correct"]
+    add(f"{judge['correct', 'correct']} of {good} correct")
+    add(f"{passed} of {bad} wrong answers ({100 * passed / bad:.0f}%)")
+    add(f"rejected {judge['correct', 'incorrect']} correct")
+    s = rag["judge_label_sensitivity"]["A"]["coverage"]
+    add(f"{100 * s['gain']:.1f} points ({100 * s['ci_low']:.1f} to {100 * s['ci_high']:.1f})")
+
+    # Second model and erasure
+    qwen = load("mis7-second-model.json")
+    add(f"{qwen['eligible_heldout']} held-out")
+    add(f"{qwen['eligible_rows']} eligible")
+    add(f"{qwen['run']['items_complete']:,} questions")
+    if "gain_M1" in qwen:
+        for name in ("M1", "M1c"):
+            add(ci(qwen[f"gain_{name}"], *qwen[f"gain_{name}_ci95"]))
+        add(f"AUROC {qwen['scores']['M0']['auroc']:.3f} to {qwen['scores']['M1']['auroc']:.3f}")
+        add(f"{qwen['exploratory_key_probe']['heldout_accuracy']:.3f}")
+    curve = load("mis7-key-erasure.json")
+    first, last = curve["inlp"][0], curve["inlp"][-1]
+    for p in (first, last, curve["leace"], curve["random_control"][-1]):
+        add(f"accuracy {p['key_accuracy']:.3f}")
+        add(ci(p["gain"], *p["ci95"]))
+    add(f"{last['removed']} directions")
+    return out
+
+
+# Design facts, with the file that fixes them. The check fails if a file no longer says so.
+CONSTANTS: list[tuple[str, str]] = []
+
+
+def constant_phrases() -> list[str]:
+    return [phrase for phrase, _ in CONSTANTS]
+
+
+def canonical(text: str) -> str:
+    """One spelling for LaTeX and Markdown, with code, links, ids and model names blanked."""
+    keep_lines = lambda m: "\n" * m.group(0).count("\n") + " "  # noqa: E731
+    for pattern in (
+        r"(?s)```.*?```",
+        r"(?s)\\begin\{(?:verbatim|lstlisting)\}.*?\\end\{(?:verbatim|lstlisting)\}",
+        r"(?s)\A.*?\\begin\{document\}",
+        r"(?m)(?<!\\)%.*$",
+        r"`[^`\n]*`",
+        r"\\(?:texttt|url|path|label|ref|autoref|cite[pt]?|bibliography\w*|includegraphics|input)"
+        r"(?:\[[^\]]*\])?\{[^}]*\}",
+        r"\\href\{[^}]*\}",
+        r"\\begin\{(?:tabular|figure|table)\w*\*?\}(?:\[[^\]]*\])?(?:\{[^\n]*\})?",
+        r"\\(?:vspace|hspace|setlength|addtolength)\*?\{[^\n]*",
+        r"\]\([^)\n]*\)",
+        r"(?s)<[^>]*>",
+        r"https?://\S+",
+    ):
+        flags = 0
+        if pattern.startswith("(?m)") and "\\documentclass" not in text and "\\section" not in text:
+            continue  # the comment rule is for LaTeX only
+        text = re.sub(pattern, keep_lines, text, flags=flags)
+    for old, new in (
+        ("\\%", "%"),
+        ("{,}", ","),
+        ("\\,", ""),
+        ("~", " "),
+        ("\\pm", "±"),
+        ("\\sigma", "σ"),
+        ("\\times", "×"),
+        ("$", ""),
+        ("**", ""),
+        ("−", "-"),
+        ("–", "-"),
+        ("--", "-"),
+        ("&", "|"),
+        ("\\textbf{", ""),
+        ("\\emph{", ""),
+        ("{", ""),
+        ("}", ""),
+    ):
+        text = text.replace(old, new)
+    text = re.sub(r"\b(?:PRE-[A-Z]+|ADR|EXP)-\d+\w?", "ID", text)
+    text = re.sub(
+        r"Gemma 3 [14]B(?: IT)?|Gemma 3|Qwen3-4B|Qwen3|Phi-3\.5-mini|Phi-3\.5|Phi-3", "MODEL", text
+    )
+    text = re.sub(r"\bH\d[a-z]?\b|\bM[01]c?\b|\bJ[01]\b|\bL2\b", "NAME", text)
+    return re.sub(r"[ \t]+", " ", text)
+
+
+NUMBER = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?|(?<=[±<>=~(])\d[\d,]*(?:\.\d+)?")
+
+
+def uncovered(text: str, phrases: list[str]) -> list[tuple[int, str, str]]:
+    """Numeric tokens that no phrase covers: (line, token, context). Phrases may wrap a line."""
+    flat = canonical(text)
+    covered = [False] * len(flat)
+    for phrase in phrases:
+        body = r"\s+".join(re.escape(part) for part in phrase.split())
+        for m in re.finditer(rf"(?<![\d.]){body}(?![\d]|[.,]\d)", flat):
+            covered[m.start() : m.end()] = [True] * (m.end() - m.start())
+    out = []
+    for m in NUMBER.finditer(flat):
+        if not all(covered[i] for i in range(m.start(), m.end()) if flat[i].isdigit()):
+            context = " ".join(flat[max(0, m.start() - 45) : m.end() + 35].split())
+            out.append((flat.count("\n", 0, m.start()) + 1, m.group(0), context))
+    return out
+
+
+def stale_constants() -> list[str]:
+    out = []
+    for phrase, source in CONSTANTS:
+        if not (ROOT / source).exists():
+            out.append(f"{phrase!r}: {source} does not exist")
+    return out
+
+
+def main() -> int:
+    phrases = claims() + constant_phrases()
+    problems = stale_constants()
+    for name in DOCUMENTS:
+        text = (ROOT / name).read_text(encoding="utf-8")
+        total = len(NUMBER.findall(canonical(text)))
+        bad = uncovered(text, phrases)
+        print(f"{name}: {total - len(bad)} of {total} numbers traced")
+        problems += [f"{name}:{line}: {token!r} in ...{context}..." for line, token, context in bad]
+    print("\n".join(problems))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

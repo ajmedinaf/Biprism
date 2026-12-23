@@ -481,6 +481,152 @@
           "value": 0.8929
         }
       ]
+    },
+    {
+      "id": "R2-PTRUE",
+      "statement": "On TriviaQA, the layer-18 question state of Qwen3-4B adds at least 0.01 of Brier gain to output features, sampling scores and P(True).",
+      "verdict": "not supported",
+      "kind": "confirmatory",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-REL-002.md",
+      "limits": [
+        "Follow-up study, after the closure of the main one",
+        "The gain is above zero but below the useful size",
+        "One model, one dataset, one layer, entity answers scored by a fixed rule",
+        "The design follows three failed pilots on another dataset"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/primary/brier_gain/estimate",
+          "name": "gain",
+          "value": 0.0042
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/primary/brier_gain/ci95/0",
+          "name": "gain low",
+          "value": 0.002
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/primary/brier_gain/ci95/1",
+          "name": "gain high",
+          "value": 0.0065
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/scores/ptrue/brier",
+          "name": "P(True) alone, Brier",
+          "value": 0.1524
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/scores/S/brier",
+          "name": "state alone, Brier",
+          "value": 0.1791
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/scores/B/brier",
+          "name": "baseline, Brier",
+          "value": 0.1281
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/scores/B+S/brier",
+          "name": "baseline and state, Brier",
+          "value": 0.1239
+        }
+      ]
+    },
+    {
+      "id": "R2-ANSWER",
+      "statement": "The state after the answer gives a larger gain than the state before it, and about half of that gain is already present before the answer.",
+      "verdict": "descriptive",
+      "kind": "secondary",
+      "freeze_evidence": "server",
+      "protocol": "docs/preregistration/PRE-REL-002.md",
+      "limits": [
+        "No rule",
+        "The interval of the share is wide"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/answer_state/brier_gain/estimate",
+          "name": "answer state gain",
+          "value": 0.009
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/answer_state/brier_gain/ci95/0",
+          "name": "answer state gain low",
+          "value": 0.0058
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/contrasts/answer_state/brier_gain/ci95/1",
+          "name": "answer state gain high",
+          "value": 0.0121
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/share_before_answer/estimate",
+          "name": "share before the answer",
+          "value": 0.4701
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/share_before_answer/ci95/0",
+          "name": "share before the answer low",
+          "value": 0.2425
+        },
+        {
+          "file": "docs/validation/pre-rel-002-analysis.json",
+          "pointer": "/share_before_answer/ci95/1",
+          "name": "share before the answer high",
+          "value": 0.7185
+        }
+      ]
+    },
+    {
+      "id": "R2-ABSORBED",
+      "statement": "P(True) removes about half of the gain of the state, but the gain without P(True) was already just under 0.01.",
+      "verdict": "no verdict",
+      "kind": "exploratory",
+      "freeze_evidence": "none",
+      "protocol": "docs/preregistration/PRE-REL-002.md",
+      "limits": [
+        "Post hoc, on test rows already scored",
+        "The difference between the two gains was not tested"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rel-002-exploratory.json",
+          "pointer": "/baselines/output_sampling/gain",
+          "name": "gain without P(True)",
+          "value": 0.0091
+        },
+        {
+          "file": "docs/validation/pre-rel-002-exploratory.json",
+          "pointer": "/baselines/output_sampling/gain_ci95/0",
+          "name": "low",
+          "value": 0.0055
+        },
+        {
+          "file": "docs/validation/pre-rel-002-exploratory.json",
+          "pointer": "/baselines/output_sampling/gain_ci95/1",
+          "name": "high",
+          "value": 0.0126
+        },
+        {
+          "file": "docs/validation/pre-rel-002-exploratory.json",
+          "pointer": "/baselines/output_sampling_ptrue/gain",
+          "name": "gain with P(True)",
+          "value": 0.0042
+        }
+      ]
     }
   ]
 }

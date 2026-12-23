@@ -13,5 +13,7 @@ Compiled on 2026-12-23 from the records of each study. It adds no label and chan
 | Line 2 pilot of 30 questions | Sheet recorded as labelled blind by the author | 60 responses | Descriptive only, no verdict |
 | PRE-MIS-006 | Phi-3.5-mini (J1). Its gate was reused from PRE-GEN-001 | None in this run | Both verdicts rest on the judge |
 | PRE-RAG-001 | An automatic process labelled the CAL, test and reserve answers blind. J1 labelled TRAIN. The questions were written by a language model (Claude) | **No row-by-row human labels.** The author supervised the study. The record of the study says that a language model assigned the labels and that no person labelled or reviewed the rows | All of its results. A second language model agreed on 99 of 100 rows, which is not a human check |
+| PRE-REL-001 (closed at its pilots) | A fixed rule against the dataset answers | Three pilot sheets of 120 answers. The author labelled the first two blind to the rule. The third was stopped by another gate | None. The study drew no main sample |
+| PRE-REL-002 | A fixed rule against the Wikipedia aliases of TriviaQA. No judge model | One pilot sheet of 120 answers, labelled by the author blind to the rule on 2026-12-23: agreement 0.975, kappa 0.946 | The rule decides the verdict. The sheet only checks it, and its rows are not in the main sample |
 
 NQ-Open gold answers come from the public dataset. They were not checked here, and some are outdated or incomplete (see the NQ-Open audit).

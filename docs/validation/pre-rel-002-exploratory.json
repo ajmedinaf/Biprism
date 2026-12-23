@@ -1,0 +1,52 @@
+{
+  "study": "PRE-REL-002",
+  "status": "EXPLORATORY; post hoc; not preregistered; changes no verdict",
+  "contrast": "Brier gain of the layer-18 question state over each baseline, test rows",
+  "note": "Every baseline also has the question length",
+  "baselines": {
+    "output": {
+      "brier_without_state": 0.1574744726856251,
+      "brier_with_state": 0.1484810972763331,
+      "auroc_without_state": 0.8471979102510075,
+      "auroc_with_state": 0.8616392211524955,
+      "gain": 0.008993375409291945,
+      "gain_ci95": [
+        0.005412485141537163,
+        0.012528122469782643
+      ]
+    },
+    "output_sampling": {
+      "brier_without_state": 0.15750678395795303,
+      "brier_with_state": 0.14841554550521563,
+      "auroc_without_state": 0.8471952089208726,
+      "auroc_with_state": 0.8618431715776849,
+      "gain": 0.009091238452737387,
+      "gain_ci95": [
+        0.005549207691367533,
+        0.012619314549434745
+      ]
+    },
+    "output_ptrue": {
+      "brier_without_state": 0.1279868124918239,
+      "brier_with_state": 0.1237957014025906,
+      "auroc_without_state": 0.8962148962148963,
+      "auroc_with_state": 0.9018660788572292,
+      "gain": 0.004191111089233332,
+      "gain_ci95": [
+        0.0019467521327471147,
+        0.006469693779406678
+      ]
+    },
+    "output_sampling_ptrue": {
+      "brier_without_state": 0.12813852979678417,
+      "brier_with_state": 0.12392933096764112,
+      "auroc_without_state": 0.895834008665867,
+      "auroc_with_state": 0.9016499724464326,
+      "gain": 0.0042091988291430345,
+      "gain_ci95": [
+        0.0019552099579626604,
+        0.006501251537814209
+      ]
+    }
+  }
+}

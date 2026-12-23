@@ -160,6 +160,31 @@ def claims() -> list[str]:
     add(f"{c['A']['correct']:,} of {qwen['run']['items_complete']:,}")
     share = 100 * qwen["incorrect_heldout"] / qwen["eligible_heldout"]
     add(f"{share:.0f}% of the held-out")
+
+    # Follow-up study with P(True)
+    rel = load("pre-rel-002-analysis.json")
+    for contrast in rel["contrasts"].values():
+        gain = contrast["brier_gain"]
+        add(ci(gain["estimate"], *gain["ci95"]))
+    before = rel["share_before_answer"]
+    low, high = (100 * v for v in before["ci95"])
+    add(f"{100 * before['estimate']:.0f}% ({low:.0f}% to {high:.0f}%) of that")
+    for row in rel["scores"].values():
+        add(f"{row['brier']:.4f}")
+        if row["auroc"]:
+            add(f"{row['brier']:.4f} | {row['auroc']:.3f}")
+    for name in ("B", "B+S"):
+        p = rel["scores"][name]["fixed_threshold"]["0.90"]
+        add(f"{100 * p['coverage']:.1f}% at {100 * p['accuracy']:.1f}% accuracy")
+    cover = rel["contrasts"]["primary"]["coverage_gain_fixed_threshold"]["0.90"]
+    low, high = (100 * v for v in cover["ci95"])
+    add(f"{100 * cover['estimate']:.1f} points ({low:.1f} to {high:.1f})")
+    total = sum(c["rows"] for c in rel["counts"].values())
+    add(f"{total:,} questions")
+    add(f"{100 * rel['truncated'] / total:.2f}% of the answers")
+    add(f"{rel['counts']['test']['rows']:,} test")
+    for row in load("pre-rel-002-exploratory.json")["baselines"].values():
+        add(ci(row["gain"], *row["gain_ci95"]))
     return out
 
 
@@ -171,6 +196,16 @@ CONSTANTS: list[tuple[str, str, str]] = [
     ("95% interval", PRE + "PRE-CAUSAL-001.md", "the 95% interval of D"),
     ("95% intervals", PRE + "PRE-CAUSAL-001.md", "the 95% interval of D"),
     ("interest is 0.01", PRE + "PRE-GEN-001.md", "0.01 of Brier"),
+    ("at least 0.01", PRE + "PRE-REL-002.md", "estimate of at least 0.01"),
+    ("threshold of 0.01", PRE + "PRE-REL-002.md", "estimate of at least 0.01"),
+    ("the 0.01 that we had set", PRE + "PRE-REL-002.md", "estimate of at least 0.01"),
+    ("bound is below 0.01", PRE + "PRE-REL-002.md", "Upper bound below 0.01"),
+    ("bound above 0.01", PRE + "PRE-REL-002.md", "a lower bound above 0.01"),
+    ("agreement 0.975, kappa 0.946", PRE + "PRE-REL-002.md", "Agreement 0.975, kappa 0.946"),
+    ("97.5% of 119 answers", PRE + "PRE-REL-002.md", "Agreement 0.975, kappa 0.946, 119"),
+    ("120 pilot answers", PRE + "PRE-REL-002.md", "labels the 120 answers"),
+    ("90% target", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
+    ("for 90% accuracy", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
     ("clears 0.01", PRE + "PRE-MIS-007-SECOND-MODEL.md", "more than 0.01"),
     ("layer 17", PRE + "PRE-GEN-001.md", "layer 17"),
     ("layer-17", PRE + "PRE-GEN-001.md", "layer 17"),

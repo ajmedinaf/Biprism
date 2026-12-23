@@ -1,4 +1,4 @@
-"""PRE-REL-001: generation for Qwen3-4B with every black-box signal and two internal states.
+"""PRE-REL-001 (closed at the pilot) and the generation code that PRE-REL-002 reuses.
 
     python -m biprism.rel1_run pilot --lab-root . --round 3  # 120 used questions, before the freeze
     python -m biprism.rel1_run audit --lab-root . --round 3 --sheet labelled.csv
@@ -237,7 +237,13 @@ def sample(model, logits, cache, mask, seeds: list[int], eos: set[int], max_new:
     return [new[k : k + SAMPLES] for k in range(0, len(new), SAMPLES)]
 
 
-def answer_batch(loaded, batch: list[tuple[int, dict]]) -> tuple[list[dict], np.ndarray, dict]:
+def nq_grade(row: dict, answer: str) -> bool:
+    return is_correct(row["question"], answer, json.loads(row["possible_answers"]))
+
+
+def answer_batch(
+    loaded, batch: list[tuple[int, dict]], grade=nq_grade, sample_seed: int = SAMPLE_SEED
+) -> tuple[list[dict], np.ndarray, dict]:
     """Records, states ``[rows, 2, dim]`` (question, answer) and seconds per phase."""
     import torch
 
@@ -269,7 +275,7 @@ def answer_batch(loaded, batch: list[tuple[int, dict]]) -> tuple[list[dict], np.
             lap("prompt")
             rows = greedy(model, out, mask, last, eos, MAX_NEW_TOKENS)
             lap("greedy")
-            seeds = [SAMPLE_SEED + index for index, _ in batch]
+            seeds = [sample_seed + index for index, _ in batch]
             samples = sample(model, first_logits, private, mask, seeds, eos, MAX_NEW_TOKENS)
             lap("samples")
             texts = [tokenizer.decode(r["tokens"], skip_special_tokens=True).strip() for r in rows]
@@ -313,7 +319,7 @@ def answer_batch(loaded, batch: list[tuple[int, dict]]) -> tuple[list[dict], np.
                 "empty": empty,
                 "truncated": not rows[i]["ended"],
                 "abstained": is_abstention(texts[i]),
-                "correct": is_correct(row["question"], texts[i], gold),
+                "correct": bool(grade(row, texts[i])),
             }
         )
     stacked = np.stack(states)
@@ -375,7 +381,15 @@ def require_freeze(lab_root: Path) -> None:
         raise SystemExit(f"not frozen: {FREEZE.as_posix()} does not exist")
 
 
-def generate(lab_root: Path, rows: dict, ids: list[str], offset: int, target: Path) -> dict:
+def generate(
+    lab_root: Path,
+    rows: dict,
+    ids: list[str],
+    offset: int,
+    target: Path,
+    grade=nq_grade,
+    sample_seed: int = SAMPLE_SEED,
+) -> dict:
     """Answer ``ids`` into ``target``. The folder gets its final name only when complete."""
     import torch
     import transformers
@@ -396,7 +410,7 @@ def generate(lab_root: Path, rows: dict, ids: list[str], offset: int, target: Pa
         chunk = [
             (offset + first + k, rows[rid]) for k, rid in enumerate(ids[first : first + BATCH_SIZE])
         ]
-        new, block, seconds = answer_batch(loaded, chunk)
+        new, block, seconds = answer_batch(loaded, chunk, grade, sample_seed)
         records += new
         states.append(block)
         for name, value in seconds.items():

@@ -1,6 +1,6 @@
 # PRE-REL-001 (draft): does the state of Qwen3-4B predict errors beyond P(True)?
 
-**Status: DRAFT, not frozen. The main sample is not drawn and the main run is not started.** An AI agent wrote the draft. On 2026-12-23 the author approved it for code and pilot only, accepted the decision rule of section 6, and asked for the state after the answer to be saved if its cost is negligible. The author's approval of the final text (gate P5) is still pending.
+**Status: CLOSED AT THE PILOT on 2026-12-23. Never frozen, never drawn, never run.** Three pilots of 120 used questions missed a gate: the first two missed the label gate (kappa 0.560 and 0.592, limit 0.60), and the third missed the outcome gate (9.2% correct, limit 10%). The gates worked as intended: no main result exists and none was seen. The design continues on another dataset in `PRE-REL-002-DRAFT.md`. The rest of this text is kept as it stood when the study was closed. An AI agent wrote it; the author approved the code, the pilots and each change, and labelled the first two pilots.
 
 ## 1. Claim
 
@@ -172,7 +172,7 @@ Dates and places can be right at several levels of detail, and names rarely can.
 
 Truncated answers: 2.5%.
 
-Over the 235 "who" questions of the three pilots, the rule accepts 29 (12.3%). With 4,320 questions, the chance of the 200 correct test rows that R3 needs would be about 0.67. **The study is not frozen and nothing is drawn.** The author decides whether it continues in another form.
+Over the 235 "who" questions of the three pilots, the rule accepts 29 (12.3%). With 4,320 questions, the chance of the 200 correct test rows that R3 needs would be about 0.67. **The study is not frozen and nothing is drawn.** The author closed it on the same day.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 

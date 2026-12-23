@@ -20,13 +20,13 @@ from typing import Any
 
 import numpy as np
 
+from biprism.rag import COMMANDS as STAGED
 from biprism.runner.config import RunnerError, load_config
 from biprism.runner.data import load_rows
 from biprism.runner.ladder import run_ladder
 from biprism.runner.manifest import write_run
 from biprism.runner.rungs import make_rungs
 
-STAGED = ("prepare", "generate", "sample", "judge", "consistency", "sheet", "label", "analyze")
 SMOKE_FILE = "smoke-batch.json"
 SMOKE_TOLERANCE = 1e-2  # relative; set per run and recorded in smoke-batch.json
 

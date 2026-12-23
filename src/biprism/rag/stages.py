@@ -17,15 +17,15 @@ from typing import Any
 import numpy as np
 
 from biprism.core.behaviour_baselines import (
-    entailment_equivalence,
     self_consistency,
     semantic_entropy,
 )
 from biprism.rag import prompts
 from biprism.rag.config import StudyConfig
+from biprism.rag.nli import Relation, answer_equivalence
 from biprism.rag.retrieval import BM25
 from biprism.rag.store import Stage, check_stage, read_jsonl, sha256, write_jsonl
-from biprism.rag.text_es import equivalent_es, is_abstention_es
+from biprism.rag.text_es import is_abstention_es
 from biprism.runner.config import RunnerError
 
 MAIN_SETS = ("TRAIN", "CAL", "TEST-A", "TEST-B")
@@ -101,6 +101,42 @@ def prepare(config: StudyConfig, work: Path, out: Path, sets: Iterable[str]) -> 
         )
     write_jsonl(stage.path("contexts.jsonl"), rows)
     return stage.close()
+
+
+def batching(config: StudyConfig, out: Path, backend: Any, n: int = 40) -> dict[str, Any]:
+    """Gate V3: the same prompts one by one and in batches must give the same text and states."""
+    contexts, inputs = _contexts(out)
+    size = config["generation"]["batch_size"]
+    rows = contexts[:n]
+    stage = Stage(out / "batching", "batching", {**inputs, "config": config.config_sha256})
+
+    def body() -> dict[str, Any]:
+        limit = config["generation"]["max_new_tokens"]
+        one, many = {}, {}
+        for r in rows:
+            text = prompts.WITH_CONTEXT.format(**r)
+            one[r["id"]] = backend.greedy([text], limit)[0]
+        for batch in _batches(rows, size, lambda r: len(r["passages"])):
+            texts = [prompts.WITH_CONTEXT.format(**r) for r in batch]
+            for r, a in zip(batch, backend.greedy(texts, limit), strict=True):
+                many[r["id"]] = a
+        same = [one[i]["answer"] == many[i]["answer"] for i in one]
+        # The repository's own scale (see ``smoke_batch``): max |a - b| over max |a|.
+        shift = [
+            float(np.abs(one[i]["state"] - many[i]["state"]).max() / np.abs(one[i]["state"]).max())
+            for i in one
+        ]
+        result = {"n": len(rows), "same_text": float(np.mean(same)), "max_shift": max(shift)}
+        result["median_shift"] = float(np.median(shift))
+        result["passed"] = result["same_text"] >= 0.95 and result["max_shift"] <= 0.01
+        write_jsonl(
+            stage.path("pairs.jsonl"),
+            [{"id": i, "one": one[i]["answer"], "batch": many[i]["answer"]} for i in one],
+        )
+        return {"result": result}
+
+    _run(stage, body)
+    return check_stage(out / "batching")["result"]
 
 
 def _contexts(out: Path) -> tuple[list[dict], dict[str, str]]:
@@ -258,25 +294,12 @@ def judge(config: StudyConfig, out: Path, judge_fn: Callable[[list[dict]], list[
     return _run(stage, body)
 
 
-def answer_equivalence(entails: Callable[[str, str], bool]) -> Callable[[str, str], bool]:
-    """Same meaning: equal after Spanish normalisation, both abstain, or mutual entailment."""
-    mutual = entailment_equivalence(entails)
-
-    def equivalent(a: str, b: str) -> bool:
-        silent = (not a or is_abstention_es(a), not b or is_abstention_es(b))
-        if any(silent):
-            return all(silent)
-        return equivalent_es(a, b) or mutual(a, b)
-
-    return equivalent
-
-
-def consistency(config: StudyConfig, out: Path, entails: Callable[[str, str], bool]) -> Path:
+def consistency(config: StudyConfig, out: Path, relation: Relation) -> Path:
     """Self-consistency and semantic entropy of the samples."""
     check_stage(out / "samples")
     path = out / "samples" / "samples.jsonl"
     stage = Stage(out / "consistency", "consistency", {"samples.jsonl": sha256(path)})
-    same = answer_equivalence(entails)
+    same = answer_equivalence(relation)
 
     def body() -> dict[str, Any]:
         rows = [

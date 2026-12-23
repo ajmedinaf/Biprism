@@ -186,10 +186,15 @@ def test_withhold_is_exact_and_by_group():
     assert out == draw.withhold(rows)
 
 
-def test_sentences_are_literal_spans():
-    text = "Uno dos. " + " ".join(["la"] * 20) + ".\n" + " ".join(["el"] * 15) + "; fin"
+def test_sentences_are_literal_spans_and_the_most_usable_comes_first():
+    plain = (
+        "El órgano competente debe comunicar la decisión adoptada a todas las personas interesadas."
+    )
+    timed = "La entidad debe notificar el incidente a la autoridad en un plazo máximo de 24 horas."
+    no_verb = "Relación de anexos, " + " ".join(["tabla"] * 15) + "."
+    text = f"Muy corta. {plain}\n{timed} {no_verb}"
     found = draw.sentences(text)
-    assert len(found) == 2 and all(s in text for s in found)
+    assert found == [timed, plain] and all(s in text for s in found)
 
 
 # --- end to end with a synthetic white-box backend --------------------------------------------
@@ -291,7 +296,7 @@ def _run(tmp: Path, signal: float) -> dict:
         ]
 
     stages.judge(config, run, judge)
-    stages.consistency(config, run, lambda a, b: False)
+    stages.consistency(config, run, lambda a, b: "neutral")
     common = ["--config", str(path), "--run", str(run)]
     for which in ("cal-audit", "test"):
         assert main(["sheet", *common, "--which", which]) == 0

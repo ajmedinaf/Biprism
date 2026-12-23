@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 WITH_CONTEXT = (
-    "Responde a la pregunta usando solo los fragmentos. Da una única frase breve.\n"
-    "Si los fragmentos no contienen la respuesta, escribe exactamente: NO CONSTA.\n\n"
+    "Responde a la pregunta con ayuda de los fragmentos. Da una única frase breve.\n"
+    "Si no puedes responder, escribe exactamente: NO CONSTA.\n\n"
     "Fragmentos:\n{passages}\n\nPregunta: {question}"
 )
 CLOSED_BOOK = (

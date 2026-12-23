@@ -1,0 +1,67 @@
+# PRE-RAG-001: does the internal state add to every black-box signal when a model answers Spanish
+# questions with retrieved passages? docs/preregistration/PRE-RAG-001.md is the authority; this
+# file mirrors its parameters. The two indexes are rebuilt from the public sources (see the note).
+schema_version = 2
+
+[study]
+id = "PRE-RAG-001"
+
+[model]
+id = "google/gemma-3-4b-it"
+revision = "093f9f388b31de276ce2de164bdc2081324b9767"
+layer = 17
+site = "resid_post"
+
+[judge]
+id = "microsoft/Phi-3.5-mini-instruct"
+revision = "2fe192450127e6a83f7441aef6e3ca586c338b77"
+
+[nli]
+id = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+revision = "b5113eb38ab63efdd7f280f8c144ea8b13f978ce"
+
+[data]
+questions = [
+    "../fixtures/pre-rag-001/boe/questions.jsonl",
+    "../fixtures/pre-rag-001/debian-handbook/questions.jsonl",
+]
+sha256 = [
+    "f196e2871b64d8a35bde76064cb134ae76dfd097e57fc887f27899a9dce10bd1",
+    "6036dcc071cb82958b2659bafe08e2b9d91a3a0b8076018f1ef742cc425ac391",
+]
+
+[rag]
+index_a = "index-a.jsonl"
+index_a_sha256 = "5c740cca3a2e60c100dfc98dc74a4c9ebb35418a4423a84929b90428fa9fdcdc"
+index_b = "index-b.jsonl"
+index_b_sha256 = "364988fe48a5719189b4f94470b73de8009c589d63e829f0c5e05a04cb9017bc"
+k1 = 1.5
+b = 0.75
+top_k = 3
+
+[generation]
+max_new_tokens = 48
+batch_size = 1                # the pilot failed the batching gate with 4
+samples_k = 5
+temperature = 0.7
+top_p = 0.95
+sample_seed = 20270103
+
+[decision]
+target_accuracy = 0.90
+min_coverage_gain = 0.10
+transfer_fraction = 0.5
+brier_equivalence = 0.01
+bootstrap_resamples = 2000
+bootstrap_seed = 20270105
+fold_seed = 20270104
+curve_seed = 20270106
+control_seed = 20270107
+curve_sizes = [200, 400, 800, 1352]
+curve_draws = 20
+
+[limits]
+wall_clock_s = 10800
+
+[causal]
+enabled = false              # no causal protocol exists for this study

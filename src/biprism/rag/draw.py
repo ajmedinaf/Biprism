@@ -129,8 +129,16 @@ def draw_slots(corpora: dict[str, list[dict]], seed: int = DRAW_SEED) -> list[di
     return slots
 
 
-def withhold(rows: list[dict], share: float = 0.25, seed: int = WITHHOLD_SEED) -> set[str]:
-    """Groups removed from the index: exactly ``share`` of the questions of every set."""
+def withhold(
+    rows: list[dict],
+    share: float = 0.25,
+    seed: int = WITHHOLD_SEED,
+    blocked: frozenset[str] | set[str] = frozenset(),
+) -> set[str]:
+    """Groups removed from the index: exactly ``share`` of the questions of every set.
+
+    ``blocked`` groups stay in the index, because their answers seem to be elsewhere in it.
+    """
     rng = random.Random(seed)
     out: set[str] = set()
     for name in sorted({r["set"] for r in rows}):
@@ -139,7 +147,7 @@ def withhold(rows: list[dict], share: float = 0.25, seed: int = WITHHOLD_SEED) -
             if r["set"] == name:
                 count[r["group"]] += 1
         target = round(share * sum(count.values()))
-        order = sorted(count)
+        order = sorted(set(count) - set(blocked))
         rng.shuffle(order)
         got = 0
         for group in order:

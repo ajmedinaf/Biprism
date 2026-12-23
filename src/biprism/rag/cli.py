@@ -8,12 +8,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from biprism.rag import stages
+from biprism.rag import COMMANDS, stages
 from biprism.rag.config import StudyConfig, load_study
 from biprism.rag.store import Stage, check_stage, read_jsonl, sha256, write_jsonl
 from biprism.runner.config import RunnerError
 
-COMMANDS = ("prepare", "generate", "sample", "judge", "consistency", "sheet", "label", "analyze")
 SETS = {"main": stages.MAIN_SETS, "reserve": stages.RESERVE_SETS, "pilot": stages.PILOT_SETS}
 SHEET_SEED = 20270108
 JUDGE_AUDIT = 100
@@ -123,10 +122,10 @@ def main(argv: list[str]) -> int:
         if name == "prepare":
             p.add_argument("--work", required=True, type=Path, help="folder with the two indexes")
             p.add_argument("--sets", choices=SETS, default="main")
-        if name in ("generate", "sample", "judge", "consistency"):
+        if name in ("batching", "generate", "sample", "judge", "consistency"):
             p.add_argument("--model-dir", default="", help="local directory of the model")
             p.add_argument("--device", default="cuda")
-        if name in ("generate", "sample"):
+        if name in ("batching", "generate", "sample"):
             p.add_argument("--endpoint", help="OpenAI-compatible base URL, instead of weights")
             p.add_argument("--logprobs", action=argparse.BooleanOptionalAction, default=True)
         if name in ("sheet", "label"):
@@ -143,6 +142,8 @@ def main(argv: list[str]) -> int:
         config = load_study(args.config)
         if args.command == "prepare":
             stages.prepare(config, args.work, args.run, SETS[args.sets])
+        elif args.command == "batching":
+            print(json.dumps(stages.batching(config, args.run, _generator(config, args))))
         elif args.command == "generate":
             stages.generate(config, args.run, _generator(config, args))
         elif args.command == "sample":
@@ -150,9 +151,9 @@ def main(argv: list[str]) -> int:
         elif args.command == "judge":
             stages.judge(config, args.run, _judge(config, args))
         elif args.command == "consistency":
-            from biprism.line1_baselines import load_entailment
+            from biprism.rag.nli import load_relation
 
-            stages.consistency(config, args.run, load_entailment(args.model_dir))
+            stages.consistency(config, args.run, load_relation(args.model_dir, args.device))
         elif args.command == "sheet":
             return _sheet(args)
         elif args.command == "label":

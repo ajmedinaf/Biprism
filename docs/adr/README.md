@@ -17,3 +17,4 @@ Architecture and research decisions for Biprism, in numeric order. Files are nam
 ## Note on the two ADR-021 files
 
 Two files carry the number 21 because the freeze-tag record was written twice, once for each preregistration branch. The full record is `ADR-021 - Freeze Tag Recreation and PRE-MIS-001 Deviation Record.md`. The PRE-MIS-004 file is a short addendum; it was renamed to `ADR-021b` on 2026-12-22 so that the number is unique. Its content is unchanged. No frozen protocol refers to its old file name (checked by search).
+- [ADR-023 - Core and Study Boundary](ADR-023%20-%20Core%20and%20Study%20Boundary.md)

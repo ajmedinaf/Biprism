@@ -114,7 +114,11 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 | P4 Both outcomes | Between 10% and 90% correct | Redesign |
 | P5 Approval | The author has read and approved this protocol | No freeze |
 
-**Pilot.** 120 questions, seed 31417000. The rule, the seed and the limits were pushed before any answer was generated. Result: pending.
+**Pilot.** 120 questions, seed 31417000. The rule, the seed and the limits were pushed before any answer was generated.
+
+*Stopped attempt, 2026-12-23, 14:43 to 15:08 UTC.* The first attempt ran short of memory: freed blocks were not returned to the system, and the weights were read from disk again and again. Three batches took 257 s and the fourth took 529 s. It was stopped after four of five batches. No answer had been saved or seen. The code now returns freed memory and records the peak. The same questions and seeds are used again, and no rule or limit changed.
+
+Result: pending.
 
 **After the run, before the test rows are analysed.**
 

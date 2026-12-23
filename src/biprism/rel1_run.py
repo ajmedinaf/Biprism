@@ -15,10 +15,12 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+import ctypes
 import hashlib
 import json
 import re
 import subprocess
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -274,9 +276,11 @@ def answer_batch(
             private = copy.deepcopy(out.past_key_values)
             lap("prompt")
             rows = greedy(model, out, mask, last, eos, MAX_NEW_TOKENS)
+            del out  # its cache is no longer needed, and memory is short
             lap("greedy")
             seeds = [sample_seed + index for index, _ in batch]
             samples = sample(model, first_logits, private, mask, seeds, eos, MAX_NEW_TOKENS)
+            del private, first_logits
             lap("samples")
             texts = [tokenizer.decode(r["tokens"], skip_special_tokens=True).strip() for r in rows]
             checks = [
@@ -381,6 +385,27 @@ def require_freeze(lab_root: Path) -> None:
         raise SystemExit(f"not frozen: {FREEZE.as_posix()} does not exist")
 
 
+def return_freed_memory() -> None:
+    """Ask glibc to give freed blocks of 1 MB or more back to the system at once.
+
+    The caches grow by one token per step, so each step frees large blocks. Kept in the heap, they
+    pushed the memory-mapped weights out of memory, and the run read them from disk again and again.
+    """
+    if sys.platform == "linux":
+        libc = ctypes.CDLL(None)
+        libc.mallopt(-3, 1 << 20)  # M_MMAP_THRESHOLD, which also stops its automatic growth
+        libc.mallopt(-1, 1 << 20)  # M_TRIM_THRESHOLD
+
+
+def peak_memory_gb() -> float | None:
+    """Peak of private memory plus resident weights, in GB. Linux only."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2, 2)
+
+
 def generate(
     lab_root: Path,
     rows: dict,
@@ -402,6 +427,7 @@ def generate(
         interruptions += 1
         partial.rename(target.with_name(f"{target.name}.interrupted-{interruptions}"))
     partial.mkdir(parents=True)
+    return_freed_memory()
     started, clock = _now(), time.monotonic()
     loaded = load_qwen(lab_root, "cpu")
     load_seconds = time.monotonic() - clock
@@ -416,7 +442,7 @@ def generate(
         for name, value in seconds.items():
             phases[name] = phases.get(name, 0.0) + value
         elapsed = time.monotonic() - clock
-        print(f"{len(records)}/{len(ids)} {elapsed:.0f} s", flush=True)
+        print(f"{len(records)}/{len(ids)} {elapsed:.0f} s {peak_memory_gb()} GB", flush=True)
     body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
     (partial / "answers.jsonl").write_text(body, encoding="utf-8", newline="\n")
     np.save(partial / "states.npy", np.concatenate(states))
@@ -434,6 +460,7 @@ def generate(
         "interruptions": interruptions,
         "torch": torch.__version__,
         "transformers": transformers.__version__,
+        "peak_memory_gb": peak_memory_gb(),
         "threads": torch.get_num_threads(),
         "answers_sha256": hashlib.sha256(body.encode()).hexdigest(),
         "states_sha256": hashlib.sha256((partial / "states.npy").read_bytes()).hexdigest(),

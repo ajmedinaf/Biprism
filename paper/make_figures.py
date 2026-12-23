@@ -12,12 +12,14 @@ Every plotted value is read from a JSON or JSONL file. Nothing is typed in or si
 from __future__ import annotations
 
 import json
+import logging
 from collections import Counter
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)  # optional fonts
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +50,7 @@ plt.rcParams.update(
         "ytick.major.size": 0,
         "svg.fonttype": "path",
         "svg.hashsalt": "biprism",
-        "pdf.fonttype": 42,
+        "pdf.fonttype": 3,
         "savefig.dpi": 300,
     }
 )
@@ -138,7 +140,9 @@ def figure_hero() -> None:
     for i, value in enumerate((before["heldout_accuracy"], after["gate_accuracy_heldout"])):
         ax.plot([0.25, value], [i, i], color=AMBER, lw=2, zorder=2)
         ax.plot(value, i, "o", ms=8, color=AMBER, mec="white", mew=1.2, zorder=3)
-        ax.text(value - 0.03, i - 0.26, f"{value:.3f}", ha="right", fontsize=8)
+        ax.text(
+            value - 0.03, i - 0.26, f"{value:.4f}" if i else f"{value:.3f}", ha="right", fontsize=8
+        )
     ax.set_yticks([0, 1], ["Stage 1 probe", "Refit after\nrank-3 erasure"])
     ax.set_ylim(1.75, -0.6)
     ax.set_xlim(0, 1.02)
@@ -167,60 +171,72 @@ def figure_hero() -> None:
     ax.set_xlim(-6, 36)
     ax.set_xticks([0, 10, 20, 30])
     ax.spines["left"].set_visible(False)
-    head(ax, "4", "The gain does not transfer", "Points of coverage gained at 90% accuracy, RAG")
+    head(ax, "4", "Transfer is not established", "Points of coverage gained at 90% accuracy, RAG")
     save(fig, "fig1-hero")
 
 
 def figure_erasure() -> None:
     data = load(VAL / "mis7-key-erasure.json")
     inlp, control, leace = data["inlp"], data["random_control"], data["leace"]
-    gemma = load(VAL / "mis5-stage2-analysis.json")
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.35))
-    fig.subplots_adjust(left=0.075, right=0.97, top=0.76, bottom=0.14, wspace=0.27)
+    gemma = load(VAL / "mis5-stage2-analysis.json")["gate_accuracy_heldout"]
     x = [p["removed"] for p in inlp]
-    xc = [p["removed"] for p in control]
-    right = max(x) * 1.04
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.5))
+    fig.subplots_adjust(left=0.075, right=0.97, top=0.77, bottom=0.13, wspace=0.27)
+    dots = {"marker": "o", "ms": 6.5, "mec": "white", "mew": 1.1}
+    square = {"marker": "s", "ms": 7, "mfc": "white", "mec": TEAL, "mew": 1.6, "zorder": 5}
+    for ax in axes:
+        ax.set_xlim(-0.5, max(x) + 0.6)
+        ax.set_xticks(x)
+        ax.set_xlabel("directions removed from the state")
 
     ax = axes[0]
     ax.axhspan(0.20, 0.30, color=AMBER, alpha=0.14, lw=0)
-    ax.plot(xc, [p["key_accuracy"] for p in control], color=GRAY, lw=1.6)
-    ax.plot(x, [p["key_accuracy"] for p in inlp], color=TEAL, lw=2)
-    ax.plot(3, gemma["gate_accuracy_heldout"], "D", ms=6, color=AMBER, mec="white", mew=1)
-    ax.plot(0.99 * right, leace["key_accuracy"], "s", ms=6.5, color=TEAL, mec="white", mew=1)
+    ax.plot(x, [p["key_accuracy"] for p in control], color=GRAY, lw=1.6, **dots)
+    ax.plot(x, [p["key_accuracy"] for p in inlp], color=TEAL, lw=2, **dots)
+    ax.plot(3, leace["key_accuracy"], **square)  # LEACE on four classes has rank three
+    ax.plot(3, gemma, "D", ms=6.5, color=AMBER, mec="white", mew=1, zorder=5)
     ax.set_ylim(0, 1.04)
-    ax.set_xlim(-0.02 * right, right)
-    ax.set_xlabel("directions removed")
-    head(
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
+    note(ax, "Gemma 3 4B after one step\n(PRE-MIS-005)", (3, gemma), (4.1, 0.9), AMBER)
+    note(ax, "random directions", (7.5, control[-1]["key_accuracy"]), (6.0, 0.6), GRAY)
+    note(
         ax,
-        "a",
-        "Reading the key letter",
-        "Held-out accuracy of a refitted probe; band 0.20–0.30",
-        1.08,
+        "INLP",
+        (4.5, (inlp[1]["key_accuracy"] + inlp[2]["key_accuracy"]) / 2),
+        (5.4, 0.47),
+        TEAL,
     )
+    note(ax, "LEACE", (3, leace["key_accuracy"]), (1.0, 0.12), TEAL)
+    ax.text(-0.4, 0.215, "gate 0.20–0.30", ha="left", fontsize=7.2, color=SOFT)
+    title = "In Qwen3-4B the probe loses the key"
+    head(ax, "a", title, "Held-out accuracy of a refitted key probe", 1.07)
 
     ax = axes[1]
-    ax.axhline(0, color=RULE, lw=0.8)
-    ax.fill_between(
-        x, [p["ci95"][0] for p in inlp], [p["ci95"][1] for p in inlp], color=TEAL, alpha=0.14, lw=0
+    ax.axhline(0, color=INK, lw=0.8)
+    low, high = [p["ci95"][0] for p in inlp], [p["ci95"][1] for p in inlp]
+    ax.fill_between(x, low, high, color=TEAL, alpha=0.13, lw=0)
+    ax.plot(x, [p["gain"] for p in control], color=GRAY, lw=1.6, **dots)
+    ax.plot(x, [p["gain"] for p in inlp], color=TEAL, lw=2, **dots)
+    ax.plot(3, leace["gain"], **square)
+    ax.set_ylim(-0.07, 0.03)
+    ax.set_yticks([-0.06, -0.04, -0.02, 0, 0.02], ["−0.06", "−0.04", "−0.02", "0", "+0.02"])
+    note(ax, "random directions", (7.5, control[-1]["gain"]), (5.4, 0.018), GRAY)
+    note(
+        ax,
+        "INLP, 95% interval",
+        (7.5, (inlp[2]["gain"] + inlp[3]["gain"]) / 2),
+        (5.6, -0.062),
+        TEAL,
     )
-    ax.plot(xc, [p["gain"] for p in control], color=GRAY, lw=1.6)
-    ax.plot(x, [p["gain"] for p in inlp], color=TEAL, lw=2)
-    ax.plot(0.99 * right, leace["gain"], "s", ms=6.5, color=TEAL, mec="white", mew=1)
-    ax.set_xlim(-0.02 * right, right)
-    ax.set_xlabel("directions removed")
+    note(ax, "LEACE", (3, leace["gain"]), (0.9, -0.05), TEAL)
     head(
         ax,
         "b",
-        "Predicting the wrong choice",
-        "Brier gain over output features, 95% interval",
-        1.08,
+        "There was no gain to explain",
+        "Brier gain of the state over output features",
+        1.07,
     )
-    ERASURE_NOTES(axes, data, right, gemma)
     save(fig, "fig2-key-erasure")
-
-
-def ERASURE_NOTES(axes, data, right, gemma) -> None:  # noqa: N802
-    pass
 
 
 def figure_rag() -> None:
@@ -300,7 +316,12 @@ def figure_judge() -> None:
         k = counts[label]["correct"]
         ax.barh(i, 100, height=0.46, color="#eef1f2")
         ax.barh(i, 100 * k / n, height=0.46, color=color)
-        ax.text(0, i - 0.36, f"accepted {k} of {n} ({100 * k / n:.0f}%)", fontsize=8)
+        ax.text(
+            0,
+            i - 0.36,
+            f"accepted {k} of {n} ({100 * k / n:.{0 if k < 0.99 * n else 1}f}%)",
+            fontsize=8,
+        )
     ax.set_yticks([0, 1], ["Correct\nanswers", "Wrong\nanswers"])
     ax.set_ylim(1.45, -0.6)
     ax.set_xlim(0, 100)
@@ -319,15 +340,35 @@ def figure_judge() -> None:
     first = load(VAL / "mis4-stage1-analysis.json")
     ax.axvline(0, color=RULE, lw=0.8)
     ax.axvline(0.01, color=INK, lw=0.8, ls=(0, (2, 2)))
-    SECOND_MODEL(ax, first, second)
+    second_model(ax, first, second)
     head(
-        ax, "b", "Same test, second model", "Brier gain of the prompt-time state, 95% interval", 1.1
+        ax,
+        "b",
+        "The gain does not replicate",
+        "Brier gain of the prompt-time state, 95% interval",
+        1.1,
     )
     save(fig, "fig4-judge-second-model")
 
 
-def SECOND_MODEL(ax, first, second) -> None:  # noqa: N802
-    pass
+def second_model(ax, first, second) -> None:
+    rows = [
+        ("Gemma 3 4B", first["H1_gain_M0_minus_M1"], first["H1_ci95"], TEAL),
+        ("neutral prompt", first["secondary_gain_M0_minus_M1c"], first["secondary_ci95"], GRAY),
+        ("Qwen3-4B", second["gain_M1"], second["gain_M1_ci95"], AMBER),
+        ("neutral prompt", second["gain_M1c"], second["gain_M1c_ci95"], GRAY),
+    ]
+    heights = (0, 0.8, 2.0, 2.8)
+    for y, (_, value, (lo, hi), color) in zip(heights, rows, strict=True):
+        interval(ax, y, value, lo, hi, color)
+        label = f"{value:.4f}".replace("-", "−")
+        ax.text(hi + 0.005, y, label, va="center", fontsize=7.6)
+    ax.set_yticks(heights, [r[0] for r in rows])
+    ax.set_ylim(3.3, -0.75)
+    ax.set_xlim(-0.04, 0.165)
+    ax.set_xticks([0, 0.05, 0.1, 0.15])
+    note(ax, "threshold 0.01", (0.01, 1.35), (0.04, 1.35), INK)
+    ax.spines["left"].set_visible(False)
 
 
 def main() -> None:

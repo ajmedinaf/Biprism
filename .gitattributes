@@ -6,3 +6,4 @@ docs/validation/mis5-stage2-analysis.json -text
 docs/validation/mis6-line1-analysis.json -text
 docs/validation/lab/**/*.json -text
 docs/validation/pre-rag-001-*.json* -text
+docs/validation/mis7-*.json -text

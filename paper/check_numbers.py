@@ -129,20 +129,53 @@ def claims() -> list[str]:
         add(f"AUROC {qwen['scores']['M0']['auroc']:.3f} to {qwen['scores']['M1']['auroc']:.3f}")
         add(f"{qwen['exploratory_key_probe']['heldout_accuracy']:.3f}")
     curve = load("mis7-key-erasure.json")
-    first, last = curve["inlp"][0], curve["inlp"][-1]
-    for p in (first, last, curve["leace"], curve["random_control"][-1]):
-        add(f"accuracy {p['key_accuracy']:.3f}")
+    for p in (*curve["inlp"], curve["leace"], curve["random_control"][-1]):
+        add(f"{p['key_accuracy']:.3f}")
         add(ci(p["gain"], *p["ci95"]))
+        if "removed" in p:
+            add(f"{p['removed']} | {p['key_accuracy']:.3f} | {ci(p['gain'], *p['ci95'])}")
+    last = curve["inlp"][-1]
     add(f"{last['removed']} directions")
+    counts = one["reporting"]
+    add(f"{counts['eligible_total'] - counts['eligible_heldout_B_prime']:,} development")
+    add(f"{curve['development_rows']} development")
+    add(f"AUROC {qwen['scores']['M0']['auroc']:.3f}, against {one['auroc']['M0']:.3f}")
+    c = qwen["counts"]
+    add(f"{c['A']['correct']:,} of {qwen['run']['items_complete']:,}")
+    share = 100 * qwen["incorrect_heldout"] / qwen["eligible_heldout"]
+    add(f"{share:.0f}% of the held-out")
     return out
 
 
-# Design facts, with the file that fixes them. The check fails if a file no longer says so.
-CONSTANTS: list[tuple[str, str]] = []
+PRE = "docs/preregistration/"
+# Design facts: (phrase, file that fixes it, words that the file must still contain).
+CONSTANTS: list[tuple[str, str, str]] = [
+    ("95% cluster-bootstrap intervals", PRE + "PRE-RAG-001.md", "95%"),
+    ("95% percentile interval", PRE + "PRE-RAG-001.md", "95%"),
+    ("95% interval", PRE + "PRE-CAUSAL-001.md", "the 95% interval of D"),
+    ("95% intervals", PRE + "PRE-CAUSAL-001.md", "the 95% interval of D"),
+    ("interest is 0.01", PRE + "PRE-GEN-001.md", "0.01 of Brier"),
+    ("clears 0.01", PRE + "PRE-MIS-007-SECOND-MODEL.md", "more than 0.01"),
+    ("layer 17", PRE + "PRE-GEN-001.md", "layer 17"),
+    ("layer-17", PRE + "PRE-GEN-001.md", "layer 17"),
+    ("layer 18 of 36", PRE + "PRE-MIS-007-SECOND-MODEL.md", "18 of 36"),
+    ("layer-18", PRE + "PRE-MIS-007-SECOND-MODEL.md", "18 of 36"),
+    ("layers 13, 17 and 21", PRE + "PRE-CAUSAL-001.md", "{13, 17, 21}"),
+    ("±2σ", PRE + "PRE-CAUSAL-001.md", "+2 sigma"),
+    ("against 0.25 by chance", "src/biprism/mis7_second_model.py", '"chance": 0.25'),
+    ("chance is 0.25", "src/biprism/mis7_second_model.py", '"chance": 0.25'),
+    ("between 0.20 and 0.30", PRE + "PRE-MIS-005-STAGE2-2026-12-22.md", "0.20"),
+    ("10 points in coverage", PRE + "PRE-RAG-001.md", "10 points in corpus A"),
+    ("at 90% accuracy", PRE + "PRE-RAG-001.md", "accuracy of at least 90%"),
+    ("the 90% target", PRE + "PRE-RAG-001.md", "accuracy of at least 90%"),
+    ("goes below 0.30", PRE + "PRE-MIS-007-SECOND-MODEL.md", "0.30 or less"),
+    ("at most 3 ", "src/biprism/key_erasure.py", "at most three directions"),
+    ("4B parameters", PRE + "PRE-GEN-001.md", "Gemma 3 4B"),
+]
 
 
 def constant_phrases() -> list[str]:
-    return [phrase for phrase, _ in CONSTANTS]
+    return [phrase for phrase, _, _ in CONSTANTS]
 
 
 def canonical(text: str) -> str:
@@ -192,6 +225,9 @@ def canonical(text: str) -> str:
         r"Gemma 3 [14]B(?: IT)?|Gemma 3|Qwen3-4B|Qwen3|Phi-3\.5-mini|Phi-3\.5|Phi-3", "MODEL", text
     )
     text = re.sub(r"\bH\d[a-z]?\b|\bM[01]c?\b|\bJ[01]\b|\bL2\b", "NAME", text)
+    text = re.sub(r"SHA-256|Apache 2\.0|CC BY-SA 3\.0", "NAME", text)
+    text = re.sub(r"(?m)^#+ \d+\. ", "", text)  # section numbers
+    text = re.sub(r"\bpanel \d|(?<=[.a-z}] )[1-4]\.(?= [A-Z])", "PANEL", text)  # figure panels
     return re.sub(r"[ \t]+", " ", text)
 
 
@@ -216,9 +252,9 @@ def uncovered(text: str, phrases: list[str]) -> list[tuple[int, str, str]]:
 
 def stale_constants() -> list[str]:
     out = []
-    for phrase, source in CONSTANTS:
-        if not (ROOT / source).exists():
-            out.append(f"{phrase!r}: {source} does not exist")
+    for phrase, source, words in CONSTANTS:
+        if words not in (ROOT / source).read_text(encoding="utf-8"):
+            out.append(f"{phrase!r}: {source} no longer says {words!r}")
     return out
 
 

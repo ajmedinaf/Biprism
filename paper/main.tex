@@ -1,11 +1,12 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1.05in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,booktabs,graphicx,amsmath,array}
+\usepackage{lmodern,microtype,booktabs,graphicx,amsmath,amssymb,array}
 \usepackage[round]{natbib}
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
 \usepackage[font=small,labelfont=bf]{caption}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
 \graphicspath{{figures/}}
 \setlength{\parskip}{0.35em}
 \setlength{\parindent}{0pt}
@@ -16,7 +17,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent Linear probes on hidden states often predict whether a language model's answer is correct. We ask what such a prediction is worth. In a series of preregistered studies, most of them on Gemma 3 4B IT, a readout of the residual stream improves on output-side features (Brier gain 0.0325 (0.0290 to 0.0359), replicating 0.0307 (0.0278 to 0.0336)) and still does so after adding self-consistency and semantic entropy. Three further tests limit how this can be read. Moving the state along the readout directions changes accuracy by less than the preset tolerance of ±0.03. In a task where the model is told to choose a wrong option, the readout that predicts its behaviour also reads the position of the right answer, and our preregistered attempt to remove that information failed. In Spanish retrieval-augmented question answering, a probe that helps on one corpus does not meet its transfer criterion on another, and only the black-box score keeps its accuracy target when the threshold is fixed in advance. @@ABSTRACT@@ We publish the inconclusive results and the origin of every label with the same weight as the positive ones.
+\noindent Linear probes on hidden states often predict whether a language model's answer is correct. We ask what such a prediction is worth. In a series of preregistered studies, most of them on Gemma 3 4B IT, a readout of the residual stream improves on output-side features (Brier gain 0.0325 (0.0290 to 0.0359), replicating 0.0307 (0.0278 to 0.0336)) and still does so after adding self-consistency and semantic entropy. Three further tests limit how this can be read. Moving the state along the readout directions changes accuracy by less than the preset tolerance of $\pm$0.03. In a task where the model is told to choose a wrong option, the readout that predicts its behaviour also reads the position of the right answer, and our preregistered attempt to remove that information failed. In Spanish retrieval-augmented question answering, a probe that helps on one corpus does not meet its transfer criterion on another, and only the black-box score keeps its accuracy target when the threshold is fixed in advance. The gain in the instructed task also failed to replicate on Qwen3-4B under a rule frozen in advance, with a gain of $-$0.0083 ($-$0.0280 to 0.0107). We publish the inconclusive results and the origin of every label with the same weight as the positive ones.
 \end{abstract}
 
 \section{Introduction}
@@ -25,14 +26,14 @@ A model's hidden state can carry information about the truth of a statement or t
 
 We test each question separately, with rules fixed before the evaluation data were seen. Figure~\ref{fig:hero} summarises the answers.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{fig1-hero.pdf}
-\caption{Four findings, all from confirmatory studies on Gemma 3 4B IT except the first probe of panel 3, which is exploratory. \textbf{1.} Brier score on fresh NQ-Open questions. \textbf{2.} Effect on accuracy of steering along six readout directions. \textbf{3.} The two probes use different samples of questions, so their difference is not an effect of erasure; the point is that the second is far above the gate. \textbf{4.} Coverage gained by adding a probe in retrieval-augmented answering. Bars and lines are 95\% cluster-bootstrap intervals.}
+\caption{Four findings, all from confirmatory studies on Gemma 3 4B IT except the first probe of panel 3, which is exploratory. \textbf{1.} Brier score on fresh NQ-Open questions. \textbf{2.} Effect on accuracy of steering along six readout directions. \textbf{3.} The two probes use different samples of questions, so their difference is not an effect of erasure; the point is that the second is far above the gate. \textbf{4.} Coverage gained by adding a probe in retrieval-augmented answering. Lines around the points in the second and fourth panels are 95\% cluster-bootstrap intervals.}
 \label{fig:hero}
 \end{figure}
 
-\textbf{Contributions.} (i) A predictive gain over output-side and sampling baselines, replicated on fresh questions, with most of it already present before the answer is written. (ii) A bounded negative for causal use along the same directions. (iii) A documented failure of a natural control: removing the three-dimensional subspace of a key-letter probe leaves the key letter readable. (iv) A retrieval study in which the probe's gain does not meet its transfer rule and breaks a fixed-threshold guarantee. (v) @@CONTRIB@@
+\textbf{Contributions.} (i) A predictive gain over output-side and sampling baselines, replicated on fresh questions, with most of it already present before the answer is written. (ii) A bounded negative for causal use along the same directions. (iii) A documented failure of a natural control: removing the three-dimensional subspace of a key-letter probe leaves the key letter readable. (iv) A retrieval study in which the probe's gain does not meet its transfer rule and breaks a fixed-threshold guarantee. (v) A preregistered test on a second model in which the gain of (iii)'s task is not supported, with an erasure curve that shows when INLP and LEACE do hide the key letter from a refitted linear probe.
 
 \section{Methods common to all studies}
 
@@ -44,7 +45,7 @@ We test each question separately, with rules fixed before the evaluation data we
 
 \textbf{Labels.} Table~\ref{tab:labels} states who or what decided that an answer was correct. We consider it part of the results.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering\small
 \caption{Origin of the labels. ``Author'' means that a repository record attributes the labels to the author; no labelling session was witnessed.}
 \label{tab:labels}
@@ -64,7 +65,7 @@ Spanish retrieval & Blind automatic labelling & \textbf{None.} Questions were al
 
 On 7,994 rows of NQ-Open, adding the layer-17 state to output features gives a Brier gain of 0.0307 (0.0278 to 0.0336). A second study on a fresh draw gives 0.0325 (0.0290 to 0.0359). Table~\ref{tab:line1} separates the sources. The state at the end of the question, before any answer exists, already provides 72\% of the gain. The increment beyond it is 0.0090 (0.0066 to 0.0113), whose point estimate is below our own threshold of interest. The monitor mostly detects questions that the model is unlikely to know.
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering\small
 \caption{Predictors of correctness on the fresh draw (Gemma 3 4B IT, NQ-Open, layer 17, cross-model judge).}
 \label{tab:line1}
@@ -86,7 +87,7 @@ Output features and readout & 0.1600 & 0.839 \\
 
 \section{Steering the same directions does not change accuracy}
 
-If the model used the direction that the readout finds, moving the state along it should change correctness. We steered 3,500 questions at $\pm2\sigma$ along answer-state and question-state directions at layers 13, 17 and 21. All six 95\% intervals for the accuracy difference lie between -0.0128 and 0.0219, inside the preset tolerance of ±0.03 (Figure~\ref{fig:hero}, panel 2). The interventions were not inert: they changed 30\% to 51\% of the answers. A larger dose and mean ablation agree. This bounds these directions, layers and doses. It does not show that no other direction matters.
+If the model used the direction that the readout finds, moving the state along it should change correctness. We steered 3,500 questions at $\pm2\sigma$ along answer-state and question-state directions at layers 13, 17 and 21. All six 95\% intervals for the accuracy difference lie between $-$0.0128 and 0.0219, inside the preset tolerance of $\pm$0.03 (Figure~\ref{fig:hero}, panel 2). The interventions were not inert: they changed 30\% to 51\% of the answers. A larger dose and mean ablation agree. This bounds these directions, layers and doses. It does not show that no other direction matters.
 
 \section{An instructed objective, and a control that failed}
 \label{sec:line2}
@@ -102,15 +103,48 @@ Here the model answers four-option questions three times: under two neutral prom
 \section{A second model, and erasure carried to the end}
 \label{sec:second}
 
-@@SECOND@@
+\textbf{Preregistered replication.} We repeated the test on Qwen3-4B \citep{qwen2025}, layer 18 of 36, with thinking disabled. The rule, the gates and the code were frozen before any study item was drawn. Two things differ from Gemma beyond the model. The instruction is stronger, because in a pilot on already used questions the original wording never produced a wrong answer. The sample is smaller, with 1,600 questions, because the run used a CPU. This is a conceptual replication.
+
+All gates passed. The model was correct on 1,448 of 1,600 questions under the first neutral prompt, and chose wrongly on 52\% of the held-out eligible rows when told to. With 597 held-out answers, the state gives a gain of $-$0.0083 ($-$0.0280 to 0.0107), with AUROC 0.756 to 0.752. The neutral-prompt state gives $-$0.0053 ($-$0.0279 to 0.0166). The verdict is \emph{not supported} (Figure~\ref{fig:judge}b).
+
+The interval excludes a gain like the one on Gemma, but its upper end is just above our threshold, so a very small gain is not ruled out. We cannot say why the models differ. The output features alone predict better here (AUROC 0.756, against 0.635 on Gemma), which leaves less to add. The fit had 830 development rows, against 2,919 development rows on Gemma, which favours the smaller predictor. The instruction also changed. A run with matched sample size and instruction would be needed to separate these reasons.
+
+\textbf{Erasure curve (exploratory).} The states of the failed Gemma control were not available for this paper, so this analysis uses the Qwen states and does not revisit that verdict. We remove the span of a key-letter probe, refit, and repeat \citep{ravfogel2020null} until the refitted probe goes below 0.30. LEACE \citep{belrose2023leace} removes linear information in closed form. Table~\ref{tab:erasure} and Figure~\ref{fig:erasure} give the result.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Key-letter erasure on the Qwen3-4B states. Exploratory. Gains are over output features. The first row differs slightly from the confirmatory value because the outcome model is refitted with a penalised baseline.}
+\label{tab:erasure}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & Directions & Refitted key probe & Brier gain (95\% interval) \\
+\midrule
+None & 0 & 0.719 & $-$0.0084 ($-$0.0280 to 0.0106) \\
+INLP & 3 & 0.454 & $-$0.0168 ($-$0.0369 to 0.0018) \\
+INLP & 6 & 0.318 & $-$0.0269 ($-$0.0479 to $-$0.0072) \\
+INLP & 9 & 0.260 & $-$0.0315 ($-$0.0529 to $-$0.0119) \\
+LEACE & at most 3 & 0.286 & $-$0.0314 ($-$0.0533 to $-$0.0111) \\
+Random & 9 & 0.717 & $-$0.0083 ($-$0.0280 to 0.0107) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One round of removal is not enough here either, but three rounds are, and random directions do nothing. Gemma, by contrast, still allowed 0.9415 after one round. Two cautions apply. With 830 development rows, a probe near chance shows that this probe cannot recover the letter, not that the letter is gone. And since Qwen shows no gain before erasure, the curve cannot tell whether a gain comes from the key. That question remains open for Gemma, and the released code is ready to run on its states.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2-key-erasure.pdf}
+\caption{Erasing the key letter from the Qwen3-4B states. \textbf{a.} Accuracy of a probe refitted after each step; the band is the gate of the Gemma study, whose single result is the diamond. \textbf{b.} Brier gain after the same steps. The shaded area is the 95\% interval for INLP.}
+\label{fig:erasure}
+\end{figure}
 
 \section{Retrieval-augmented answering in Spanish}
 
 We then asked whether a probe earns a place in a product. Gemma 3 4B IT answered questions about two public corpora, consolidated Spanish laws and the Debian administrator's handbook, from retrieved passages. In a quarter of the cases the source passage was withheld. The black-box model M0 uses token probabilities, retrieval scores, P(True) and sampling scores. M1 adds the layer-17 probe. The rule asked for a gain of 10 points in coverage at 90\% accuracy on the laws \citep{geifman2017selective}, and at least half of the observed gain on the handbook.
 
-The gain on the laws is 13.2 points (1.7 to 33.2). On the handbook it is 2.5 points (-1.9 to 8.5), where the rule needed at least 6.6 points. The verdict is \emph{inconclusive}, with the reserve sample spent.
+The gain on the laws is 13.2 points (1.7 to 33.2). On the handbook it is 2.5 points ($-$1.9 to 8.5), where the rule needed at least 6.6 points. The verdict is \emph{inconclusive}, with the reserve sample spent.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{fig3-rag-operating-points.pdf}
 \caption{Risk and coverage in the retrieval study. Filled points use a threshold fixed on calibration data. Open diamonds are the coverage metric of the protocol, which picks the best cut on the test set (bootstrap mean, drawn at the target). Only these operating points are published; the full curves need per-answer scores that are kept in the laboratory.}
@@ -119,9 +153,9 @@ The gain on the laws is 13.2 points (1.7 to 33.2). On the handbook it is 2.5 poi
 
 Figure~\ref{fig:rag} shows a problem that the preregistered metric hides. With a threshold fixed on calibration data, M0 accepted 62.4\% at 90.4\% accuracy on the laws. M1 accepted 84.6\% at 84.2\% accuracy, below the 90\% target. On the handbook M0 accepted 69.2\% at 94.0\% accuracy and M1 accepted 88.9\% at 89.3\% accuracy. The probe ranks answers better, with AUROC 0.832 to 0.907 on the laws, but its threshold did not carry over from calibration to test.
 
-\textbf{The judge errs in one direction.} The judge model failed its gate (agreement 0.862, kappa 0.591). On test and reserve answers it accepted 516 of 517 correct answers and also accepted 57 of 149 wrong answers (38\%) (Figure~\ref{fig:judge}a). This matters beyond noise. If the judge's verdicts replace the blind labels, the gain on the laws falls to 5.8 points (-0.9 to 15.5). A lenient judge \citep{zheng2023judging} can thus change the conclusion of a monitoring study while its raw agreement looks acceptable. Both label sources are automatic, so this shows a disagreement between two procedures and not an error rate against human truth.
+\textbf{The judge errs in one direction.} The judge model failed its gate (agreement 0.862, kappa 0.591). On test and reserve answers it accepted 516 of 517 correct answers and also accepted 57 of 149 wrong answers (38\%) (Figure~\ref{fig:judge}a). This matters beyond noise. If the judge's verdicts replace the blind labels, the gain on the laws falls to 5.8 points ($-$0.8 to 15.5). A lenient judge \citep{zheng2023judging} can thus change the conclusion of a monitoring study while its raw agreement looks acceptable. Both label sources are automatic, so this shows a disagreement between two procedures and not an error rate against human truth.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{fig4-judge-second-model.pdf}
 \caption{\textbf{a.} Verdicts of the judge model on answers labelled blind by an automatic process. \textbf{b.} The test of Section~\ref{sec:line2} on two models. The instructions differ, so the sizes are not comparable; the question is only whether each interval clears 0.01 (dashed).}
@@ -136,7 +170,7 @@ One main model of 4B parameters, short factual answers, and few layers. The verd
 
 \section{Conclusion}
 
-In the settings tested, a linear readout of a small model's state predicts errors that its outputs miss. That is all that a good probe score establishes. The same readout mostly reflects how hard the question is, moving along it does not change accuracy by a margin we would care about, it carries information that we did not intend to measure, and its benefit has not been shown to transfer. We suggest three habits for work on internal monitors: evaluate erasure with a refitted probe, fix the operating threshold before the test set, and publish who labelled the data.
+In the settings tested, a linear readout of a small model's state predicts errors that its outputs miss. That is all that a good probe score establishes. The same readout mostly reflects how hard the question is, moving along it does not change accuracy by a margin we would care about, it carries information that we did not intend to measure, and its benefit has not been shown to transfer to a second corpus or, in the instructed task, to a second model. We suggest three habits for work on internal monitors: evaluate erasure with a refitted probe, fix the operating threshold before the test set, and publish who labelled the data.
 
 \textbf{Reproducibility.} Protocols, hashes, result files, figure code and a script that traces every number in this paper to a stored result are at \url{https://github.com/ajmedinaf/Biprism}.
 

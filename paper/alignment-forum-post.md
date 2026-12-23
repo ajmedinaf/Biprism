@@ -1,6 +1,6 @@
 # A probe that predicts your model's errors may not be reading what you think
 
-*Preregistered tests of internal reliability signals in small open models. Code, protocols and result files: [Biprism](https://github.com/ajmedinaf/Biprism). Paper: [`paper/main.tex`](https://github.com/ajmedinaf/Biprism/blob/main/paper/main.tex).*
+*Preregistered tests of internal reliability signals in small open models. Code, protocols and result files: [Biprism](https://github.com/ajmedinaf/Biprism). Paper: [PDF](https://github.com/ajmedinaf/Biprism/blob/main/paper/main.pdf).*
 
 **Summary**
 
@@ -8,7 +8,7 @@
 - Steering along the same directions does not change accuracy by more than our preset tolerance of ±0.03.
 - A readout that predicts whether the model will follow an instruction to answer wrongly also knows which option is right. We tried to remove that knowledge in the obvious way, checked with a refitted probe, and failed the check.
 - In a retrieval assistant, a probe that helped on one corpus did not meet its transfer rule on a second one. With a threshold fixed in advance, only the black-box score kept its accuracy target.
-@@POST_SUMMARY@@
+- We repeated the instructed-wrong-answer test on Qwen3-4B with a rule frozen in advance. **The gain did not replicate**: -0.0083 (-0.0280 to 0.0107).
 
 ![Four findings](figures/fig1-hero.svg)
 
@@ -40,7 +40,19 @@ If you use erasure as a control, refit the probe. The original probe is at chanc
 
 ## 4. A second model, and erasing until the probe fails
 
-@@POST_SECOND@@
+A result on one model is an anecdote, so we froze a second test on Qwen3-4B and ran it once. All gates passed. With 597 held-out answers the gain is -0.0083 (-0.0280 to 0.0107). Verdict: **not supported**.
+
+![The judge errs one way, and the gain does not replicate](figures/fig4-judge-second-model.svg)
+
+This is not a clean model-against-model comparison. We had to use a stronger instruction, because Qwen ignored the original one in a pilot. The sample is smaller, with 830 development rows against 2,919 development rows for Gemma. Output features alone also predict better on Qwen (AUROC 0.756, against 0.635). Any of these could explain part of the gap, and we cannot separate them. What we can say is that the large Gemma number is not something to expect from the next model.
+
+We also ran the erasure to the end, as an exploratory analysis on the Qwen states:
+
+![Erasure curve](figures/fig2-key-erasure.svg)
+
+A refitted key probe falls from 0.719 to 0.454 after one round of INLP, and to 0.260 after three rounds (9 directions). LEACE gets 0.286 in one step. Random directions leave it at 0.717. So here a refitted linear probe does lose the key, although with few rows that is weaker than saying the key is gone.
+
+It does not answer the question we cared about. Qwen shows no gain before erasure, so there is nothing to explain away. The Gemma states sit on a lab machine that we could not reach for this post. The code is ready, and until it runs that question is open.
 
 ## 5. The gain did not earn its place in a product
 
@@ -52,14 +64,14 @@ That metric picks the best cut on the test set. With a threshold fixed on calibr
 
 ## 6. Check who labels your data
 
-Our small judge model accepted 516 of 517 correct answers, and also 57 of 149 wrong answers (38%). Its errors go one way. With its verdicts as labels, the gain on the laws falls to 5.8 points (-0.9 to 15.5).
+Our small judge model accepted 516 of 517 correct answers, and also 57 of 149 wrong answers (38%). Its errors go one way. With its verdicts as labels, the gain on the laws falls to 5.8 points (-0.8 to 15.5).
 
 "Wrong" here means wrong according to a blind but **automatic** labelling process. No person checked the retrieval labels, and the questions were machine-written too. In the other studies the human checks are small, come from one person and were not witnessed; one set was voided because its origin could not be verified. The [full list](https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/label-provenance.md) says what decided each outcome.
 
 ## What would change our minds
 
 - **On causal use:** a direction, layer or component whose intervention moves accuracy by more than ±0.03 under the same gates.
-- **On the objective readout:** a gain that survives when a refitted probe can no longer read the key.
+- **On the objective readout:** a gain that appears in several models and survives when a refitted probe can no longer read the key.
 - **On monitors in practice:** a probe whose threshold, fixed in advance, keeps its accuracy target on a corpus that it was not tuned on, with human labels.
 
 ## Limits

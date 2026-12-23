@@ -21,4 +21,4 @@ The first command makes one short pass per answer (5,000) on the GPU. The second
 
 ## 3. PRE-MIS-007 on the GPU (optional)
 
-The study is finished, on a CPU. A run on the RX 9070 XT would be a new study: change the seeds, record it separately and do not overwrite the first result.
+The study is finished, on a CPU, with the verdict "not supported" ([record](pre-mis-007-result.md)). A run on the RX 9070 XT would be a new study: change the seeds, record it separately and do not overwrite the first result.

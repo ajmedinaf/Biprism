@@ -134,7 +134,17 @@ Two changes were explored on the same labels. These figures choose a proposal; t
 
 "Span in either direction" also accepts an answer that is itself a whole-word part of a gold alias. A token-overlap rule was tried too and was not better. The author accepted the proposal on 2026-12-23 and asked for the minimum length of section 2. With it, the figures of the last row do not change.
 
-**Second pilot.** 120 other used questions of the four types, seed 31416007, with the same limits for every gate. Its rule and seed were pushed before any answer was generated. Result: pending.
+**Second pilot.** 120 other used questions of the four types, seed 31416007, with the same limits for every gate. Its rule and seed were pushed before any answer was generated. Run on 2026-12-23, 13:58 to 14:05 UTC, commit `2a8bfc5`.
+
+| Gate | Result |
+| --- | --- |
+| P1 Time | Met: 3.93 h projected |
+| P2 Rule | Pending: the author's blind labels |
+| P3 Trivial rival | Met |
+| P4 Both outcomes | Met. The share is withheld until the labels are in |
+| P5 Approval | Pending |
+
+Truncated answers: 4.2% (5 of 120), close to the 5% limit of R2.
 
 **Adjustment before the freeze, 2026-12-23.** After seeing the pilot times, the author raised the limit of P1 from 4 h to 5 h and kept the 4,320 questions. The projection formula did not change. The total cap of section 9 stays at 6 h. The decision was made before the freeze and the draw, and no agreement, accuracy or gain had been reported to the author.
 

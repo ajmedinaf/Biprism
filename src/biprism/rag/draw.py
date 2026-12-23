@@ -12,7 +12,7 @@ from collections import defaultdict
 
 DRAW_SEED = 20270101
 WITHHOLD_SEED = 20270102
-SPARE = 1.10
+SPARE = 1.20
 # Test quotas per norm (corpus A). Joined norms share one quota.
 QUOTAS = (
     (("BOE-A-2022-7191",), 40),
@@ -37,29 +37,67 @@ SIZES = {
 }
 
 
+_VERB = re.compile(
+    r"\b(?:es|son|será|serán|deberá|deberán|podrá|podrán|corresponde\w*|permite\w*|utiliza\w*|"
+    r"tendrá\w*|consiste|incluye\w*|contiene\w*|debe\w*|puede\w*|existe\w*|sirve\w*|exig\w+|"
+    r"entiende\w*|entenderá\w*|considera\w*|considerará\w*|está\w*|estará\w*|ejecut\w+|"
+    r"guarda\w*|almacena\w*|define\w*|muestra\w*|necesita\w*|proporciona\w*|quedará\w*)\b",
+    re.IGNORECASE,
+)
+_QUANTITY = re.compile(
+    r"\b(?:\d[\d.,]*|un|dos|tres|cuatro|cinco|seis|diez|quince|veinte|treinta)\s+"
+    r"(?:días?|mes(?:es)?|años?|horas?|euros|por ciento|bits|miembros|vocales)|\d\s?%",
+    re.IGNORECASE,
+)
+_ANAPHORA = re.compile(
+    r"^(?:est[aeo]s?|dich[ao]s?|el mismo|los mismos|la misma|ell[ao]s?|asimismo|igualmente|"
+    r"no obstante|téngase|se modifica|se añade|a tal efecto|al efecto|en tal caso|en este caso)\b",
+    re.IGNORECASE,
+)
+
+
+def excerpt_score(sentence: str) -> int:
+    """How usable a sentence is for one self-contained question. Negative means unusable."""
+    score = 0
+    if sentence.endswith(":") or not re.match(r"[«\"A-ZÁÉÍÓÚÑ\[–a-z0-9]", sentence):
+        return -5
+    if sentence[0].islower() and not re.match(r"[a-zñ]{1,2}\)|[a-z]+[0-9.-]", sentence):
+        return -5
+    if not _VERB.search(sentence):
+        return -1
+    score += 2 * bool(_QUANTITY.search(sentence))
+    score += bool(re.search(r"/(?:etc|var|usr|proc|dev|boot)/|[a-z]+-[a-z]+|«[^»]+»", sentence))
+    score -= 2 * bool(_ANAPHORA.match(sentence))
+    return score
+
+
 def sentences(text: str, low: int = 12, high: int = 42) -> list[str]:
-    """Sentences usable as an authoring excerpt; every one is a literal span of ``text``."""
+    """Usable sentences, best first; every one is a literal span of ``text``."""
     parts = [s.strip() for p in text.split("\n") for s in re.split(r"(?<=[.;:])\s+", p)]
-    return [s for s in parts if low <= len(s.split()) <= high]
+    found = [s for s in parts if low <= len(s.split()) <= high and excerpt_score(s) >= 0]
+    return sorted(found, key=lambda s: -excerpt_score(s))
 
 
-def _take(rng, passages, target, per_group, used):
-    """Whole groups at random until ``target`` slots are filled."""
+def _take(rng, passages, target, per_group, used, per_passage=1):
+    """Whole groups at random until ``target`` slots are filled: ``(passage, excerpt)`` pairs."""
     by_group = defaultdict(list)
     for p in passages:
-        if p["group"] not in used and sentences(p["text"]):
-            by_group[p["group"]].append(p)
-    order = sorted(by_group)
-    rng.shuffle(order)
+        if p["group"] not in used:
+            for order, excerpt in enumerate(sentences(p["text"])[:per_passage]):
+                by_group[p["group"]].append((order, p, excerpt))
+    names = sorted(by_group)
+    rng.shuffle(names)
     out = []
-    for group in order:
+    for group in names:
         if len(out) >= target:
             break
         rows = by_group[group]
         rng.shuffle(rows)
         used.add(group)
         out += rows[: min(per_group, target - len(out))]
-    return out
+    if per_passage > 1:
+        out.sort(key=lambda row: row[0])  # second excerpts are spares: they rank last
+    return [(p, excerpt) for _, p, excerpt in out]
 
 
 def draw_slots(corpora: dict[str, list[dict]], seed: int = DRAW_SEED) -> list[dict]:
@@ -69,8 +107,7 @@ def draw_slots(corpora: dict[str, list[dict]], seed: int = DRAW_SEED) -> list[di
     slots = []
 
     def add(name, rows):
-        for i, p in enumerate(rows):
-            excerpt = rng.choice(sentences(p["text"]))
+        for i, (p, excerpt) in enumerate(rows):
             slots.append({"set": name, "rank": i, "passage": p, "excerpt": excerpt})
 
     for name in ("TEST-A", "RESERVE-A"):
@@ -79,10 +116,13 @@ def draw_slots(corpora: dict[str, list[dict]], seed: int = DRAW_SEED) -> list[di
             add(f"{name}|{norms[0]}", _take(rng, pool, round(quota * SPARE + 0.5), 2, used))
     for name in ("TEST-B", "RESERVE-B"):
         add(name, _take(rng, corpora["B"], round(SIZES[name] * SPARE), 2, used))
-    add("PILOT-B", _take(rng, corpora["B"], 22, 2, used))
-    add("PILOT-A", _take(rng, corpora["A"], 44, 1, used))
-    add("CAL", _take(rng, corpora["A"], 215, 2, used))
-    add("TRAIN", _take(rng, corpora["A"], 1570, 10**6, used))
+    add("PILOT-B", _take(rng, corpora["B"], 24, 2, used))
+    add("PILOT-A", _take(rng, corpora["A"], 48, 1, used))
+    add("CAL", _take(rng, corpora["A"], 240, 2, used))
+    add("TRAIN", _take(rng, corpora["A"], 10**6, 10**6, used, 6))
+    train = [s for s in slots if s["set"] == "TRAIN"]
+    keep = {id(s) for s in train[:1650]}
+    slots = [s for s in slots if s["set"] != "TRAIN" or id(s) in keep]
     rng.shuffle(slots)
     for i, slot in enumerate(slots):
         slot["slot"] = i

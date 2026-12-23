@@ -29,6 +29,12 @@ NORMS = {
     "BOE-A-2021-1192": "RD 43/2021 de seguridad de las redes y sistemas de información",
     "BOE-A-2011-7630": "Ley 8/2011 de protección de infraestructuras críticas",
     "BOE-A-2011-8849": "RD 704/2011 de protección de infraestructuras críticas",
+    # Development only (TRAIN and CAL): no test question comes from these five.
+    "BOE-A-2022-10757": "Ley 11/2022 General de Telecomunicaciones",
+    "BOE-A-2003-20977": "Ley 38/2003 General de Subvenciones",
+    "BOE-A-2002-13758": "Ley 34/2002 de servicios de la sociedad de la información (LSSI)",
+    "BOE-A-2013-12887": "Ley 19/2013 de transparencia, acceso a la información y buen gobierno",
+    "BOE-A-2020-14046": "Ley 6/2020 de servicios electrónicos de confianza",
 }
 _MEASURE = re.compile(r"\[(?:org|op|mp)(?:\.[a-z0-9]+)+\]\.?$")
 _ES = frozenset("el la los las de que en un una para por con se es del al lo su como más".split())

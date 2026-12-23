@@ -1,6 +1,6 @@
 # PRE-REL-001 (draft): does the state of Qwen3-4B predict errors beyond P(True)?
 
-**Status: DRAFT of 2026-12-23, for the author's review. Not frozen, not run.** No question has been drawn and no answer generated. The sizes come from logs of finished studies. An AI agent wrote this draft at the author's request. On approval, this line will give the date and what the author changed.
+**Status: DRAFT, not frozen. The main sample is not drawn and the main run is not started.** An AI agent wrote the draft. On 2026-12-23 the author approved it for code and pilot only, accepted the decision rule of section 6, and asked for the state after the answer to be saved if its cost is negligible. The author's approval of the final text (gate P5) is still pending.
 
 ## 1. Claim
 
@@ -31,12 +31,16 @@
 | **P(True)** | Yes-minus-No logit after the greedy answer (`biprism.core.ptrue`, prompt `ptrue-1`) |
 | Question facts | Question length and type (who, when, where, how many, other) |
 | **State** | Layer 18 of 36 at the last prompt token, before any answer |
-| State after the answer | Layer 18 at the last answer token. Secondary only |
+| State after the answer | Layer 18 at the last answer token, from the same generation steps. Secondary only |
 
 ## 4. Predictors
 
 - **B** (baseline): logistic model on output features, sampling scores, P(True) and question facts.
 - **B+S**: the same features plus one number, the logit of an L2 readout of the state. The readout is fitted out of fold on development groups, as in Line 1. This avoids a flaw of PRE-MIS-007, where one penalty shrank the baseline and the state together.
+
+- **B+A**: the same as B+S, with the state after the answer in place of the state before it.
+
+As in the Gemma study, the report gives the gain of B+S, the gain of B+A, their difference, and the share of the B+A gain that is already present before the answer. The share has an interval only if the B+A gain is above 0 in every resample. This split is descriptive and gives no verdict.
 
 All fitting and every penalty use development rows only.
 
@@ -79,7 +83,7 @@ Gain = Brier(B) − Brier(B+S) on the test rows, with a 95% percentile interval 
 
 ## 7. Metrics that the analysis must save
 
-One file, `docs/validation/pre-rel-001-analysis.json`, holds everything below for each predictor: base rate, P(True) alone, sampling alone, output features alone, B, B+S, and B plus the state after the answer. The analysis fails if a field is missing.
+One file, `docs/validation/pre-rel-001-analysis.json`, holds everything below for each predictor: base rate, P(True) alone, sampling alone, output features alone, B, B+S, B+A, the state alone, the two controls, and the check with the number of gold aliases. The analysis fails if a field is missing.
 
 - **Brier, AUROC and ECE** (10 equal-width bins), each with a 95% group-bootstrap interval, and the paired differences B+S minus B.
 - **Risk and coverage with a fixed threshold.** For target accuracies of 50%, 70% and 90%, the threshold is chosen on calibration rows and applied once to test rows. Saved: threshold, coverage, accuracy, Wilson interval, whether the target was kept, and the paired coverage difference. When no threshold reaches a target with at least 30 accepted calibration rows, coverage is 0 and the file says so. A 90% target may be out of reach for this model.

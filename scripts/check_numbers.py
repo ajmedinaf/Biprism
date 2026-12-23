@@ -136,6 +136,17 @@ def claims() -> list[str]:
             add(f"{p['removed']} | {p['key_accuracy']:.3f} | {ci(p['gain'], *p['ci95'])}")
     last = curve["inlp"][-1]
     add(f"{last['removed']} directions")
+    gemma = load("mis5-key-erasure.json")
+    for p in (gemma["inlp"][0], gemma["inlp"][-1], gemma["leace"], gemma["random_control"][-1]):
+        add(f"{p['key_accuracy']:.3f}")
+        add(ci(p["gain"], *p["ci95"]))
+        if "removed" in p:
+            add(f"{p['removed']} | {p['key_accuracy']:.3f} | {ci(p['gain'], *p['ci95'])}")
+    add(f"{gemma['inlp'][-1]['removed']} directions")
+    add(f"{gemma['inlp'][-1]['step']} rounds")
+    add(f"{gemma['development_rows']:,} development")
+    add(f"{gemma['heldout_rows']:,} held-out")
+    add(f"{100 * gemma['leace']['gain'] / gemma['inlp'][0]['gain']:.0f}% of the gain")
     counts = one["reporting"]
     add(f"{counts['eligible_total'] - counts['eligible_heldout_B_prime']:,} development")
     add(f"{curve['development_rows']} development")

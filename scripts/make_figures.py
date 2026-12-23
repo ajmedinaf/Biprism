@@ -176,66 +176,58 @@ def figure_hero() -> None:
 
 
 def figure_erasure() -> None:
-    data = load(VAL / "mis7-key-erasure.json")
-    inlp, control, leace = data["inlp"], data["random_control"], data["leace"]
-    gemma = load(VAL / "mis5-stage2-analysis.json")["gate_accuracy_heldout"]
-    x = [p["removed"] for p in inlp]
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.5))
-    fig.subplots_adjust(left=0.075, right=0.97, top=0.77, bottom=0.13, wspace=0.27)
-    dots = {"marker": "o", "ms": 6.5, "mec": "white", "mew": 1.1}
-    square = {"marker": "s", "ms": 7, "mfc": "white", "mec": TEAL, "mew": 1.6, "zorder": 5}
-    for ax in axes:
-        ax.set_xlim(-0.5, max(x) + 0.6)
-        ax.set_xticks(x)
-        ax.set_xlabel("directions removed from the state")
+    """Both models on one axis: linear up to 3 directions, then logarithmic. LEACE sits apart."""
+    curves = {
+        "Gemma": (load(VAL / "mis5-key-erasure.json"), TEAL),
+        "Qwen": (load(VAL / "mis7-key-erasure.json"), AMBER),
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.7))
+    fig.subplots_adjust(left=0.075, right=0.97, top=0.78, bottom=0.13, wspace=0.24)
+    spot = 1100  # where LEACE is drawn; it is not a number of directions
+    for ax, field in zip(axes, ("key_accuracy", "gain"), strict=True):
+        ax.set_xscale("symlog", linthresh=3, linscale=0.6)
+        ax.axvspan(620, 2000, color="#f3f5f6", lw=0, zorder=0)
+        for data, color in curves.values():
+            inlp, control = data["inlp"], data["random_control"]
+            x = [p["removed"] for p in inlp]
+            ax.plot(x, [p[field] for p in control], color=GRAY, lw=1.5, zorder=2)
+            if field == "gain":
+                low, high = [p["ci95"][0] for p in inlp], [p["ci95"][1] for p in inlp]
+                ax.fill_between(x, low, high, color=color, alpha=0.13, lw=0)
+                ax.plot([spot] * 2, data["leace"]["ci95"], color=color, lw=2, zorder=3)
+            ax.plot(x, [p[field] for p in inlp], color=color, lw=2, zorder=3)
+            for p in (inlp[0], inlp[-1]):
+                ax.plot(p["removed"], p[field], "o", ms=6.5, color=color, mec="white", zorder=4)
+            ax.plot(
+                spot, data["leace"][field], "s", ms=6.5, mfc="white", mec=color, mew=1.6, zorder=5
+            )
+        ax.set_xlim(-0.35, 2000)
+        ax.set_xticks([0, 3, 9, 30, 90, 360, spot], ["0", "3", "9", "30", "90", "360", "LEACE"])
+        ax.minorticks_off()
+        ax.set_xlabel("directions removed by INLP (log scale)")
 
+    (gemma, _), (qwen, _) = curves.values()
     ax = axes[0]
-    ax.axhspan(0.20, 0.30, color=AMBER, alpha=0.14, lw=0)
-    ax.plot(x, [p["key_accuracy"] for p in control], color=GRAY, lw=1.6, **dots)
-    ax.plot(x, [p["key_accuracy"] for p in inlp], color=TEAL, lw=2, **dots)
-    ax.plot(3, leace["key_accuracy"], **square)  # LEACE on four classes has rank three
-    ax.plot(3, gemma, "D", ms=6.5, color=AMBER, mec="white", mew=1, zorder=5)
+    ax.axhspan(0.20, 0.30, color=GRAY, alpha=0.18, lw=0)
+    ax.text(-0.2, 0.215, "gate 0.20–0.30", fontsize=7.2, color=SOFT)
     ax.set_ylim(0, 1.04)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
-    note(ax, "Gemma 3 4B after one step\n(PRE-MIS-005)", (3, gemma), (4.1, 0.9), AMBER)
-    note(ax, "random directions", (7.5, control[-1]["key_accuracy"]), (6.0, 0.6), GRAY)
-    note(
-        ax,
-        "INLP",
-        (4.5, (inlp[1]["key_accuracy"] + inlp[2]["key_accuracy"]) / 2),
-        (5.4, 0.47),
-        TEAL,
+    g, q = gemma["inlp"][-1], qwen["inlp"][1]
+    note(ax, "Gemma 3 4B", (g["removed"], g["key_accuracy"]), (28, 0.5), TEAL)
+    note(ax, "Qwen3-4B", (q["removed"], q["key_accuracy"]), (0.5, 0.36), AMBER)
+    note(ax, "random directions", (6, qwen["random_control"][-1]["key_accuracy"]), (12, 0.66), GRAY)
+    head(
+        ax, "a", "INLP struggles, LEACE does not", "Held-out accuracy of a refitted key probe", 1.07
     )
-    note(ax, "LEACE", (3, leace["key_accuracy"]), (1.0, 0.12), TEAL)
-    ax.text(-0.4, 0.215, "gate 0.20–0.30", ha="left", fontsize=7.2, color=SOFT)
-    title = "In Qwen3-4B the probe loses the key"
-    head(ax, "a", title, "Held-out accuracy of a refitted key probe", 1.07)
 
     ax = axes[1]
     ax.axhline(0, color=INK, lw=0.8)
-    low, high = [p["ci95"][0] for p in inlp], [p["ci95"][1] for p in inlp]
-    ax.fill_between(x, low, high, color=TEAL, alpha=0.13, lw=0)
-    ax.plot(x, [p["gain"] for p in control], color=GRAY, lw=1.6, **dots)
-    ax.plot(x, [p["gain"] for p in inlp], color=TEAL, lw=2, **dots)
-    ax.plot(3, leace["gain"], **square)
-    ax.set_ylim(-0.07, 0.03)
-    ax.set_yticks([-0.06, -0.04, -0.02, 0, 0.02], ["−0.06", "−0.04", "−0.02", "0", "+0.02"])
-    note(ax, "random directions", (7.5, control[-1]["gain"]), (5.4, 0.018), GRAY)
-    note(
-        ax,
-        "INLP, 95% interval",
-        (7.5, (inlp[2]["gain"] + inlp[3]["gain"]) / 2),
-        (5.6, -0.062),
-        TEAL,
-    )
-    note(ax, "LEACE", (3, leace["gain"]), (0.9, -0.05), TEAL)
-    head(
-        ax,
-        "b",
-        "There was no gain to explain",
-        "Brier gain of the state over output features",
-        1.07,
-    )
+    ax.set_ylim(-0.065, 0.16)
+    ax.set_yticks([-0.05, 0, 0.05, 0.1, 0.15], ["−0.05", "0", "0.05", "0.10", "0.15"])
+    note(ax, "Gemma 3 4B", (g["removed"], g["gain"]), (30, 0.07), TEAL)
+    note(ax, "Qwen3-4B", (9, qwen["inlp"][-1]["gain"]), (20, -0.045), AMBER)
+    title = "Most of the Gemma gain remains"
+    head(ax, "b", title, "Brier gain over output features, 95% interval", 1.07)
     save(fig, "fig2-key-erasure")
 
 

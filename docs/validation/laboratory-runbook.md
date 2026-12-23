@@ -1,6 +1,6 @@
 # Analyses that need the laboratory machine
 
-Written on 2026-12-23. The saved states of PRE-MIS-005 and the answers of PRE-MIS-006 are not in the repository, and the owner's computer could not be reached from the cloud session that prepared this release. The code below is tested on synthetic arrays only. **Neither analysis has been run on the real files, and no result of them is reported anywhere.** `<lab>` is the folder that holds `experiments/`, `models/` and `dataset/`.
+Written on 2026-12-23. The saved states of PRE-MIS-005 and the answers of PRE-MIS-006 are not in the repository, and the owner's computer could not be reached from the cloud session that prepared this release. **The owner has since run analysis 1** ([record](mis5-key-erasure-result.md)). **Analysis 2 has not been run on the real files:** its code is tested on synthetic arrays only, and no result of it is reported anywhere. `<lab>` is the folder that holds `experiments/`, `models/` and `dataset/`.
 
 ## 1. Key-letter erasure on the Gemma states (CPU, exploratory)
 

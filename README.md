@@ -27,7 +27,8 @@ Gains are reductions in Brier score with 95% cluster-bootstrap intervals, unless
 
 | Question | Observation |
 | --- | --- |
-| Can the answer key be erased from the state? | In Qwen3-4B, a refitted linear probe loses it: accuracy falls from 0.719 to 0.260 with INLP (9 directions) and to 0.286 with LEACE. Qwen had no gain to begin with, so this does not explain the gain on Gemma |
+| Does the Gemma gain need the answer key? | Not a linearly readable one. LEACE takes a refitted key probe from 0.951 to 0.241 (chance level), and the gain goes from 0.1324 (0.1227 to 0.1415) to 0.1020 (0.0924 to 0.1113): 77% of the gain remains. What carries the rest is unknown. This needs its own preregistered test |
+| How hard is the key to erase? | INLP leaves the probe at 0.479 on Gemma after 360 directions. On Qwen3-4B, 9 directions bring it from 0.719 to 0.260, but with 830 development rows against 3,738 development rows |
 | Does the choice of labeller matter? | A small judge accepted 57 of 149 wrong answers (38%) and 516 of 517 correct answers, measured against blind automatic labels |
 
 Nothing here certifies the safety of a model, and nothing here is about spontaneous deception or hidden goals.

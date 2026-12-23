@@ -1,6 +1,8 @@
 # PRE-CAUSAL-001 runbook (commands, in order)
 
-Paths are relative to the lab root (`C:\Users\suso1\Desktop\TFM`) and use the layout of the earlier studies; adjust them if a folder differs. Activate the research environment first (`.\environments\Activate.cmd`). Every command creates a new run directory and refuses to overwrite.
+Paths are relative to the lab root (`<lab>`) and use the layout of the earlier studies; adjust them if a folder differs. Activate the research environment first (`.\environments\Activate.cmd`). Every command creates a new run directory and refuses to overwrite.
+
+Note, 2026-12-23: the local path of the lab root was replaced with `<lab>` for privacy, at the owner's request. No command, parameter or step changed.
 
 | # | Step | Needs | Command (abridged) |
 |---|---|---|---|

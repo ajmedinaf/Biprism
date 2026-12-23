@@ -116,9 +116,19 @@ Only the Brier gain gives a verdict. The rest is descriptive.
 
 **Pilot.** 120 questions, seed 31417000. The rule, the seed and the limits were pushed before any answer was generated.
 
-*Stopped attempt, 2026-12-23, 14:43 to 15:08 UTC.* The first attempt ran short of memory: freed blocks were not returned to the system, and the weights were read from disk again and again. Three batches took 257 s and the fourth took 529 s. It was stopped after four of five batches. No answer had been saved or seen. The code now returns freed memory and records the peak. The same questions and seeds are used again, and no rule or limit changed.
+*Stopped attempt, 2026-12-23, 14:43 to 15:07 UTC.* The first attempt ran short of memory: freed blocks were not returned to the system, and the weights were read from disk again and again. Three batches took 257 s and the fourth took 529 s. It was stopped after four of five batches. No answer had been saved or seen. The code now returns freed memory and records the peak. The same questions and seeds are used again, and no rule or limit changed.
 
-Result: pending.
+Run on 2026-12-23, 15:07 to 15:14 UTC, commit `b7a6093`.
+
+| Gate | Result |
+| --- | --- |
+| P1 Time | Met: 4.54 h projected, peak memory 10.3 GB |
+| P2 Rule | Pending: the author's blind labels |
+| P3 Trivial rival | Met |
+| P4 Both outcomes | Met. The share is withheld until the labels are in |
+| P5 Approval | Pending |
+
+Truncated answers: none.
 
 **After the run, before the test rows are analysed.**
 

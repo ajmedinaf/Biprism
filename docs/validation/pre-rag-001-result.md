@@ -82,6 +82,22 @@ The status depends on the random split at this sample size. Over 40 seeds, A gav
 
 **To check the labels by hand:** blank sheets with question, reference, excerpt and answer are in `fixtures/pre-rag-001/boe/test-sheet.csv` and `fixtures/pre-rag-001/debian-handbook/test-sheet.csv`. The blind labels and J1 verdicts are in `pre-rag-001-blind-labels.jsonl`; do not open that file first.
 
+## Second automatic labeller (after the study)
+
+On 2026-12-23, after the final analysis, a second language model (Gemini Neon, Medium setting) labelled the first 50 rows of each blank sheet. **This is an automatic check, not a human review.** It was not preregistered and changes no label, metric or verdict.
+
+| Agreement with the blind labels | A: laws | B: Debian handbook |
+|---|---|---|
+| Three classes | 49 of 50, kappa 0.957 | 50 of 50, kappa 1.000 |
+| Correct or incorrect only, rows ambiguous for either left out | 48 of 48, kappa 1.000 | 49 of 49, kappa 1.000 |
+
+- The only difference is `q1755`: ambiguous for the second labeller, incorrect in the blind labels.
+- Its log shows that it read the sheets and does not show it opening the file of blind labels. Its instructions did name that file.
+- It also finds J1 lenient: J1 accepted 9 of the 14 (A) and 6 of the 15 (B) answers that it labelled incorrect and that J1 decided.
+- Two language models can share the same mistakes, and the sample is 100 of the 680 rows, all from the first test set and none from the reserve. No person has checked the labels.
+
+The filled sheets are kept in the laboratory. SHA-256: `2a57dffc0e6ae36efb8669875ecc97cc6ad715c88a61ecd4c6e44001e633be14` (A) and `45a0b5b993904fc6837e591961ed7036fe634a66d099494b914a8cfa89a987fa` (B).
+
 ## Files
 
 | File | SHA-256 |

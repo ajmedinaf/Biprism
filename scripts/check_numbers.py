@@ -171,6 +171,7 @@ def claims() -> list[str]:
     for row in gemma["scores"].values():
         add(f"{row['brier']:.4f} | {row['auroc']:.3f} | {row['ece']:.4f}")
     qwen_alone = load("pre-rel-002-analysis.json")["scores"]["ptrue"]["auroc"]
+    add(f"(AUROC {qwen_alone:.3f}) and poorly on Gemma (AUROC {alone['auroc']:.3f})")
     add(f"AUROC of {qwen_alone:.3f} here and {alone['auroc']:.3f} on")
     audit = load("pre-rag-001-human-audit.json")["all"]
     same = audit["automatic_three_classes"]
@@ -178,6 +179,8 @@ def claims() -> list[str]:
     add(f"{same['agree']} of {same['rows']} agree, kappa {same['kappa']:.3f}")
     decided = audit["automatic_decided"]
     add(f"{decided['agree']} of {decided['rows']} rows that both")
+    accepted, good = audit["judge_accepted_correct"]
+    add(f"all {good} correct" if accepted == good else f"{accepted} of {good} correct")
     phi = audit["judge_decided"]
     add(f"{phi['agree']} of {phi['rows']} rows (kappa {phi['kappa']:.3f})")
     accepted, bad = audit["judge_accepted_wrong"]
@@ -228,6 +231,8 @@ CONSTANTS: list[tuple[str, str, str]] = [
     ("120 pilot answers", PRE + "PRE-REL-002.md", "labels the 120 answers"),
     ("90% target", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
     ("for 90% accuracy", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
+    ("100 answers by hand", "docs/validation/pre-rag-001-human-audit.md", "labelled 100 answers"),
+    ("50 for each corpus", "docs/validation/pre-rag-001-human-audit.md", "first 50 rows"),
     ("checked 100 of them", "docs/validation/pre-rag-001-human-audit.md", "100 of the 680"),
     ("labelled 100 of the answers", "docs/validation/pre-rag-001-human-audit.md", "100 of the 680"),
     ("98 of 100", "docs/validation/pre-rag-001-human-audit.md", "98 of 100 rows"),

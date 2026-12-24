@@ -92,7 +92,7 @@ P(True) removes about half of the gain. Sampling removes none of it. But without
 
 - It changes no verdict of the closed study. `L1-GAIN` and `L1-SAMPLING` stand for Gemma 3 4B IT on NQ-Open.
 - It answers, for one other model and dataset, the question that study left open: with P(True) in the baseline, the state adds little.
-- It does not say what P(True) would do on Gemma. That test has not been run.
+- It does not say what P(True) would do on Gemma. **Update, 2026-12-24:** a descriptive analysis has since put P(True) in the baseline of Gemma on NQ-Open, and the gain stays at 0.0484 (0.0399 to 0.0566) ([record](mis6-line1-scores.md)).
 
 ## Deviations
 

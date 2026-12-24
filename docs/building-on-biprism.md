@@ -35,14 +35,14 @@ In order of value for their cost. None has been run, and none is preregistered. 
 
 ### 1. The state of Gemma against P(True)
 
-- **Gap.** `L1-SAMPLING` lacks the rival that did best in the retrieval study. On Qwen3-4B and TriviaQA a baseline with P(True) left the state only 0.0042 (`R2-PTRUE`), but the gain was small there even without P(True), so Gemma is still open.
+- **Gap.** On Gemma, P(True) entered the baseline only after the verdict: the gain stays at 0.0484 (`L1-PTRUE`), with judge labels and rows already used. On Qwen3-4B and TriviaQA a preregistered test left the state only 0.0042 (`R2-PTRUE`). Nobody knows whether the model, the dataset or the labels make the difference.
 - **Design.** Gemma 3 4B IT on TriviaQA, with the protocol and code of PRE-REL-002, or on fresh NQ-Open rows. A fixed rule failed its label gate on NQ-Open, so plan human labels there.
-- **It would change** the main claim: if the gain disappears, the readout is a costly copy of a question that anyone can ask the model.
-- **First step.** The laboratory rows of PRE-MIS-006 can give a descriptive answer (`biprism.mis6_scores`, see the [runbook](validation/laboratory-runbook.md)).
+- **It would change** the main claim: if the gain disappears on fresh rows with better labels, the readout is a costly copy of a question that anyone can ask the model.
+- **First step.** Run Gemma with the frozen code of PRE-REL-002, so that only the model changes.
 
 ### 2. Human labels for the retrieval study
 
-- **Gap.** A language model assigned the labels.
+- **Gap.** A language model assigned the labels. The author has checked 100 of them ([audit](validation/pre-rag-001-human-audit.md)): all from the first test set, and by one person.
 - **Design.** Two people label the 666 test and reserve answers that the analysis used, without seeing the machine labels, with the blank sheets in `fixtures/pre-rag-001/`. Report agreement, then the same analysis.
 - **It would change** how much the retrieval result and the judge's error rate can be trusted. It needs no GPU.
 

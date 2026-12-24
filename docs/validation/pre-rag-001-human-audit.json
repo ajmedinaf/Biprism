@@ -1,0 +1,181 @@
+{
+  "status": "POST HOC; not preregistered; changes no label, metric or verdict",
+  "labeller": "the author, by hand and blind, by the author's statement of 2026-12-24",
+  "rows": "first 50 rows of each sheet, all from the first test set",
+  "A": {
+    "human_labels": {
+      "ambiguous": 1,
+      "correct": 33,
+      "incorrect": 16
+    },
+    "automatic_three_classes": {
+      "rows": 50,
+      "agree": 48,
+      "agreement": 0.96,
+      "agreement_wilson95": [
+        0.8654,
+        0.989
+      ],
+      "kappa": 0.9133
+    },
+    "automatic_decided": {
+      "rows": 48,
+      "agree": 48,
+      "agreement": 1.0,
+      "agreement_wilson95": [
+        0.9259,
+        1.0
+      ],
+      "kappa": 1.0
+    },
+    "judge_decided": {
+      "rows": 48,
+      "agree": 38,
+      "agreement": 0.7917,
+      "agreement_wilson95": [
+        0.6574,
+        0.8827
+      ],
+      "kappa": 0.4074
+    },
+    "judge_accepted_wrong": [
+      10,
+      15
+    ],
+    "judge_accepted_correct": [
+      33,
+      33
+    ],
+    "differences_from_automatic": [
+      {
+        "id": "q2671",
+        "human": "incorrect",
+        "automatic": "ambiguous",
+        "judge": "correct"
+      },
+      {
+        "id": "q1755",
+        "human": "ambiguous",
+        "automatic": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  },
+  "B": {
+    "human_labels": {
+      "correct": 33,
+      "incorrect": 17
+    },
+    "automatic_three_classes": {
+      "rows": 50,
+      "agree": 49,
+      "agreement": 0.98,
+      "agreement_wilson95": [
+        0.895,
+        0.9965
+      ],
+      "kappa": 0.9561
+    },
+    "automatic_decided": {
+      "rows": 49,
+      "agree": 49,
+      "agreement": 1.0,
+      "agreement_wilson95": [
+        0.9273,
+        1.0
+      ],
+      "kappa": 1.0
+    },
+    "judge_decided": {
+      "rows": 49,
+      "agree": 42,
+      "agreement": 0.8571,
+      "agreement_wilson95": [
+        0.7333,
+        0.929
+      ],
+      "kappa": 0.6339
+    },
+    "judge_accepted_wrong": [
+      7,
+      16
+    ],
+    "judge_accepted_correct": [
+      33,
+      33
+    ],
+    "differences_from_automatic": [
+      {
+        "id": "q0601",
+        "human": "incorrect",
+        "automatic": "ambiguous",
+        "judge": "correct"
+      }
+    ]
+  },
+  "all": {
+    "human_labels": {
+      "ambiguous": 1,
+      "correct": 66,
+      "incorrect": 33
+    },
+    "automatic_three_classes": {
+      "rows": 100,
+      "agree": 97,
+      "agreement": 0.97,
+      "agreement_wilson95": [
+        0.9155,
+        0.9897
+      ],
+      "kappa": 0.9346
+    },
+    "automatic_decided": {
+      "rows": 97,
+      "agree": 97,
+      "agreement": 1.0,
+      "agreement_wilson95": [
+        0.9619,
+        1.0
+      ],
+      "kappa": 1.0
+    },
+    "judge_decided": {
+      "rows": 97,
+      "agree": 80,
+      "agreement": 0.8247,
+      "agreement_wilson95": [
+        0.7371,
+        0.8876
+      ],
+      "kappa": 0.5285
+    },
+    "judge_accepted_wrong": [
+      17,
+      31
+    ],
+    "judge_accepted_correct": [
+      66,
+      66
+    ],
+    "differences_from_automatic": [
+      {
+        "id": "q2671",
+        "human": "incorrect",
+        "automatic": "ambiguous",
+        "judge": "correct"
+      },
+      {
+        "id": "q1755",
+        "human": "ambiguous",
+        "automatic": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "id": "q0601",
+        "human": "incorrect",
+        "automatic": "ambiguous",
+        "judge": "correct"
+      }
+    ]
+  }
+}

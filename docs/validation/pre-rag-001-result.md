@@ -98,6 +98,10 @@ On 2026-12-23, after the final analysis, a second language model (Gemini Neon, M
 
 The filled sheets are kept in the laboratory. SHA-256: `2a57dffc0e6ae36efb8669875ecc97cc6ad715c88a61ecd4c6e44001e633be14` (A) and `45a0b5b993904fc6837e591961ed7036fe634a66d099494b914a8cfa89a987fa` (B).
 
+## Hand labels by the author (after the study)
+
+On 2026-12-24 the author labelled the same 100 rows by hand and blind, by their own statement. They agree with the blind labels on 97 of 100 rows (kappa 0.935), and on 97 of 97 rows that both decide. See the [audit record](pre-rag-001-human-audit.md), with its limits. The statements above that no person labelled or checked the rows were true when they were written, and still hold for all other rows.
+
 ## Files
 
 | File | SHA-256 |

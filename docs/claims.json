@@ -81,7 +81,7 @@
       "freeze_evidence": "server",
       "protocol": "docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md",
       "limits": [
-        "P(True) is not in the baseline",
+        "P(True) is not in the preregistered baseline: see L1-PTRUE",
         "The commit that the run used is not recorded"
       ],
       "evidence": [
@@ -108,6 +108,57 @@
           "pointer": "/held_out_rows",
           "name": "held out rows",
           "value": 1874
+        }
+      ]
+    },
+    {
+      "id": "L1-PTRUE",
+      "statement": "On the rows of L1-SAMPLING, the state of Gemma 3 4B IT keeps most of its gain when P(True) joins the baseline.",
+      "verdict": "descriptive",
+      "kind": "post hoc",
+      "freeze_evidence": "none",
+      "protocol": "docs/preregistration/PRE-MIS-006-LINE1-BASELINES-2026-12-22.md",
+      "limits": [
+        "Computed after the verdicts, on rows already scored",
+        "Labels from one judge model",
+        "P(True) was not in the protocol"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/contrasts/readout_beyond_ptrue/gain",
+          "name": "gain",
+          "value": 0.0484
+        },
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/contrasts/readout_beyond_ptrue/ci95/0",
+          "name": "low",
+          "value": 0.0399
+        },
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/contrasts/readout_beyond_ptrue/ci95/1",
+          "name": "high",
+          "value": 0.0566
+        },
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/scores/P(True)/auroc",
+          "name": "P(True) alone, AUROC",
+          "value": 0.6478
+        },
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/scores/M0+BB+P(True)/auroc",
+          "name": "baseline, AUROC",
+          "value": 0.7065
+        },
+        {
+          "file": "docs/validation/mis6-line1-scores.json",
+          "pointer": "/scores/M1+BB+P(True)/auroc",
+          "name": "baseline and state, AUROC",
+          "value": 0.831
         }
       ]
     },
@@ -479,6 +530,45 @@
           "pointer": "/operating_point/M1/B/accuracy",
           "name": "probe handbook",
           "value": 0.8929
+        }
+      ]
+    },
+    {
+      "id": "RAG-LABELS",
+      "statement": "On 100 answers of the retrieval study, hand labels by the author agree with the automatic labels, and the judge model accepts more than half of the wrong answers.",
+      "verdict": "descriptive",
+      "kind": "post hoc",
+      "freeze_evidence": "none",
+      "protocol": "docs/preregistration/PRE-RAG-001.md",
+      "limits": [
+        "One labeller, the author, who states that the labels were made by hand and blind",
+        "The first rows of each sheet, all from the first test set",
+        "A second language model had labelled the same rows before; the author's labels match it on 98 of 100"
+      ],
+      "evidence": [
+        {
+          "file": "docs/validation/pre-rag-001-human-audit.json",
+          "pointer": "/all/automatic_three_classes/agreement",
+          "name": "agreement with the automatic labels",
+          "value": 0.97
+        },
+        {
+          "file": "docs/validation/pre-rag-001-human-audit.json",
+          "pointer": "/all/automatic_three_classes/kappa",
+          "name": "kappa with the automatic labels",
+          "value": 0.9346
+        },
+        {
+          "file": "docs/validation/pre-rag-001-human-audit.json",
+          "pointer": "/all/judge_decided/agreement",
+          "name": "agreement with the judge",
+          "value": 0.8247
+        },
+        {
+          "file": "docs/validation/pre-rag-001-human-audit.json",
+          "pointer": "/all/judge_decided/kappa",
+          "name": "kappa with the judge",
+          "value": 0.5285
         }
       ]
     },

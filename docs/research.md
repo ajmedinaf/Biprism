@@ -21,7 +21,9 @@ Each claim has an identifier. [`claims.json`](claims.json) holds the same claims
 
 `L1-FIRST`, supported, freeze shown by local dates only. The study before it gave 0.0307 (0.0278 to 0.0336).
 
-`L1-SAMPLING`, supported, freeze shown by server. Over output features plus self-consistency and semantic entropy, the gain is 0.0521 (0.0438 to 0.0602) with 1,874 held-out answers. P(True) is not in that baseline. It was the best single black-box signal in the retrieval study, so this is the most important open rival on Gemma. A follow-up on another model and dataset is reported [below](#after-the-closure-the-state-against-ptrue).
+`L1-SAMPLING`, supported, freeze shown by server. Over output features plus self-consistency and semantic entropy, the gain is 0.0521 (0.0438 to 0.0602) with 1,874 held-out answers. P(True) was not in that protocol.
+
+`L1-PTRUE`, descriptive, computed after the verdict. With P(True) in the baseline too, the gain is 0.0484 (0.0399 to 0.0566) on the same rows, and AUROC goes from 0.706 to 0.831 ([record](validation/mis6-line1-scores.md)). The best cut on the held-out rows covers 14.0% of the answers at 90% accuracy with the state, and none without it. A preregistered study of the same rival on another model gave a different answer: see [below](#after-the-closure-the-state-against-ptrue).
 
 `L1-QUESTION`, descriptive. The state at the end of the question, before any answer exists, already gives 72% of the gain. The increment beyond it is 0.0090 (0.0066 to 0.0113), with a point estimate below the threshold of interest. The readout mostly says that the model is unlikely to know the answer.
 
@@ -38,6 +40,8 @@ Each claim has an identifier. [`claims.json`](claims.json) holds the same claims
 `RAG-THRESHOLD`, descriptive. With a threshold fixed on calibration data, the black-box score accepted 62.4% at 90.4% accuracy on the laws. With the probe the system accepted 84.6% at 84.2% accuracy, below the 90% target. This is why [Biprism Audit](audit.md) has no probe.
 
 The judge model in that study accepted 57 of 149 wrong answers (38%), measured against blind automatic labels.
+
+`RAG-LABELS`, descriptive, added after the study. The author labelled 100 of the answers by hand and blind, by their own statement. They agree with the automatic labels on 97 of 100 rows (kappa 0.935), and the judge accepted 17 of 31 wrong answers (55%) in this sample. A second language model had labelled the same rows before, and the author's labels match it on 98 of 100. The [audit](validation/pre-rag-001-human-audit.md) gives the limits.
 
 ### Correction across studies
 
@@ -65,13 +69,13 @@ PRE-REL-002 is a new study with its own protocol, freeze and rule ([record](vali
 
 `R2-PTRUE`, not supported, freeze shown by server. Adding the layer-18 state at the end of the question gives a gain of 0.0042 (0.0020 to 0.0065). The rule needed an estimate of at least 0.01. The gain is above zero and too small to be useful by the size set in advance. The stricter rule of Line 1 would not have been met either. Both controls were clean, and 0.81% of the answers were truncated.
 
-![Panel a: the gain of the state over the full baseline is above zero and below the threshold of 0.01. Panel b: P(True) alone has a lower Brier score than the state alone, and the full baseline is close to the baseline with the state.](figures/fig5-ptrue.svg)
+![Panel a: over a baseline with P(True), the state adds less than the threshold of 0.01 on Qwen3-4B and much more on Gemma 3 4B. Panel b: P(True) alone ranks errors well on Qwen3-4B and poorly on Gemma 3 4B.](figures/fig5-ptrue.svg)
 
 P(True) alone, with a Brier score of 0.1524, beats the state alone, with 0.1791. With a threshold fixed on calibration data for the 90% target, the baseline accepted 19.6% at 92.1% accuracy, and 22.9% at 91.8% accuracy with the state: 3.3 points (2.2 to 4.4) more.
 
 `R2-ANSWER`, descriptive. The state after the answer gives 0.0090 (0.0058 to 0.0121). The state before it already gives 47% (24% to 72%) of that.
 
-`R2-ABSORBED`, exploratory, no verdict. Without P(True) in the baseline the gain is 0.0091 (0.0055 to 0.0126). So P(True) removes about half of it, but does not explain alone why the gain is far below the one on Gemma. The model, the dataset, the outcome rule and the layer also differ.
+`R2-ABSORBED`, exploratory, no verdict. Without P(True) in the baseline the gain is 0.0091 (0.0055 to 0.0126). So P(True) removes about half of it, but does not explain alone why the gain is far below the one on Gemma, where most of it remains with P(True) in the baseline (`L1-PTRUE`). P(True) alone has an AUROC of 0.859 here and 0.648 on Gemma. The model, the dataset, the outcome rule and the layer differ, and no study separates them.
 
 This design follows three failed pilots on another dataset, NQ-Open, where the fixed rule and the author disagreed too often, or the model was rarely right. They are [on record](preregistration/PRE-REL-001-DRAFT.md).
 
@@ -81,10 +85,10 @@ For one small model on short factual questions, the internal state holds predict
 
 ## What it does not establish
 
-- That a probe beats every cheap signal. P(True) was not tested as a rival on Gemma or on NQ-Open. In the follow-up on Qwen3-4B, a baseline with P(True) left the state a gain below the useful size.
+- That a probe beats every cheap signal. With P(True) in the baseline, the state kept its gain on Gemma in a descriptive analysis, and fell below the useful size on Qwen3-4B in a preregistered one.
 - That the readout is, or is not, used by the model in some other direction, layer or component.
 - Anything about spontaneous deception, intent, hidden goals or the safety of a model.
-- Accuracy verified by people at scale. The author made the human checks, on small samples, and supervised the study. In the retrieval study a language model assigned the labels.
+- Accuracy verified by people at scale. The author made the human checks, on small samples, and supervised the study. In the retrieval study a language model assigned the labels, and the author has checked 100 of them.
 - Independent confirmation. No outside group has reviewed or reproduced this work. AI agents wrote much of the code and text and ran the last two studies.
 
 ## Check it

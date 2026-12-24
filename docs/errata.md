@@ -9,7 +9,7 @@ Corrections found in the closing audit of 2026-12-23. Frozen protocols and resul
 | 3 | "The behavioural baseline is not weak" (Line 2, previous narrative) | It is weak: four simple facts as six features, without token probabilities, AUROC 0.635 |
 | 4 | Gemma 3 1B IT was "not supported" in Line 1 | Inconclusive. The gain is 0.0234, but the shuffled-label control has a lower bound of 0.0002, above zero |
 | 5 | Steering changed "29% to 51%" of answers | 30% to 51% in the stored result |
-| 6 | The previous narrative listed stronger black-box baselines as an open question | Tested in PRE-MIS-006: self-consistency and semantic entropy. P(True) is still open |
+| 6 | The previous narrative listed stronger black-box baselines as an open question | Tested in PRE-MIS-006: self-consistency and semantic entropy. P(True) was open until 2026-12-24, when a [descriptive analysis](validation/mis6-line1-scores.md) added it. A preregistered test on Gemma is still open |
 | 7 | The closure report of 2026-12-22 lists the laboratory result files and `mis4_stage0.py` as missing, and Line 2 Stage 2 as not executed | The files were added in `b167232`. Stage 2 was run: cannot be established |
 | 8 | The reproducibility guide said that hosted checks were pending | They run on Linux, Windows and macOS for every pull request |
 | 9 | The 150 labels of the PRE-MIS-004 parser check were an open point | The author confirmed on 2026-12-23 that they made them. See [label provenance](validation/label-provenance.md) |

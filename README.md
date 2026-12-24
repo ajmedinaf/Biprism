@@ -18,9 +18,9 @@ GitHub recorded each protocol before its result, except for the first of the two
 | Question | Verdict | Result | Main limit |
 | --- | --- | --- | --- |
 | Does the state predict errors beyond the output? | **Supported** for Gemma 3 4B IT | 0.0307 (0.0278 to 0.0336); replicated at 0.0325 (0.0290 to 0.0359) | 72% of the gain exists before the answer. Two other models: partial |
-| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. P(True) was not in the baseline: see the follow-up |
+| And beyond self-consistency and semantic entropy? | **Supported** | 0.0521 (0.0438 to 0.0602) | Labels from one judge model. With P(True) added after the verdict: 0.0484 (0.0399 to 0.0566) ([record](docs/validation/mis6-line1-scores.md)) |
 | Does steering along the readout change accuracy? | **Bounded negative** | Six intervals between -0.0128 and 0.0219; tolerance ±0.03 | These directions, layers and doses only |
-| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | Labels assigned by a language model |
+| Does a probe improve a Spanish RAG assistant? | **Inconclusive** | Coverage gain of 13.2 points (1.7 to 33.2) on laws, 2.5 points (-1.9 to 8.5) on a second corpus | Labels assigned by a language model. The author checked 100 of them by hand: 97 of 100 agree, kappa 0.935 ([audit](docs/validation/pre-rag-001-human-audit.md)) |
 
 ### Follow-up: the state against P(True)
 
@@ -28,7 +28,7 @@ A new study, run after the closure. Qwen3-4B answered 4,320 questions of TriviaQ
 
 | Question | Verdict | Result | Main limit |
 | --- | --- | --- | --- |
-| Does the state add at least 0.01 once the baseline can ask the model whether its answer is true? | **Not supported** on Qwen3-4B | 0.0042 (0.0020 to 0.0065): above zero, below the useful size | Another model and dataset than the first rows. It follows three failed pilots ([record](docs/validation/pre-rel-002-result.md)) |
+| Does the state add at least 0.01 once the baseline can ask the model whether its answer is true? | **Not supported** on Qwen3-4B | 0.0042 (0.0020 to 0.0065): above zero, below the useful size | On Gemma most of the gain remains, but that check is descriptive. This study uses another model and dataset, and it follows three failed pilots ([record](docs/validation/pre-rel-002-result.md)) |
 
 ### Secondary: a case study in what a probe measures
 
@@ -78,7 +78,7 @@ uv run --locked biprism audit fit --records <records.jsonl> --out <new folder> -
 - **The proof of each freeze is graded.** Most protocols reached GitHub before their results. For one study this cannot be shown. See the [freeze audit](docs/validation/freeze-audit.md); `scripts/check_freezes.py` compares the frozen files with their manifests.
 - **Claims are machine-readable.** [`docs/claims.json`](docs/claims.json) gives each verdict with its limits and the stored value behind it.
 - **A failed gate is a result.** It is reported as "cannot be established" and the gain is not interpreted.
-- **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. The author made the human checks, which are small, and supervised the whole study. In the RAG study a language model assigned the labels. See [label provenance](docs/validation/label-provenance.md).
+- **Every label has a stated origin.** Most outcomes come from a judge model or a fixed rule. The author made the human checks, which are small, and supervised the whole study. In the RAG study a language model assigned the labels, and the author checked 100 of them by hand. See [label provenance](docs/validation/label-provenance.md).
 - **AI agents did much of the work.** They wrote code, RAG questions and labels, and drafts. The records say where.
 
 The final record is [`docs/research.md`](docs/research.md). Corrections are in [errata](docs/errata.md).

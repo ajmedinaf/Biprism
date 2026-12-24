@@ -161,6 +161,31 @@ def claims() -> list[str]:
     share = 100 * qwen["incorrect_heldout"] / qwen["eligible_heldout"]
     add(f"{share:.0f}% of the held-out")
 
+    # P(True) on Gemma, and the hand labels of the retrieval study
+    gemma = load("mis6-line1-scores.json")
+    beyond = gemma["contrasts"]["readout_beyond_ptrue"]
+    add(ci(beyond["gain"], *beyond["ci95"]))
+    base, full, alone = (gemma["scores"][k] for k in ("M0+BB+P(True)", "M1+BB+P(True)", "P(True)"))
+    add(f"AUROC goes from {base['auroc']:.3f} to {full['auroc']:.3f}")
+    add(f"covers {100 * full['coverage_at_90']:.1f}% of the answers")
+    for row in gemma["scores"].values():
+        add(f"{row['brier']:.4f} | {row['auroc']:.3f} | {row['ece']:.4f}")
+    qwen_alone = load("pre-rel-002-analysis.json")["scores"]["ptrue"]["auroc"]
+    add(f"(AUROC {qwen_alone:.3f}) and poorly on Gemma (AUROC {alone['auroc']:.3f})")
+    add(f"AUROC of {qwen_alone:.3f} here and {alone['auroc']:.3f} on")
+    audit = load("pre-rag-001-human-audit.json")["all"]
+    same = audit["automatic_three_classes"]
+    add(f"{same['agree']} of {same['rows']} rows (kappa {same['kappa']:.3f})")
+    add(f"{same['agree']} of {same['rows']} agree, kappa {same['kappa']:.3f}")
+    decided = audit["automatic_decided"]
+    add(f"{decided['agree']} of {decided['rows']} rows that both")
+    accepted, good = audit["judge_accepted_correct"]
+    add(f"all {good} correct" if accepted == good else f"{accepted} of {good} correct")
+    phi = audit["judge_decided"]
+    add(f"{phi['agree']} of {phi['rows']} rows (kappa {phi['kappa']:.3f})")
+    accepted, bad = audit["judge_accepted_wrong"]
+    add(f"{accepted} of {bad} wrong answers ({100 * accepted / bad:.0f}%)")
+
     # Follow-up study with P(True)
     rel = load("pre-rel-002-analysis.json")
     for contrast in rel["contrasts"].values():
@@ -206,6 +231,11 @@ CONSTANTS: list[tuple[str, str, str]] = [
     ("120 pilot answers", PRE + "PRE-REL-002.md", "labels the 120 answers"),
     ("90% target", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
     ("for 90% accuracy", PRE + "PRE-REL-002.md", "target accuracies of 50%, 70% and 90%"),
+    ("100 answers by hand", "docs/validation/pre-rag-001-human-audit.md", "labelled 100 answers"),
+    ("50 for each corpus", "docs/validation/pre-rag-001-human-audit.md", "first 50 rows"),
+    ("checked 100 of them", "docs/validation/pre-rag-001-human-audit.md", "100 of the 680"),
+    ("labelled 100 of the answers", "docs/validation/pre-rag-001-human-audit.md", "100 of the 680"),
+    ("98 of 100", "docs/validation/pre-rag-001-human-audit.md", "98 of 100 rows"),
     ("clears 0.01", PRE + "PRE-MIS-007-SECOND-MODEL.md", "more than 0.01"),
     ("layer 17", PRE + "PRE-GEN-001.md", "layer 17"),
     ("layer-17", PRE + "PRE-GEN-001.md", "layer 17"),

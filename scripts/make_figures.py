@@ -531,75 +531,69 @@ def second_model(ax, first, second) -> None:
 
 
 def figure_ptrue() -> None:
-    """PRE-REL-002: the state against a baseline that includes P(True)."""
-    study = load(VAL / "pre-rel-002-analysis.json")
+    """What the state adds once P(True) is in the baseline: PRE-REL-002 and PRE-MIS-006."""
+    qwen = load(VAL / "pre-rel-002-analysis.json")
     extra = load(VAL / "pre-rel-002-exploratory.json")["baselines"]["output_sampling"]
-    contrasts, scores = study["contrasts"], study["scores"]
-    fig = plt.figure(figsize=(7.4, 3.6))
-    ax = fig.add_axes((0.175, 0.15, 0.3, 0.6))
-
-    def gain(name):
-        d = contrasts[name]["brier_gain"]
-        return d["estimate"], *d["ci95"]
-
+    gemma = load(VAL / "mis6-line1-scores.json")
+    verdict = qwen["contrasts"]["primary"]["brier_gain"]
+    beyond, sampling = (gemma["contrasts"][k] for k in ("readout_beyond_ptrue", "H1b"))
+    fig = plt.figure(figsize=(7.4, 3.5))
+    ax = fig.add_axes((0.165, 0.15, 0.305, 0.56))
     rows = [
-        (0.0, "Question state", gain("primary"), TEAL),
-        (0.8, "Answer state", gain("answer_state"), MUTED),
-        (2.0, "Shuffled labels", gain("control_shuffled"), MUTED),
-        (2.8, "Random features", gain("control_random"), MUTED),
-        (4.0, "Question state,\nno P(True)*", (extra["gain"], *extra["gain_ci95"]), AMBER),
+        (0.0, "Qwen3-4B", verdict["estimate"], verdict["ci95"], AMBER),
+        (0.8, "without P(True)*", extra["gain"], extra["gain_ci95"], AMBER),
+        (2.2, "Gemma 3 4B*", beyond["gain"], beyond["ci95"], TEAL),
+        (3.0, "without P(True)", sampling["gain"], sampling["ci95"], TEAL),
     ]
     ax.axvline(0, color=AXIS, lw=0.8)
     ax.axvline(0.01, color=INK, lw=0.8, ls=(0, (2, 2)))
-    for y, _, (value, low, high), color in rows:
-        if high - low > 0.001:
-            interval(ax, y, value, low, high, color)
-        else:  # the interval is narrower than the marker
-            ax.plot(value, y, "o", ms=6, color=color, mec="white", mew=1.0, zorder=4)
-    value = rows[0][2][0]
-    ax.text(value, -0.36, signed(value), ha="center", fontsize=8)
+    for y, _, value, (low, high), color in rows:
+        interval(ax, y, value, low, high, color)
+        ax.text(max(high, 0.0105) + 0.0025, y, signed(value), va="center", fontsize=8)
     rows_axis(ax, [r[0] for r in rows], [r[1] for r in rows])
-    ax.set_ylim(4.6, -0.9)
-    ax.set_xlim(-0.002, 0.0165)
-    ax.set_xticks([0, 0.005, 0.01, 0.015], ["0", "0.005", "0.010", "0.015"])
-    ax.set_xlabel("Brier gain over the baseline")
-    note(ax, "threshold\n0.01", (0.01, 2.4), (0.0118, 2.4))
+    ax.set_ylim(3.5, -0.5)
+    ax.set_xlim(-0.003, 0.077)
+    ax.set_xticks([0, 0.02, 0.04, 0.06], ["0", "0.02", "0.04", "0.06"])
+    ax.set_xlabel("Brier gain of the state")
+    note(ax, "threshold 0.01", (0.01, 1.5), (0.022, 1.5))
     head(
         fig,
         0.02,
         0.92,
         "a",
-        "The state adds little",
+        "Little on Qwen, much on Gemma",
         "baseline: output, sampling, P(True). 95% intervals",
-        "* exploratory, after the verdict",
+        "* computed after the verdict of its study",
     )
 
-    ax = fig.add_axes((0.665, 0.15, 0.3, 0.6))
-    bars = [
-        (0.0, "Sampling", "sampling", MUTED),
-        (0.8, "State", "S", TEAL),
-        (1.6, "Output features", "output", MUTED),
-        (2.4, "P(True)", "ptrue", AMBER),
-        (3.6, "Baseline", "B", MUTED),
-        (4.4, "Baseline + state", "B+S", TEAL),
-    ]
-    for y, _, name, color in bars:
-        value = scores[name]["brier"]
-        ax.barh(y, value, height=0.52, color=color)
-        ax.text(value + 0.004, y, f"{value:.4f}", va="center", fontsize=8)
-    rows_axis(ax, [b[0] for b in bars], [b[1] for b in bars])
-    ax.set_ylim(4.95, -0.55)
-    ax.set_xlim(0, 0.225)
-    ax.set_xticks([0, 0.1, 0.2], ["0", "0.1", "0.2"])
-    ax.set_xlabel("Brier score, lower is better")
+    ax = fig.add_axes((0.675, 0.15, 0.29, 0.56))
+    names = ("ptrue", "B", "B+S"), ("P(True)", "M0+BB+P(True)", "M1+BB+P(True)")
+    labels = ("P(True) alone", "all signals", "all + state")
+    for start, scores, keys, color in (
+        (0.0, qwen["scores"], names[0], AMBER),
+        (2.8, gemma["scores"], names[1], TEAL),
+    ):
+        for i, key in enumerate(keys):
+            value = scores[key]["auroc"]
+            ax.plot([0.5, value], [start + 0.7 * i] * 2, color=BAND, lw=1.6, zorder=2)
+            ax.plot(value, start + 0.7 * i, "o", ms=7, color=color, mec="white", zorder=4)
+            ax.text(value + 0.018, start + 0.7 * i, f"{value:.3f}", va="center", fontsize=8)
+    spots = [start + 0.7 * i for start in (0.0, 2.8) for i in range(3)]
+    rows_axis(ax, spots, labels * 2)
+    for start, model in ((0.0, "Qwen3-4B"), (2.8, "Gemma 3 4B")):
+        ax.text(0.5, start - 0.42, model, fontsize=8, weight="semibold", va="center")
+    ax.set_ylim(4.6, -0.75)
+    ax.set_xlim(0.5, 1.0)
+    ax.set_xticks([0.5, 0.75, 1], ["0.5", "0.75", "1"])
+    ax.set_xlabel("AUROC, higher is better")
     head(
         fig,
         0.52,
         0.92,
         "b",
-        "P(True) alone beats the state alone",
-        f"Qwen3-4B, TriviaQA, {study['counts']['test']['rows']:,} test rows",
-        "top: one signal each. Bottom: together",
+        "P(True) is weaker on Gemma",
+        f"TriviaQA, {qwen['counts']['test']['rows']:,} rows, fixed rule (Qwen)",
+        f"NQ-Open, {gemma['held_out_rows']:,} rows, judge model (Gemma)",
     )
     save(fig, "fig5-ptrue")
 

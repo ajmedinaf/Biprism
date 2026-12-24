@@ -45,6 +45,8 @@ The three lab files are not in this repository, so their hashes are recorded as 
 
 ## Not in the analysis file
 
+**Update, 2026-12-24.** The author has since computed the descriptive scores, with P(True) as a further baseline: see [`mis6-line1-scores.md`](mis6-line1-scores.md). The sensitivity analysis with normalised equality alone is still missing. The original text follows.
+
 The sensitivity analysis with normalised equality alone (protocol section 6) and the descriptive scores (Brier, AUROC and ECE of each predictor) are not in `analysis.json`. They are not reported here, and the owner should add them before any claim that uses them.
 
 ## Limits

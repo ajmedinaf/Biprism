@@ -64,7 +64,7 @@ List everything that a person could know without reading the state: the answer, 
 | --- | --- | --- |
 | Protocol and manifest are on the remote, and the push time is written down | | PRE-MIS-004 cannot prove its date |
 | No table of observable facts determines the outcome | | Line 2: two letters did |
-| Token probabilities and P(True) are in the baseline, or their absence is in the claim | | P(True) is missing from PRE-MIS-006 |
+| Token probabilities and P(True) are in the baseline, or their absence is in the claim | | P(True) is missing from the protocol of PRE-MIS-006 and was added after its verdict |
 | The erasure gate uses a refitted probe | | PRE-MIS-005: 0.9415 after erasure |
 | The judge's errors are reported by class | | Retrieval study: 38% of wrong answers accepted |
 | The operating threshold is fixed before the test set | | Retrieval study: the probe missed its target |

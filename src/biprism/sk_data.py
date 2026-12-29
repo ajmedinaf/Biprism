@@ -22,7 +22,7 @@ PROMPTS = {
     "triviaqa": "Answer the question in one short sentence.\n\n{question}",
     "gsm8k": "Solve the problem step by step, then give the final answer after '####'.\n\n{question}",
 }
-MAX_NEW_TOKENS = {"nqopen": 48, "triviaqa": 48, "gsm8k": 256}
+MAX_NEW_TOKENS = {"nqopen": 48, "triviaqa": 48, "gsm8k": 512}  # GSM8K: amendment 3 (was 256)
 NEUTRAL_PROMPT = "{question}"
 CONFIDENCE_PROMPT = (
     "How likely are you to answer the following question correctly? "

@@ -224,7 +224,9 @@ def _commit() -> str:
         return "unknown"
 
 
-def pilot(lab_root: Path, model_dir: Path, run_id: str, device: str) -> None:
+def pilot(
+    lab_root: Path, model_dir: Path, run_id: str, device: str, datasets: list[str] | None = None
+) -> None:
     import torch
 
     from biprism.sk_model import LAYERS
@@ -232,13 +234,15 @@ def pilot(lab_root: Path, model_dir: Path, run_id: str, device: str) -> None:
     run = lab_root / RUNS / run_id
     if not (lab_root / SCAN).exists():
         raise SystemExit("run the exclusion scan first (biprism.sk_scan)")
-    sets = {name: pilot_rows(name, lab_root) for name in PILOT_ROWS}  # fails early if not cleared
+    names = datasets or list(PILOT_ROWS)
+    sets = {name: pilot_rows(name, lab_root) for name in names}  # fails early if not cleared
     runner = build_runner(model_dir, device)
     start = run / f"start-{int(time.time())}.json"
     write_new(
         start,
         {
             "commit": _commit(),
+            "max_new_tokens": data.MAX_NEW_TOKENS,
             "started": time.time(),
             "model_dir": str(model_dir),
             "torch": torch.__version__,
@@ -261,7 +265,8 @@ def pilot(lab_root: Path, model_dir: Path, run_id: str, device: str) -> None:
                 np.savez_compressed(handle, **arrays)
             write_new(target, record)  # written last: it marks the row as finished
             print(name, index + 1, len(rows), flush=True)
-    sq4(runner, run, sets["nqopen"], LAYERS)
+    if "nqopen" in sets:
+        sq4(runner, run, sets["nqopen"], LAYERS)
 
 
 def sq4(runner, run: Path, rows: list[dict], layers: tuple[int, ...]) -> None:
@@ -395,37 +400,39 @@ def report(lab_root: Path, run_id: str) -> None:
             "truncated": float(np.mean([r["truncated"] for r in part])),
         }
     out["pipeline"] = checks(run, items)
-    noop = _read(run / "noop")
-    out["noop_share_within_0.01"] = float(
-        np.mean([abs(r["ptrue_cached"] - r["ptrue_replay"]) <= 0.01 for r in noop])
-    )
-    out["grid_flip_rate"] = {
-        d.name: float(np.mean([not r["correct"] for r in _read(d)]))
-        for d in sorted((run / "grid").iterdir())
-    }
-    rows = _read(run / "sq4")
-    if rows:
-        keys = ("mean_logprob", "min_logprob", "first_entropy", "length", "mean_kl", "max_kl")
-        # The SQ1 and P3 layers are chosen on the study's development rows. The pilot preview uses
-        # layer 17, the layer of Lines 1 and 3, for both norms.
-        stats = [
-            [r["statistics"][k] for k in keys] + [(r["statistics"]["norms"] or [0.0] * 17)[9]]
-            for r in rows
-        ]
-        out["dispersion"] = dispersion(
-            stats,
-            [r["ptrue_replay"] for r in rows],
-            [r["ptrue_cached"] for r in rows],
-            [float(r["correct"]) for r in rows],
-            [r["row_id"] for r in rows],
+    out["mean_seconds"] = mean_seconds
+    if (run / "noop").is_dir():  # a run without NQ-Open has no SQ4 part
+        noop = _read(run / "noop")
+        out["noop_share_within_0.01"] = float(
+            np.mean([abs(r["ptrue_cached"] - r["ptrue_replay"]) <= 0.01 for r in noop])
         )
-        out["cost"] = cost_hours(
-            mean_seconds,
-            float(np.mean([r["seconds"] for r in rows])),
-            out["datasets"]["nqopen"]["accuracy"],
-            out["dispersion"]["required_items"],
-        )
-        out["cost"]["over_40_hours"] = out["cost"]["total_hours"] > 40
+        out["grid_flip_rate"] = {
+            d.name: float(np.mean([not r["correct"] for r in _read(d)]))
+            for d in sorted((run / "grid").iterdir())
+        }
+        rows = _read(run / "sq4")
+        if rows:
+            keys = ("mean_logprob", "min_logprob", "first_entropy", "length", "mean_kl", "max_kl")
+            # The SQ1 and P3 layers are chosen on the study's development rows. The pilot preview uses
+            # layer 17, the layer of Lines 1 and 3, for both norms.
+            stats = [
+                [r["statistics"][k] for k in keys] + [(r["statistics"]["norms"] or [0.0] * 17)[9]]
+                for r in rows
+            ]
+            out["dispersion"] = dispersion(
+                stats,
+                [r["ptrue_replay"] for r in rows],
+                [r["ptrue_cached"] for r in rows],
+                [float(r["correct"]) for r in rows],
+                [r["row_id"] for r in rows],
+            )
+            out["cost"] = cost_hours(
+                mean_seconds,
+                float(np.mean([r["seconds"] for r in rows])),
+                out["datasets"]["nqopen"]["accuracy"],
+                out["dispersion"]["required_items"],
+            )
+            out["cost"]["over_40_hours"] = out["cost"]["total_hours"] > 40
     write_new(run / "stage0-report.json", out)
     audit(run, items)
     print(json.dumps(out, indent=1))
@@ -457,12 +464,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--model", type=Path)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--datasets", nargs="+", choices=tuple(PILOT_ROWS))
     args = parser.parse_args(argv)
     if args.command == "report":
         report(args.lab_root, args.run_id)
     else:
         model = args.model or args.lab_root / "models" / "Gemma-3-4B-IT"
-        pilot(args.lab_root, model, args.run_id, args.device)
+        pilot(args.lab_root, model, args.run_id, args.device, args.datasets)
     return 0
 
 

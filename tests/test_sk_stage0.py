@@ -90,3 +90,23 @@ def test_driver_runs_every_step_and_reports(tmp_path, monkeypatch):
     assert out["cost"]["total_hours"] >= 0
     sheet = json.loads((run / "audit-blind-sheet.json").read_text(encoding="utf-8"))
     assert all(r["correct"] is None for r in sheet["rows"])
+
+
+def test_report_of_a_run_without_sq4(tmp_path, monkeypatch):
+    monkeypatch.setitem(sk_stage0.data.MAX_NEW_TOKENS, "gsm8k", 5)
+    runner = tiny_runner()
+    run = tmp_path / sk_stage0.RUNS / "g"
+    rows = [
+        {"row_id": f"gsm8k-train-{i:05d}", "question": f"q {i}", "aliases": [str(i)]}
+        for i in range(3)
+    ]
+    forced = sk_stage0.data.forced_answers("gsm8k", rows, 1)
+    (run / "items").mkdir(parents=True)
+    for i, row in enumerate(rows):
+        record, arrays = sk_stage0.answer_item(runner, "gsm8k", row, forced[i], i, False)
+        with (run / "items" / f"{row['row_id']}.npz").open("wb") as handle:
+            sk_stage0.np.savez_compressed(handle, **arrays)
+        sk_stage0.write_new(run / "items" / f"{row['row_id']}.json", record)
+    sk_stage0.report(tmp_path, "g")
+    out = json.loads((run / "stage0-report.json").read_text(encoding="utf-8"))
+    assert "greedy" in out["mean_seconds"]["gsm8k"] and "cost" not in out

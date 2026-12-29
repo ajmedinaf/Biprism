@@ -47,15 +47,15 @@ PROMPT = [2, 20, 21, 22, 23]
 
 def reports(runner, disrupt):
     run = runner.generate(PROMPT, 6, disrupt=disrupt)
-    cached = runner.cached_ptrue(run.pop("cache"))
-    clean = runner.replay(PROMPT, run["tokens"], (1, 4))
+    cached = runner.cached_margin(run.pop("cache"))
+    clean = runner.replay(PROMPT, run["tokens"], (1, 4), dists=True)
     return run, cached, clean
 
 
 def test_without_disruption_cached_equals_replay(runner):
     run, cached, clean = reports(runner, None)
     assert run["tokens"]
-    assert cached == pytest.approx(clean["ptrue"], abs=1e-5)
+    assert cached == pytest.approx(clean["margin"], abs=1e-5)
     zero = torch.zeros(32)
     zeroed, cached_zero, _ = reports(runner, (9, zero))
     assert zeroed["tokens"] == run["tokens"]
@@ -68,7 +68,7 @@ def test_without_disruption_cached_equals_replay(runner):
 def test_disruption_reaches_the_cache_but_not_the_replay(runner):
     vector = torch.from_numpy(unit_vector((1, 2, 3), 32) * 50)
     run, cached, clean = reports(runner, (9, vector))
-    assert abs(cached - clean["ptrue"]) > 1e-4
+    assert abs(cached - clean["margin"]) > 1e-4
     assert kl_stats(run["dists"], clean["clean_dists"])[0] > 0
     assert run["last_norms"].shape == (17,)
     assert runner.probe.vector is None

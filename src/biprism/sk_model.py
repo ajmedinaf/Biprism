@@ -100,9 +100,9 @@ class Runner:
 
         return torch.tensor([tokens], device=self.model.device, dtype=torch.long)
 
-    def ptrue(self, logits) -> float:
-        pair = logits[[self.true_id, self.false_id]].float()
-        return float(pair.softmax(-1)[0])
+    def margin(self, logits) -> float:
+        """True logit minus False logit, the SQ4 report (amendment 4)."""
+        return float(logits[self.true_id].float() - logits[self.false_id].float())
 
     def generate(
         self, prompt: list[int], max_new: int, sampler=None, disrupt: tuple[int, Any] | None = None
@@ -153,13 +153,19 @@ class Runner:
             "text": self.tokenizer.decode(tokens, skip_special_tokens=True).strip(),
         }
 
-    def cached_ptrue(self, cache) -> float:
+    def cached_margin(self, cache) -> float:
         """Report after a generation: the follow-up turn on the kept cache, no disruption.
         The cache is consumed."""
         out = self._forward(self._ids(self.followup_ids), cache=cache, use_cache=True)
-        return self.ptrue(out.logits[0, -1])
+        return self.margin(out.logits[0, -1])
 
-    def replay(self, prompt: list[int], answer: list[int], question_span: tuple[int, int]) -> dict:
+    def replay(
+        self,
+        prompt: list[int],
+        answer: list[int],
+        question_span: tuple[int, int],
+        dists: bool = False,
+    ) -> dict:
         """One clean pass over prompt, answer and follow-up: report, positions P1 to P3, the
         mean-pooled embeddings of the question and the clean answer distributions."""
         import torch
@@ -168,7 +174,7 @@ class Runner:
         out = self._forward(self._ids(ids), hidden=True)
         n, start = len(answer), len(prompt)
         result = {
-            "ptrue": self.ptrue(out.logits[0, -1]),
+            "margin": self.margin(out.logits[0, -1]),
             "p1": self.probe.states(start - 1),
             "layer0": out.hidden_states[0][0, question_span[0] : question_span[1]]
             .float()
@@ -178,13 +184,18 @@ class Runner:
             .astype(np.float32),
             "clean_dists": [
                 torch.log_softmax(out.logits[0, start - 1 + i].float(), -1).cpu().numpy()
-                for i in range(n)
+                for i in range(n if dists else 0)
             ],
         }
         if n:
             result["p2"] = self.probe.states(start + n // 2)
             result["p3"] = self.probe.states(start + n - 1)
         return result
+
+
+def ptrue(margin: float) -> float:
+    """Probability of True over the pair (True, False): the B3 baseline and the no-op gate."""
+    return float(1.0 / (1.0 + np.exp(-margin)))
 
 
 def kl_stats(disrupted: list[np.ndarray], clean: list[np.ndarray]) -> tuple[float, float]:

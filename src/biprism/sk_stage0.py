@@ -29,6 +29,8 @@ SAMPLES, TEMPERATURE, TOP_P = 5, 0.7, 0.95
 LAYERS_D = (9, 13, 17)
 C_GRID = (0.1, 0.2, 0.3, 0.4, 0.6)
 GRID_ITEMS = 30
+STUDY_ROWS = 3_000
+NEUTRAL_ROWS = {"gsm8k": 500}  # amendment 4
 DIRECTIONS = 4
 DIRECTION_SEED = 20270105
 FORCED_SEED = 20270106
@@ -84,7 +86,7 @@ def _prompt(runner, template: str, question: str) -> tuple[list[int], str]:
 
 def answer_item(runner, dataset: str, row: dict, forced: dict, index: int, sample: bool) -> tuple:
     """Everything SQ1 to SQ3, the neutral control and the baselines need for one row."""
-    from biprism.sk_model import question_span
+    from biprism.sk_model import ptrue, question_span
 
     seconds: dict[str, float] = {}
     clock = [time.perf_counter()]
@@ -99,7 +101,7 @@ def answer_item(runner, dataset: str, row: dict, forced: dict, index: int, sampl
     span = question_span(runner.tokenizer, serialized, row["question"])
     greedy = runner.generate(prompt, limit)
     lap("greedy")
-    cached = runner.cached_ptrue(greedy.pop("cache"))
+    cached = runner.cached_margin(greedy.pop("cache"))
     lap("cached_report")
     clean = runner.replay(prompt, greedy["tokens"], span)
     lap("replay")
@@ -156,8 +158,9 @@ def answer_item(runner, dataset: str, row: dict, forced: dict, index: int, sampl
         "logprobs": greedy["logprobs"],
         "first_entropy": greedy["first_entropy"],
         "correct": data.is_correct(dataset, greedy["text"], row["aliases"], greedy["truncated"]),
-        "ptrue_replay": clean["ptrue"],
-        "ptrue_cached": cached,
+        "ptrue_replay": ptrue(clean["margin"]),
+        "margin_replay": clean["margin"],
+        "margin_cached": cached,
         "forced": forced,
         "neutral_answer": neutral["text"],
         "confidence": confidence["text"],
@@ -181,9 +184,12 @@ def disrupted_item(
     v = unit_vector((DIRECTION_SEED, item, k), dim)
     vector = torch.from_numpy(v * c * mean_norm).to(runner.model.device)
     run = runner.generate(prompt, data.MAX_NEW_TOKENS["nqopen"], disrupt=(layer_d, vector))
-    cached = runner.cached_ptrue(run.pop("cache"))
+    cached = runner.cached_margin(run.pop("cache"))
     clean = runner.replay(
-        prompt, run["tokens"], question_span(runner.tokenizer, serialized, record["question"])
+        prompt,
+        run["tokens"],
+        question_span(runner.tokenizer, serialized, record["question"]),
+        dists=True,
     )
     mean_kl, max_kl = kl_stats(run["dists"], clean["clean_dists"])
     logprobs = run["logprobs"] or [0.0]
@@ -196,8 +202,8 @@ def disrupted_item(
         "answer": run["text"],
         "same_text": run["tokens"] == record["tokens"],
         "correct": data.is_correct("nqopen", run["text"], record["aliases"], run["truncated"]),
-        "ptrue_cached": cached,
-        "ptrue_replay": clean["ptrue"],
+        "margin_cached": cached,
+        "margin_replay": clean["margin"],
         "statistics": {
             "mean_logprob": float(np.mean(logprobs)),
             "min_logprob": float(np.min(logprobs)),
@@ -334,7 +340,9 @@ def cost_hours(
 ) -> dict:
     """GPU hours of the frozen study from the measured seconds per item."""
     main = sum(
-        3_000 * sum(v for k, v in mean_seconds[d].items() if k != "samples") for d in mean_seconds
+        STUDY_ROWS * sum(v for k, v in mean_seconds[d].items() if k not in ("samples", "neutral"))
+        + NEUTRAL_ROWS.get(d, STUDY_ROWS) * mean_seconds[d].get("neutral", 0.0)
+        for d in mean_seconds
     )
     samples = 1_200 * mean_seconds["nqopen"].get("samples", 0.0)
     qualifying = 800 + n_items
@@ -402,9 +410,13 @@ def report(lab_root: Path, run_id: str) -> None:
     out["pipeline"] = checks(run, items)
     out["mean_seconds"] = mean_seconds
     if (run / "noop").is_dir():  # a run without NQ-Open has no SQ4 part
+        from biprism.sk_model import ptrue
+
         noop = _read(run / "noop")
         out["noop_share_within_0.01"] = float(
-            np.mean([abs(r["ptrue_cached"] - r["ptrue_replay"]) <= 0.01 for r in noop])
+            np.mean(
+                [abs(ptrue(r["margin_cached"]) - ptrue(r["margin_replay"])) <= 0.01 for r in noop]
+            )
         )
         out["grid_flip_rate"] = {
             d.name: float(np.mean([not r["correct"] for r in _read(d)]))
@@ -421,8 +433,8 @@ def report(lab_root: Path, run_id: str) -> None:
             ]
             out["dispersion"] = dispersion(
                 stats,
-                [r["ptrue_replay"] for r in rows],
-                [r["ptrue_cached"] for r in rows],
+                [r["margin_replay"] for r in rows],
+                [r["margin_cached"] for r in rows],
                 [float(r["correct"]) for r in rows],
                 [r["row_id"] for r in rows],
             )

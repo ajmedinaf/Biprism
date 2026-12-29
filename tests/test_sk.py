@@ -60,3 +60,10 @@ def test_scan_counts_ids_and_skips_a_full_table(tmp_path):
     assert ids == {"nqopen-00001", "nqopen-00002"} and files == 2 and len(skipped) == 1
     rows = [{"row_id": f"nqopen-{i:05d}", "question": f"q{i}"} for i in range(5)]
     assert summarize(rows, ids)["eligible_unused"] == 3
+
+
+def test_neutral_control_is_costed_on_500_gsm8k_rows():
+    from biprism.sk_stage0 import cost_hours
+
+    seconds = {"nqopen": {"greedy": 0.0}, "gsm8k": {"neutral": 36.0}}
+    assert cost_hours(seconds, 0.0, 0.5, 1800)["sq123_hours"] == pytest.approx(5.0)

@@ -25,11 +25,12 @@
         "https://huggingface.co/datasets/mandarjoshi/trivia_qa (card: license unknown)",
         "https://raw.githubusercontent.com/mandarjoshi90/triviaqa/master/LICENSE (Apache-2.0, code only)"
       ],
-      "cleared": false,
+      "cleared": true,
       "files": {
         "rc.nocontext/train-00000-of-00001.parquet": "455223e4a3ba6977611914d96b1b812fe19a6cd4ea3aef4df381f093b297670c",
         "rc.nocontext/validation-00000-of-00001.parquet": "48a5005c0eb4f8a4ae5b9868644297fd5bf1e694aeb3dc9c8ab958cac0d5b201"
-      }
+      },
+      "cleared_by": "owner decision, 2026-12-29 (PRE-MIS-008-AMENDMENT-2): local research use, only ids and scores committed; no licence grant exists"
     }
   }
 }

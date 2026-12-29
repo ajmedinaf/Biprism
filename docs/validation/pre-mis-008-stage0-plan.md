@@ -18,9 +18,9 @@ Full record: [`pre-mis-008-licences.json`](pre-mis-008-licences.json).
 | GSM8K | **Cleared.** MIT, in the official repository and on the dataset card. |
 | TriviaQA | **Not cleared.** No licence is granted for the data. The official page says the University of Washington does not own the copyright of the questions and documents; the card says `unknown`; Apache-2.0 covers the code only. |
 
-The code refuses to load a dataset that is not cleared, so the pilot cannot start until the owner
-decides about TriviaQA. PRE-REL-002 used it, committing only question identifiers and scores
-([`docs/licensing.md`](../licensing.md)).
+**2026-12-29, after the check:** the owner decided to keep TriviaQA for local research use, committing
+only ids and scores ([amendment 2](../preregistration/PRE-MIS-008-AMENDMENT-2-2026-12-29.md)), and
+approved this plan and the pilot run.
 
 ## 2. Exclusion scan
 
@@ -66,8 +66,3 @@ analysis of SQ1, SQ2, SQ3 and T. They need no GPU time to speak of and are writt
 freeze.
 
 If the projected cost is over 40 GPU hours, work stops and an amendment is written before any draw.
-
-## A fact to correct in the frozen text
-
-The protocol and amendment speak of 3,000 rows of PRE-MIS-006. That study was run on 5,000 items
-(its amendment 1). No rule changes: every row of any earlier study is excluded.

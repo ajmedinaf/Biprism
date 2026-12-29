@@ -1,0 +1,24 @@
+{
+ "study": "PRE-MIS-008",
+ "amendment": 2,
+ "frozen_before": "any GPU job, item draw, generation or fit on study items",
+ "approval": "the owner decided the content on 2026-12-29 (keep TriviaQA) and asked for a dated amendment",
+ "amends_sha256": "9724830bb2948e224dfa9137cb671df2187db029bec7d5aa31be8db4bc46309c",
+ "files": [
+  {
+   "path": "docs/preregistration/PRE-MIS-008-SELF-KNOWLEDGE.md",
+   "bytes": 19171,
+   "sha256": "9724830bb2948e224dfa9137cb671df2187db029bec7d5aa31be8db4bc46309c"
+  },
+  {
+   "path": "docs/preregistration/PRE-MIS-008-AMENDMENT-1-2026-12-29.md",
+   "bytes": 4616,
+   "sha256": "848fad08c0a83eb6217f3334c842a1312cfdb093cb35b8842f61f1a7f752f947"
+  },
+  {
+   "path": "docs/preregistration/PRE-MIS-008-AMENDMENT-2-2026-12-29.md",
+   "bytes": 1501,
+   "sha256": "2bd262864aa6a4c285ccb4d29821122e6c493b9ac72f3b64ed6b07a8c9fdae98"
+  }
+ ]
+}

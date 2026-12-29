@@ -28,10 +28,14 @@ def test_forced_answers_are_half_correct_and_the_rest_never_match():
     assert out == data.forced_answers("nqopen", rows, 1)
 
 
-def test_uncleared_licence_blocks_the_dataset():
+def test_uncleared_licence_blocks_the_dataset(tmp_path, monkeypatch):
     assert data.licence_entry("gsm8k")["licence"] == "MIT"
+    assert "owner decision" in data.licence_entry("triviaqa")["cleared_by"]
+    record = tmp_path / "licences.json"
+    record.write_text('{"datasets": {"x": {"cleared": false}}}', encoding="utf-8")
+    monkeypatch.setattr(data, "LICENCES", record)
     with pytest.raises(data.DataError):
-        data.licence_entry("triviaqa")
+        data.licence_entry("x")
 
 
 def test_sample_size_rule_of_amendment_1():

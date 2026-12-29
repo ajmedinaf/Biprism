@@ -1,0 +1,22 @@
+{
+ "study": "PRE-MIS-008",
+ "revision": 1,
+ "frozen_before": "any GPU job, item draw, generation or fit on study items",
+ "approval": "pending: the owner approved decisions D1 to D4 on 2026-12-29 and has not yet approved this manifest",
+ "files": [
+  {
+   "path": "docs/preregistration/PRE-MIS-008-SELF-KNOWLEDGE.md",
+   "bytes": 19171,
+   "sha256": "9724830bb2948e224dfa9137cb671df2187db029bec7d5aa31be8db4bc46309c"
+  }
+ ],
+ "not_yet_pinned": "code, configuration, dataset files, model weights and embedding model; PRE-MIS-008-code-freeze.json pins them before the draw",
+ "seeds": {
+  "DRAW_SEED": 20270101,
+  "SPLIT_SEED": 20270102,
+  "BOOT_SEED": 20270103,
+  "SAMPLE_SEED": 20270104,
+  "DIRECTION_SEED": 20270105,
+  "FORCED_SEED": 20270106
+ }
+}

@@ -32,6 +32,9 @@ Pass: at least 3,000 unused rows for SQ1, SQ2, SQ3 and T, and enough for the SQ4
 16,000. It is wider than earlier scans: any id in any text file of `experiments`, `workspace`,
 `docs` or the clone counts as used. Output: `experiments/Splits/mis8-exclusion-scan.json`.
 
+**Result (2026-12-29): passed.** 41,375 unused rows of 91,535 (50,161 used ids), against 19,000 needed
+at most. Summary: [`pre-mis-008-exclusion-scan.json`](pre-mis-008-exclusion-scan.json).
+
 ## 3. Pilot design (GPU, after approval)
 
 | Set | Rows | Source |

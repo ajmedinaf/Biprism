@@ -1,0 +1,20 @@
+{
+  "study": "PRE-MIS-008",
+  "run": "2026-12-29, lab machine, CPU only, code at 4f3f139",
+  "full_output": "experiments/Splits/mis8-exclusion-scan.json on the lab machine (holds the used ids, not committed)",
+  "full_output_sha256": "3af56ae18cc08522eff38bec2b1e690fee73d88dbaea7aa7c2ba6b87afabed9a",
+  "table_sha256": "6f6cd85579737f6efc77cd9fcb0796c65cf003dc1ce973c818fd9126a3b0314b",
+  "table_rows": 91535,
+  "rows_dropped_repeated_question": 0,
+  "used_ids": 50161,
+  "eligible_unused": 41375,
+  "sources": {
+    "experiments": {"files": 1596, "ids": 50131},
+    "workspace": {"files": 512, "ids": 16037},
+    "docs": {"files": 171, "ids": 100},
+    "clone": {"files": 344, "ids": 16007}
+  },
+  "skipped_full_tables": [],
+  "needed": {"sq1_to_sq3_and_t": 3000, "sq4_draw_maximum": 16000},
+  "pass": true
+}

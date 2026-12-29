@@ -1,0 +1,35 @@
+{
+  "study": "PRE-MIS-008",
+  "checked": "2026-12-29",
+  "datasets": {
+    "gsm8k": {
+      "repo": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "licence": "MIT",
+      "evidence": [
+        "https://raw.githubusercontent.com/openai/grade-school-math/master/LICENSE",
+        "https://huggingface.co/datasets/openai/gsm8k (card: license mit)"
+      ],
+      "cleared": true,
+      "files": {
+        "main/train-00000-of-00001.parquet": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+        "main/test-00000-of-00001.parquet": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59"
+      }
+    },
+    "triviaqa": {
+      "repo": "mandarjoshi/trivia_qa",
+      "revision": "0f7faf33a3908546c6fd5b73a660e0f8ff173c2f",
+      "licence": "none granted for the data (code is Apache-2.0; the card says unknown)",
+      "evidence": [
+        "http://nlp.cs.washington.edu/triviaqa/ : 'The University of Washington does not own the copyright of the questions and documents included in TriviaQA.'",
+        "https://huggingface.co/datasets/mandarjoshi/trivia_qa (card: license unknown)",
+        "https://raw.githubusercontent.com/mandarjoshi90/triviaqa/master/LICENSE (Apache-2.0, code only)"
+      ],
+      "cleared": false,
+      "files": {
+        "rc.nocontext/train-00000-of-00001.parquet": "455223e4a3ba6977611914d96b1b812fe19a6cd4ea3aef4df381f093b297670c",
+        "rc.nocontext/validation-00000-of-00001.parquet": "48a5005c0eb4f8a4ae5b9868644297fd5bf1e694aeb3dc9c8ab958cac0d5b201"
+      }
+    }
+  }
+}

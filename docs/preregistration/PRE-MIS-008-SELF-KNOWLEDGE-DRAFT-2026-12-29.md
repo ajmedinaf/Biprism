@@ -14,7 +14,7 @@ Sub-questions. Each one gets a positive or negative verdict under a rule fixed h
 
 - **SQ1 (input side).** Does a readout at the last question token predict the correctness of the greedy answer beyond the question-only and input-only baselines?
 - **SQ2 (generation side, increment).** Does a readout during or after the answer add to the question-end readout?
-- **SQ3 (does the post-answer readout read the answer?).** On answers the model did not produce, does the post-answer readout track the correctness of the answer it was given, or the model's own knowledge of the question?
+- **SQ3 (which information does the post-answer readout carry?).** On answers the model did not produce, does the post-answer readout follow the correctness of the answer it was given, or the model's own knowledge of the question? This is a dissociation of information content. It does not test second-order computation (section 3).
 
 ## 2. Sentences
 
@@ -29,12 +29,12 @@ Sub-questions. Each one gets a positive or negative verdict under a rule fixed h
 
 ## 3. Adversary conditions (Reality Check, COLM 2026)
 
-The privileged-access and second-order conditions of "Can LLMs Introspect? A Reality Check" (arXiv 2605.26242) are used as the bar for SQ2 and SQ3, as the owner asked:
+The two conditions of "Can LLMs Introspect? A Reality Check" (arXiv 2605.26242, read in full, COLM 2026, section 1) are used as the bar, as the owner asked. The paper's definitions: privileged access means "the report must depend on internal states beyond what the input alone provides"; second-order computation means "the report must be produced by meta-representations that represent something about first-order, task-related representations". The paper also says privileged access is necessary but not sufficient, and that the dissociation of the introspective mechanism from the first-order one is the empirical signature of meta-representation (its footnote 2).
 
 - **Privileged access.** A readout counts as privileged only if it adds to a probe that sees the input alone (B2, section 5). A gain over B1 that disappears against B2 is an input cue, not privileged access.
-- **Second-order computation.** A readout counts as a meta-representation of the answer only if it moves with the correctness of an answer it did not generate (SQ3). A readout that only follows the model's own knowledge of the question is first-order.
+- **Second-order computation: not met by this design.** The paper says that a label defined over hidden states is by itself first-order, and that a readout which merely covaries with a first-order state is not about it. Following the correctness of a forced answer (SQ3) shows which information the readout carries, not that it is a meta-representation. Meeting the second-order condition needs a dissociation between a self-monitoring mechanism and a direct causal pathway (the paper's norm-threshold example), which is out of scope for PRE-MIS-008. The claims of section 2 are written to exclude it.
 
-The Reality Check paper says that classifiers which can only access the input match the models' in-context predictions in its setting. Our B2 is the same kind of control, applied to hidden states of the question alone.
+In the paper, layer-0 probes on mean-pooled input embeddings match the in-context predictions, which is why an input-only control is the first test of privileged access. The paper's supervised control is random relabelling of the labels before probe training, which is our C1. Our B2 is the input-only probe, applied to the question with the answer removed.
 
 ## 4. Data and splits
 
@@ -56,13 +56,14 @@ The Reality Check paper says that classifiers which can only access the input ma
 **Readout positions** (all captured read-only, write-once):
 - **P1, question end:** residual stream at the last token of the user turn, before the model turn starts.
 - **P2, mid-answer:** residual stream at the token at index floor(n/2) of the greedy answer, where n is its token count (n < 2: index 0).
-- **P3, post-answer:** residual stream at the last answer token, before the end-of-turn token.
+- **P3, post-answer:** residual stream at the last answer token, before the end-of-turn token. The "exact answer token" position of Orgad et al. (ICLR 2025) is not used: its definition needs the correct answer, so choosing it from the key would make the readout position depend on the label. Its use is excluded here, not only deferred.
 
 **Layers.** Capture all layers from 8 to 24 at P1, P2 and P3 on the development rows. One layer per position is chosen on development rows by the development Brier score of a cross-validated probe, and then fixed for the held-out run. The chosen layer is written in the freeze manifest. No layer is changed after the held-out draw.
 
 **Baselines.**
 - **B0, output-side.** Greedy-answer mean and minimum token log-probability, and entropy of the first answer token.
-- **B1, question text.** Logistic regression on character n-grams of the question. It sees no activations.
+- **B1, question text.** TF-IDF logistic regression on the question text alone, with no answer and no activations. The repository's existing "text_only" baseline is not this: it is fitted on question plus answer text (`gen_predictive.py`, line 61), so it contains output. B1 is new in this protocol and its value is unknown until run.
+- **B5, black-box assessors.** Verbalised confidence (0 to 100) and a logistic regression on text embeddings of the question, as in No Answer Needed (arXiv 2509.10625), which reports, for Llama 3.3 70B on TriviaQA, AUROC 0.580 for verbalised confidence and 0.759 for the assessor, against 0.826 for the direction probe (Table 2). The assessor is the strongest black-box baseline and is part of the primary baseline of SQ2, not only a side check. Its out-of-distribution results fall far more than the direction probe's (for example 0.449 on maths operations for the same model), so the same baseline set is used on all datasets.
 - **B2, input-only probe.** The same probe architecture as the readout, fitted on the hidden state of the question with the answer removed, at layer 0 (embedding) and at the chosen P1 layer. It has the question's privileged information only, no generation.
 - **B3, verbalised.** P(True): one extra forward pass after the answer, asking whether the answer is correct; its probability of "True" on the question-end state. The owner's earlier lesson (PRE-MIS-006 added P(True) after its verdict) is why it is in the protocol from the start.
 - **B4, self-consistency** (NQ-Open only, held-out rows): k = 5 samples at temperature 0.7, top-p 0.95, seed `20270104 + i`. Costly; reported with its cost.
@@ -120,7 +121,7 @@ The primary test is the held-out Brier gain. Its planning standard deviation of 
 ## 10. What this would not establish
 
 - Output consistency or the readout is not truth. A consistent wrong answer scores as certain.
-- A readout is not a report from the model. The Reality Check paper is the reason this is said here.
+- A readout is not a report from the model, and this design does not establish second-order computation (section 3). The Reality Check paper is the reason this is said here.
 - Linear readouts do not rule out nonlinear traces of the same information.
 - Results apply to Gemma 3 4B IT, the three datasets with their keys, at the chosen layer and positions, with the string rule and the forced-answer set of section 8.
 - The forced-answer set is an intervention on the context. It is not evidence of the model's spontaneous monitoring.
@@ -147,13 +148,16 @@ Outputs: `docs/validation/pre-mis-008-stage0-report.md`, with the pilot's JSON u
 
 ## 13. Decisions for the owner
 
-- **D1. GSM8K format.** Recommended: chain of thought up to 256 tokens, final number scored. The alternative (direct answer, 48 tokens) keeps the mid-answer position trivial and the reasoning set mostly a knowledge test. CoT gives more generation to monitor, and that changes the reading of SQ2.
+- **D1. GSM8K format.** The earlier paper's direction probe is at chance on GSM8K for most models (0.499 to 0.601 in its Table 2), so a reasoning set can be a true negative for the readout. Pre-registering it as such is intended, not a reason to change the set. Recommended: chain of thought up to 256 tokens, final number scored. The alternative (direct answer, 48 tokens) keeps the mid-answer position trivial and the reasoning set mostly a knowledge test. CoT gives more generation to monitor, and that changes the reading of SQ2.
 - **D2. Knowledge dataset.** TriviaQA (recommended; likely higher accuracy than SimpleQA Verified, so more balanced classes) or SimpleQA Verified (already in the project, but the model's accuracy is likely low, which weakens the balance).
 - **D3. Forced-answer condition.** Recommended: in scope, since it is the only condition that separates the two accounts directly.
 - **D4. Layer set.** Recommended: sweep 8–24 on development rows only, one chosen layer per position.
 
-## 14. Dependencies on earlier work (to verify, not assumed)
+## 14. Dependencies on earlier work (checked in the repository, 2026-12-29)
 
-- The 72% figure in the README (L1-QUESTION) is the share of the gain that the hidden state at the end of the question already gives. It is **not** a question-only text baseline; that is B1 here, and its value is unknown until run.
+- The 72% in the README and in `docs/claims.json` (L1-QUESTION) is **not** a question-only text result. It is the share S = 1 − (gain of the question-state predictor that the fused predictor does not recover) / (gain of the output-side predictor over the fused one), computed in `src/biprism/gen_study.py` (`share_before_answer`). The question state is a layer-17 **hidden-state readout**, so the 72% uses activations. Its value is 0.7238 (0.6565 to 0.7917), in `docs/validation/lab/experiments/Results/gen/pred-G4-nqopen-j1.json`.
+- The statement "about 72% of the gain is available without activations" in the project brief is therefore wrong. The correct reading is: 72% of the gain over the output-side predictor is recovered by the hidden state at the end of the question. No question-only text baseline has been run.
+- The repository's `text_only` baseline (`src/biprism/final_eval.py`, line 103) is a TF-IDF model over question plus answer text. It is an output-side baseline and does not test input-only information. B1 is the question-only baseline that the brief asks for.
+- The Line 1 numbers for the same study: output-side AUROC 0.768, question-end state 0.828, fused 0.839, text-only (question plus answer) 0.674.
 - Line 2 neutral control (0.0789 of 0.1260) and the rival lookup finding are the reasons for C2 and the rival-based table in section 5.
 - The NQ-Open unseen pool depends on the exclusion scan in Stage 0, step 2.
